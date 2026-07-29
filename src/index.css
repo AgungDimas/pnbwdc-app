@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@theme {
+  /* Palet Warna Global Community */
+  --color-primary: #0EA5E9;
+  --color-primary-dark: #0284C7;
+  --color-primary-light: #E0F2FE;
+  
+  --color-secondary: #F97316;
+  --color-secondary-dark: #C2410C;
+  
+  --color-background: #F8FAFC;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-slate-800 antialiased;
+  }
+}

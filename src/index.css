@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+}
+
 @theme {
   /* Palet Warna Global Community */
   --color-primary: #0EA5E9;

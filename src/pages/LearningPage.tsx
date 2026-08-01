@@ -47,33 +47,61 @@ const LearningPage: React.FC = () => {
     }
   }, []);
 
-  // --- LOGIKA SIMULASI AI CHAT ---
+  // --- LOGIKA SIMULASI AI CHAT (DIPERBARUI) ---
   const handleUserSpeak = (text: string) => {
-    // 1. Tampilkan ucapan pengguna ke layar
+    // 1. Tampilkan ucapan pengguna
     setMessages(prev => [...prev, { id: Date.now(), sender: 'user', text }]);
     
-    // 2. Beri reward gamifikasi (XP bertambah)
+    // 2. Beri reward XP
     setXp(prev => prev + 50);
 
     // 3. Simulasikan AI sedang mengetik
     setIsAiTyping(true);
 
-    // 4. Balasan otomatis AI (Delay 2 detik agar realistis)
+    // 4. Balasan AI Dinamis (Delay 2 detik)
     setTimeout(() => {
       setIsAiTyping(false);
       
-      // Balasan dummy pintar berdasarkan kata kunci
-      let aiResponse = "Luar biasa! Pengucapan Anda sangat jelas. Teruslah berlatih!";
-      const lowerText = text.toLowerCase();
-      
-      if (lowerText.includes("hello") || lowerText.includes("hi")) {
-        aiResponse = "Hello! Senang mendengar suara Anda. Bagaimana kabarnya hari ini?";
-      } else if (lowerText.includes("learn") || lowerText.includes("target")) {
-        aiResponse = "Target yang bagus! Konsistensi adalah kunci. Mari praktikkan kosakata baru.";
+      const lowerText = text.toLowerCase().trim();
+      let aiResponse = "";
+
+      // Kumpulan balasan acak agar tidak monoton
+      const randomPraises = [
+        "Luar biasa! Pengucapan Anda semakin membaik.",
+        "Good job! Struktur kalimat yang bagus.",
+        "Saya paham maksud Anda. Terus pertahankan!",
+        "Wow, pelafalan Anda terdengar sangat natural.",
+        "Nice! Semakin sering berlatih, semakin lancar Anda berbicara.",
+        "Itu kalimat yang bagus! Coba gunakan kosakata baru di sesi berikutnya."
+      ];
+
+      // Pengecekan Kata Kunci (Keyword Matching)
+      if (lowerText.includes("hello") || lowerText.includes("hi") || lowerText.includes("hai")) {
+        aiResponse = "Hello! Senang mendengar suara Anda. Topik apa yang ingin kita bahas hari ini?";
+      } 
+      else if (lowerText.includes("learn") || lowerText.includes("target")) {
+        aiResponse = "Target yang sangat bagus! Konsistensi adalah kunci keberhasilan belajar bahasa.";
+      } 
+      // Menangkap kata "job" dari screenshot Anda
+      else if (lowerText.includes("job") || lowerText.includes("work") || lowerText.includes("greensboro")) {
+        aiResponse = "Berbicara tentang pekerjaan dan lokasi adalah latihan yang bagus! Apakah Anda berencana bekerja di sana?";
+      } 
+      // Menangkap frasa "let's go" dari screenshot Anda
+      else if (lowerText.includes("go") || lowerText.includes("come on")) {
+        aiResponse = "That's the spirit! Mari kita lanjutkan simulasi ini dengan penuh semangat! 🔥";
+      } 
+      // Pengecekan jika suara yang masuk terlalu pendek atau tidak jelas
+      else if (lowerText.length < 15) {
+        aiResponse = "Hmm, terdengar menarik, tapi bisakah Anda menjelaskannya dengan kalimat yang sedikit lebih panjang?";
+      } 
+      // Jika tidak ada keyword yang cocok, ambil balasan ACAK dari array di atas
+      else {
+        const randomIndex = Math.floor(Math.random() * randomPraises.length);
+        aiResponse = randomPraises[randomIndex];
       }
 
       setMessages(prev => [...prev, { id: Date.now() + 1, sender: 'ai', text: aiResponse }]);
-    }, 2000);
+    }, 2000); // Jeda 2 detik
   };
 
   const toggleRecording = () => {

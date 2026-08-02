@@ -1,8 +1,14 @@
-const SignUpPage = () => {
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
-      <h1 className="text-3xl font-bold text-primary">Halaman Daftar (Sign Up)</h1>
-    </div>
-  );
-};
-export default SignUpPage;
+import React from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+
+const SignUpPage: React.FC = () => {
+  const navigate = useNavigate();
+
+  // Fungsi untuk mensimulasikan proses pendaftaran
+  const handleSignUp = (e: React.FormEvent) => {
+    e.preventDefault();
+    // Setelah mendaftar, langsung arahkan pengguna ke Dashboard (Learning Page)
+    navigate('/learning');
+  };
+
+  

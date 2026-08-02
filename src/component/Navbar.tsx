@@ -11,7 +11,7 @@ const Navbar = () => {
       {/* =========================================
           TOP NAVIGATION BAR (DESKTOP & MOBILE HEADER)
           ========================================= */}
-      <nav className="bg-white sticky top-0 z-50">
+      <nav className="bg-white sticky top-0 z-50 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16 md:h-20 items-center">
             
@@ -35,19 +35,24 @@ const Navbar = () => {
               <Link to="/courses" className="text-sm font-semibold text-slate-500 hover:text-[#005C60] transition-colors">Courses</Link>
             </div>
 
-            {/* Sisi Kanan: XP & Profil */}
+            {/* Sisi Kanan: Auth & Profil */}
             <div className="flex items-center space-x-4">
-              <div className="hidden md:block text-sm font-bold text-slate-700">
-                XP: <span className="text-slate-500 font-medium">1,250</span>
-              </div>
-              <button className="hidden md:block bg-cyan-400 hover:bg-cyan-500 text-white px-5 py-1.5 rounded-full text-sm font-bold transition-colors">
-                Upgrade
-              </button>
+              
+              {/* === TOMBOL LOGIN & SIGN UP (BARU) === */}
+              <Link to="/signin" className="hidden md:block text-sm font-bold text-slate-500 hover:text-[#007074] transition-colors">
+                Log in
+              </Link>
+              <Link to="/signup" className="hidden md:block bg-cyan-400 hover:bg-cyan-500 text-white px-5 py-1.5 rounded-full text-sm font-bold transition-colors">
+                Sign Up
+              </Link>
+
+              {/* Garis Pemisah (Hanya Desktop) */}
+              <div className="hidden md:block w-px h-6 bg-slate-200 mx-1"></div>
               
               {/* Profile Avatar */}
-              <div className="h-9 w-9 rounded-full bg-slate-200 border border-slate-300 shadow-sm overflow-hidden flex items-center justify-center">
+              <Link to="/signin" className="h-9 w-9 rounded-full bg-slate-200 border border-slate-300 shadow-sm overflow-hidden flex items-center justify-center hover:opacity-80 transition-opacity">
                 <img src="https://i.pravatar.cc/100?img=5" alt="User" className="w-full h-full object-cover" />
-              </div>
+              </Link>
             </div>
           </div>
         </div>
@@ -88,7 +93,7 @@ const Navbar = () => {
             <span className="text-[10px] font-bold">Rank</span>
           </Link>
           
-          <Link to="/signin" className="flex flex-col items-center gap-1 w-full pt-2 pb-1 text-slate-400">
+          <Link to="/signin" className={`flex flex-col items-center gap-1 w-full pt-2 pb-1 ${isActive('/signin') || isActive('/signup') ? 'text-[#007074]' : 'text-slate-400'}`}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
             <span className="text-[10px] font-bold">Profile</span>
           </Link>

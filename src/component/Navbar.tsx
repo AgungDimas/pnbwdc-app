@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 const Navbar = () => {
   const location = useLocation();
   
-  // Fungsi pengecekan rute untuk state aktif
+  // Fungsi pengecekan rute untuk state aktif pada mobile
   const isActive = (path: string) => location.pathname === path;
 
   return (

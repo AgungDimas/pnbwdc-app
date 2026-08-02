@@ -84,3 +84,65 @@ const SignUpPage: React.FC = () => {
               Create Account <span>→</span>
             </button>
           </form>
+          {/* Link ke Halaman Sign In */}
+          <div className="mt-8 text-center">
+            <p className="text-sm font-medium text-slate-500">
+              Already have an account?{' '}
+              <Link to="/signin" className="font-bold text-[#007074] hover:text-[#005C60] transition-colors">
+                Sign in here
+              </Link>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* =========================================
+          BAGIAN KANAN: VISUAL BRANDING (Desktop Only)
+          ========================================= */}
+      <div className="hidden lg:flex w-1/2 bg-[#003B40] relative items-center justify-center overflow-hidden">
+        
+        {/* Ornamen Latar Belakang (Pola Kotak) */}
+        <div className="absolute top-0 left-0 w-full h-full opacity-5" style={{ backgroundImage: 'linear-gradient(#ffffff 2px, transparent 2px), linear-gradient(90deg, #ffffff 2px, transparent 2px)', backgroundSize: '40px 40px' }}></div>
+        <div className="absolute -top-40 -right-40 w-[600px] h-[600px] bg-[#007074] rounded-full blur-3xl opacity-60"></div>
+        <div className="absolute -bottom-20 -left-20 w-[400px] h-[400px] bg-orange-500 rounded-full blur-3xl opacity-20"></div>
+
+        {/* Konten Promosi */}
+        <div className="relative z-10 text-center px-12 text-white max-w-lg">
+          <div className="flex justify-center mb-8">
+            <div className="w-24 h-24 bg-white/10 backdrop-blur-xl rounded-3xl flex items-center justify-center text-5xl shadow-2xl border border-white/20 transform rotate-12 hover:rotate-0 transition-transform duration-500">
+              🚀
+            </div>
+          </div>
+          <h2 className="text-4xl font-extrabold mb-6 leading-tight">Unlock Your Global<br/>Potential.</h2>
+          <p className="text-teal-100 text-lg font-medium leading-relaxed mb-10">
+            Get access to native speakers, structured courses, and an AI tutor available 24/7.
+          </p>
+          
+          {/* Fitur Grid Bawah */}
+          <div className="grid grid-cols-2 gap-4 text-left">
+            <div className="bg-white/5 backdrop-blur-sm border border-white/10 p-4 rounded-2xl transform hover:-translate-y-1 transition-transform">
+              <div className="text-2xl mb-2">🤖</div>
+              <h4 className="font-bold text-sm">Smart AI Tutors</h4>
+            </div>
+            <div className="bg-white/5 backdrop-blur-sm border border-white/10 p-4 rounded-2xl transform hover:-translate-y-1 transition-transform">
+              <div className="text-2xl mb-2">🏆</div>
+              <h4 className="font-bold text-sm">Gamified Learning</h4>
+            </div>
+            <div className="bg-white/5 backdrop-blur-sm border border-white/10 p-4 rounded-2xl transform hover:-translate-y-1 transition-transform">
+              <div className="text-2xl mb-2">👥</div>
+              <h4 className="font-bold text-sm">Global Forums</h4>
+            </div>
+            <div className="bg-white/5 backdrop-blur-sm border border-white/10 p-4 rounded-2xl transform hover:-translate-y-1 transition-transform">
+              <div className="text-2xl mb-2">📜</div>
+              <h4 className="font-bold text-sm">Certifications</h4>
+            </div>
+          </div>
+        </div>
+        
+      </div>
+      
+    </div>
+  );
+};
+
+export default SignUpPage;

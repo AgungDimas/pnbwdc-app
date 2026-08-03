@@ -18,7 +18,7 @@ const LearningPage: React.FC = () => {
   const chatEndRef = useRef<HTMLDivElement>(null);
 
   // --- EFEK SCROLL OTOMATIS ---
-  // Agar chat selalu scroll ke bawah saat ada pesan baru
+  // Agar chat selalu scroll ke bawah saat ada pesan baru atau AI sedang mengetik
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isAiTyping]);

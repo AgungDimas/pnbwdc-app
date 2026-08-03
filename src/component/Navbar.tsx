@@ -10,7 +10,7 @@ const Navbar = () => {
   // =========================================
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
-  // Fungsi pengecekan rute untuk state aktif pada mobile
+  // Fungsi pengecekan rute untuk state aktif (berlaku untuk Desktop & Mobile)
   const isActive = (path: string) => location.pathname === path;
 
   return (

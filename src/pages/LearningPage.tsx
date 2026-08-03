@@ -82,12 +82,12 @@ const LearningPage: React.FC = () => {
       else if (lowerText.includes("learn") || lowerText.includes("target")) {
         aiResponse = "Target yang sangat bagus! Konsistensi adalah kunci keberhasilan belajar bahasa.";
       } 
-      // Menangkap kata "job" dari screenshot Anda
-      else if (lowerText.includes("job") || lowerText.includes("work") || lowerText.includes("greensboro")) {
+      // Menangkap kata "job"
+      else if (lowerText.includes("job") || lowerText.includes("work") || lowerText.includes("letsgobro")) {
         aiResponse = "Berbicara tentang pekerjaan dan lokasi adalah latihan yang bagus! Apakah Anda berencana bekerja di sana?";
       } 
       // Menangkap frasa "let's go" dari screenshot Anda
-      else if (lowerText.includes("go") || lowerText.includes("come on")) {
+      else if (lowerText.includes("go") || lowerText.includes("come on") || lowerText.includes("lets go bro")) {
         aiResponse = "That's the spirit! Mari kita lanjutkan simulasi ini dengan penuh semangat! 🔥";
       } 
       // Pengecekan jika suara yang masuk terlalu pendek atau tidak jelas

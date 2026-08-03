@@ -125,15 +125,7 @@ const LearningPage: React.FC = () => {
 
   return (
     <div className="bg-[#F8FAFC] min-h-screen pb-24 md:pb-0 font-sans">
-      {/* --- NAVBAR SEDERHANA KHUSUS LEARNING PAGE --- */}
-      <nav className="bg-white border-b border-slate-100 sticky top-0 z-50 h-16 flex items-center px-4 sm:px-6 lg:px-8">
-        <Link to="/" className="text-xl font-extrabold text-[#007074] flex items-center gap-2 mr-auto">
-          🌍 <span className="hidden sm:block">Global Community</span>
-        </Link>
-        <Link to="/community" className="text-sm font-bold text-slate-500 hover:text-[#007074] transition-colors mr-6">
-          ← Back to Community
-        </Link>
-      </nav>
+      
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">

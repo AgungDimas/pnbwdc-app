@@ -1,8 +1,15 @@
+import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
 const Navbar = () => {
   const location = useLocation();
   
+  // =========================================
+  // STATE MANAGEMENT LOGIN (Simulasi)
+  // Ubah nilai (true/false) di bawah ini untuk melihat perubahannya!
+  // =========================================
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
   // Fungsi pengecekan rute untuk state aktif pada mobile
   const isActive = (path: string) => location.pathname === path;
 

@@ -59,7 +59,7 @@ const Navbar = () => {
       </nav>
 
       {/* =========================================
-          FLOATING ACTION BUTTON (MOBILE ONLY)
+          FLOATING ACTION BUTTON (MOBILE ONLY) Commit hari ini
           ========================================= */}
       <button className="md:hidden fixed bottom-20 right-4 w-12 h-12 bg-[#007074] rounded-full shadow-lg flex items-center justify-center text-white z-50 hover:bg-[#005C60] active:scale-95 transition-transform">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">

@@ -34,12 +34,21 @@ const Navbar = () => {
               </Link>
             </div>
 
-            {/* Menu Tengah (HANYA DESKTOP) */}
+            {/* Menu Tengah (HANYA DESKTOP) - Sudah disinkronkan dengan Mobile */}
             <div className="hidden md:flex space-x-8">
-              <Link to="/learning" className="text-sm font-semibold text-slate-800 hover:text-[#005C60] transition-colors">Dashboard</Link>
-              <Link to="/community" className="text-sm font-semibold text-slate-500 hover:text-[#005C60] transition-colors">Community</Link>
-              <Link to="/community" className="text-sm font-semibold text-slate-500 hover:text-[#005C60] transition-colors">Leaderboards</Link>
-              <Link to="/courses" className="text-sm font-semibold text-slate-500 hover:text-[#005C60] transition-colors">Courses</Link>
+              <Link to="/" className={`text-sm font-semibold transition-colors ${isActive('/') ? 'text-[#007074]' : 'text-slate-500 hover:text-[#007074]'}`}>
+                Home
+              </Link>
+              <Link to="/learning" className={`text-sm font-semibold transition-colors ${isActive('/learning') ? 'text-[#007074]' : 'text-slate-500 hover:text-[#007074]'}`}>
+                Lessons
+              </Link>
+              <Link to="/community" className={`text-sm font-semibold transition-colors ${isActive('/community') ? 'text-[#007074]' : 'text-slate-500 hover:text-[#007074]'}`}>
+                Community
+              </Link>
+              {/* Rank kita arahkan ke Community untuk sementara, atau ubah jika Anda punya page khusus */}
+              <Link to="/community" className="text-sm font-semibold text-slate-500 hover:text-[#007074] transition-colors">
+                Rank
+              </Link>
             </div>
 
             {/* Sisi Kanan: Auth & Profil (DINAMIS BERDASARKAN STATE) */}
@@ -49,10 +58,10 @@ const Navbar = () => {
                 /* === TAMPILAN JIKA BELUM LOGIN === */
                 <>
                   <Link to="/signin" className="hidden md:block text-sm font-bold text-slate-500 hover:text-[#007074] transition-colors">
-                    Login
+                    Log in
                   </Link>
                   <Link to="/signup" className="hidden md:block bg-cyan-400 hover:bg-cyan-500 text-white px-5 py-1.5 rounded-full text-sm font-bold transition-colors shadow-sm">
-                    SignUp
+                    Sign Up
                   </Link>
                 </>
               ) : (
@@ -65,7 +74,7 @@ const Navbar = () => {
                   {/* Garis Pemisah */}
                   <div className="w-px h-6 bg-slate-200 mx-1"></div>
                   
-                  {/* Profile Avatar (Klik untuk pura pura logout) */}
+                  {/* Profile Avatar (Klik untuk simulasi logout) */}
                   <button 
                     onClick={() => setIsLoggedIn(false)} 
                     title="Click to Logout"
@@ -111,15 +120,19 @@ const Navbar = () => {
             <span className="text-[10px] font-bold">Community</span>
           </Link>
           
-          <Link to="/community" className="flex flex-col items-center gap-1 w-full pt-2 pb-1 text-slate-400">
+          <Link to="/community" className="flex flex-col items-center gap-1 w-full pt-2 pb-1 text-slate-400 hover:text-[#007074] transition-colors">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6"><rect x="18" y="3" width="4" height="18"></rect><rect x="10" y="8" width="4" height="13"></rect><rect x="2" y="13" width="4" height="8"></rect></svg>
             <span className="text-[10px] font-bold">Rank</span>
           </Link>
           
-          {/* Menu Profile (Bisa diarahkan ke signin jika belum login, atau profile jika sudah) */}
-          <Link to={isLoggedIn ? "#" : "/signin"} className={`flex flex-col items-center gap-1 w-full pt-2 pb-1 ${isActive('/signin') || isActive('/signup') ? 'text-[#007074]' : 'text-slate-400'}`}>
+          {/* Menu Profile Mobile */}
+          <Link 
+            to={isLoggedIn ? "#" : "/signin"} 
+            onClick={() => isLoggedIn && setIsLoggedIn(false)} // Jika sudah login, klik tombol ini akan logout
+            className={`flex flex-col items-center gap-1 w-full pt-2 pb-1 ${isActive('/signin') || isActive('/signup') ? 'text-[#007074]' : 'text-slate-400'}`}
+          >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-            <span className="text-[10px] font-bold">Profile</span>
+            <span className="text-[10px] font-bold">{isLoggedIn ? "Logout" : "Profile"}</span>
           </Link>
           
         </div>

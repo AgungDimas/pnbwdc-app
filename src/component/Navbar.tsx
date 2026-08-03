@@ -42,31 +42,47 @@ const Navbar = () => {
               <Link to="/courses" className="text-sm font-semibold text-slate-500 hover:text-[#005C60] transition-colors">Courses</Link>
             </div>
 
-            {/* Sisi Kanan: Auth & Profil */}
+            {/* Sisi Kanan: Auth & Profil (DINAMIS BERDASARKAN STATE) */}
             <div className="flex items-center space-x-4">
               
-              {/* === TOMBOL LOGIN & SIGN UP (BARU) === */}
-              <Link to="/signin" className="hidden md:block text-sm font-bold text-slate-500 hover:text-[#007074] transition-colors">
-                Log in
-              </Link>
-              <Link to="/signup" className="hidden md:block bg-cyan-400 hover:bg-cyan-500 text-white px-5 py-1.5 rounded-full text-sm font-bold transition-colors">
-                Sign Up
-              </Link>
+              {!isLoggedIn ? (
+                /* === TAMPILAN JIKA BELUM LOGIN === */
+                <>
+                  <Link to="/signin" className="hidden md:block text-sm font-bold text-slate-500 hover:text-[#007074] transition-colors">
+                    Log in
+                  </Link>
+                  <Link to="/signup" className="hidden md:block bg-cyan-400 hover:bg-cyan-500 text-white px-5 py-1.5 rounded-full text-sm font-bold transition-colors shadow-sm">
+                    Sign Up
+                  </Link>
+                </>
+              ) : (
+                /* === TAMPILAN JIKA SUDAH LOGIN === */
+                <div className="hidden md:flex items-center gap-4">
+                  <div className="text-sm font-bold text-slate-700 bg-slate-50 border border-slate-100 px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+                    <span className="text-[#007074]">⚡</span> 1,250
+                  </div>
+                  
+                  {/* Garis Pemisah */}
+                  <div className="w-px h-6 bg-slate-200 mx-1"></div>
+                  
+                  {/* Profile Avatar (Klik untuk pura-pura logout) */}
+                  <button 
+                    onClick={() => setIsLoggedIn(false)} 
+                    title="Click to Logout"
+                    className="h-9 w-9 rounded-full bg-slate-200 border-2 border-white shadow-md overflow-hidden flex items-center justify-center hover:scale-105 transition-transform"
+                  >
+                    <img src="https://i.pravatar.cc/100?img=5" alt="User" className="w-full h-full object-cover" />
+                  </button>
+                </div>
+              )}
 
-              {/* Garis Pemisah (Hanya Desktop) */}
-              <div className="hidden md:block w-px h-6 bg-slate-200 mx-1"></div>
-              
-              {/* Profile Avatar */}
-              <Link to="/signin" className="h-9 w-9 rounded-full bg-slate-200 border border-slate-300 shadow-sm overflow-hidden flex items-center justify-center hover:opacity-80 transition-opacity">
-                <img src="https://i.pravatar.cc/100?img=5" alt="User" className="w-full h-full object-cover" />
-              </Link>
             </div>
           </div>
         </div>
       </nav>
 
       {/* =========================================
-          FLOATING ACTION BUTTON (MOBILE ONLY) Commit hari ini
+          FLOATING ACTION BUTTON (MOBILE ONLY)
           ========================================= */}
       <button className="md:hidden fixed bottom-20 right-4 w-12 h-12 bg-[#007074] rounded-full shadow-lg flex items-center justify-center text-white z-50 hover:bg-[#005C60] active:scale-95 transition-transform">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
@@ -100,7 +116,8 @@ const Navbar = () => {
             <span className="text-[10px] font-bold">Rank</span>
           </Link>
           
-          <Link to="/signin" className={`flex flex-col items-center gap-1 w-full pt-2 pb-1 ${isActive('/signin') || isActive('/signup') ? 'text-[#007074]' : 'text-slate-400'}`}>
+          {/* Menu Profile (Bisa diarahkan ke signin jika belum login, atau profile jika sudah) */}
+          <Link to={isLoggedIn ? "#" : "/signin"} className={`flex flex-col items-center gap-1 w-full pt-2 pb-1 ${isActive('/signin') || isActive('/signup') ? 'text-[#007074]' : 'text-slate-400'}`}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
             <span className="text-[10px] font-bold">Profile</span>
           </Link>

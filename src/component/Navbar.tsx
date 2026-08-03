@@ -65,7 +65,7 @@ const Navbar = () => {
                   {/* Garis Pemisah */}
                   <div className="w-px h-6 bg-slate-200 mx-1"></div>
                   
-                  {/* Profile Avatar (Klik untuk pura-pura logout) */}
+                  {/* Profile Avatar (Klik untuk pura pura logout) */}
                   <button 
                     onClick={() => setIsLoggedIn(false)} 
                     title="Click to Logout"

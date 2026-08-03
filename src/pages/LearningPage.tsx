@@ -129,7 +129,6 @@ const LearningPage: React.FC = () => {
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-          
           {/* =========================================
               LEFT SIDEBAR (MODULE NAVIGATION)
               ========================================= */}

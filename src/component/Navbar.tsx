@@ -49,10 +49,10 @@ const Navbar = () => {
                 /* === TAMPILAN JIKA BELUM LOGIN === */
                 <>
                   <Link to="/signin" className="hidden md:block text-sm font-bold text-slate-500 hover:text-[#007074] transition-colors">
-                    Log in
+                    Login
                   </Link>
                   <Link to="/signup" className="hidden md:block bg-cyan-400 hover:bg-cyan-500 text-white px-5 py-1.5 rounded-full text-sm font-bold transition-colors shadow-sm">
-                    Sign Up
+                    SignUp
                   </Link>
                 </>
               ) : (

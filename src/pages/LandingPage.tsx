@@ -5,9 +5,8 @@ const LandingPage = () => {
     <div className="bg-[#FAFAFB] min-h-screen pb-20 font-sans">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 lg:pt-20">
         
-        {/* HERO SECTION */}
+        {/* HERO SECTION */} 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          {/* Kolom Kiri - Teks */}
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 text-blue-600 font-bold text-xs uppercase tracking-wide mb-6">
               <span className="w-2 h-2 rounded-full bg-blue-600"></span>
@@ -19,7 +18,7 @@ const LandingPage = () => {
             </h1>
             
             <p className="text-lg text-slate-500 mb-8 max-w-lg leading-relaxed">
-              Join millions learning through immersion and community. Experience language learning redefined for the modern digital campus.
+              Learning a new language has never been easier. Our platform combines AI-powered conversation practice with a vibrant global community to accelerate your fluency.
             </p>
             
             <div className="flex flex-col sm:flex-row items-center gap-6">

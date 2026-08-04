@@ -5,6 +5,7 @@ import SignInPage from "./pages/SignInPage";
 import LearningPage from "./pages/LearningPage";
 import CommunityPage from "./pages/CommunityPage";
 import Navbar from "./component/Navbar"; 
+import RankPage from "./pages/RankPage";
 
 function App() {
   return (
@@ -17,6 +18,7 @@ function App() {
           <Route path="/signin" element={<SignInPage />} />
           <Route path="/learning" element={<LearningPage />} />
           <Route path="/community" element={<CommunityPage />} />
+          <Route path="/rank" element={<RankPage />} />
         </Routes>
       </main>
     </Router>

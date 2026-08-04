@@ -28,8 +28,8 @@ const LearningPage: React.FC = () => {
     if (SpeechRecognition) {
       recognitionRef.current = new SpeechRecognition();
       recognitionRef.current.continuous = false; // Berhenti otomatis setelah selesai bicara
-      recognitionRef.current.interimResults = false; // Hanya ambil hasil akhir
-      recognitionRef.current.lang = 'en-US'; // Bahasa yang dideteksi (bisa diubah ke 'fr-FR', 'id-ID', dll)
+      recognitionRef.current.interimResults = true; 
+      recognitionRef.current.lang = 'en-US, fr-FR, id-ID'; 
 
       recognitionRef.current.onresult = (event: any) => {
         const transcript = event.results[0][0].transcript;
@@ -77,7 +77,7 @@ const LearningPage: React.FC = () => {
 
       // Pengecekan Kata Kunci (Keyword Matching)
       if (lowerText.includes("hello") || lowerText.includes("hi") || lowerText.includes("hai")) {
-        aiResponse = "Hello! Senang mendengar suara Anda. Topik apa yang ingin kita bahas hari ini?";
+        aiResponse = "Hello! Senang mendengar suara Anda. Topik apa yang ingin kita bahas hari ini? ada yang ingin Anda pelajari atau praktikkan?";
       } 
       else if (lowerText.includes("learn") || lowerText.includes("target")) {
         aiResponse = "Target yang sangat bagus! Konsistensi adalah kunci keberhasilan belajar bahasa.";
@@ -129,9 +129,6 @@ const LearningPage: React.FC = () => {
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-          {/* =========================================
-              LEFT SIDEBAR (MODULE NAVIGATION)
-              ========================================= */}
           <aside className="hidden lg:block lg:col-span-1">
             <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-slate-100 sticky top-24">
               <h3 className="font-extrabold text-slate-800 text-lg mb-4">Modules</h3>
@@ -143,7 +140,7 @@ const LearningPage: React.FC = () => {
                   <span className="text-xl">📖</span> Reading
                 </button>
                 <button className="flex items-center gap-3 px-4 py-3 font-bold text-slate-500 hover:bg-slate-50 rounded-xl transition-colors text-left">
-                  <span className="text-xl">🎧</span> Listening
+                  <span className="text-xl">🎧</span> Listening 
                 </button>
               </nav>
 
@@ -161,12 +158,10 @@ const LearningPage: React.FC = () => {
             </div>
           </aside>
 
-          {/* =========================================
-              MAIN CHAT SIMULATION AREA
-              ========================================= */}
+
           <main className="col-span-1 lg:col-span-3 flex flex-col h-[calc(100vh-10rem)] bg-white rounded-[2rem] shadow-sm border border-slate-100 overflow-hidden">
             
-            {/* Header Chat */}
+            
             <div className="bg-white border-b border-slate-100 p-6 flex justify-between items-center z-10">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 bg-cyan-100 rounded-full flex items-center justify-center text-2xl">
@@ -221,7 +216,6 @@ const LearningPage: React.FC = () => {
               </p>
               
               <div className="relative mt-6">
-                {/* Efek Gelombang Suara (Muncul saat merekam) */}
                 {isRecording && (
                   <div className="absolute inset-0 bg-red-400 rounded-full animate-ping opacity-75"></div>
                 )}

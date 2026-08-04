@@ -46,7 +46,7 @@ const Navbar = () => {
                 Community
               </Link>
               {/* Rank kita arahkan ke Community untuk sementara, atau ubah jika Anda punya page khusus */}
-              <Link to="/community" className="text-sm font-semibold text-slate-500 hover:text-[#007074] transition-colors">
+              <Link to="/rank" className="text-sm font-semibold text-slate-500 hover:text-[#007074] transition-colors">
                 Rank
               </Link>
             </div>
@@ -120,7 +120,7 @@ const Navbar = () => {
             <span className="text-[10px] font-bold">Community</span>
           </Link>
           
-          <Link to="/community" className="flex flex-col items-center gap-1 w-full pt-2 pb-1 text-slate-400 hover:text-[#007074] transition-colors">
+          <Link to="/rank" className={`flex flex-col items-center gap-1 w-full pt-2 pb-1 ${isActive('/rank') ? 'text-[#007074]' : 'text-slate-400'}`}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6"><rect x="18" y="3" width="4" height="18"></rect><rect x="10" y="8" width="4" height="13"></rect><rect x="2" y="13" width="4" height="8"></rect></svg>
             <span className="text-[10px] font-bold">Rank</span>
           </Link>

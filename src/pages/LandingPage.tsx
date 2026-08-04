@@ -32,7 +32,7 @@ const LandingPage = () => {
             </div>
           </div>
 
-          {/* Kolom Kanan - Visual Globe Card */}
+          
           <div className="relative">
             <div className="bg-white rounded-[2rem] p-4 shadow-xl border border-slate-100 relative">
               {/* Badge Streak */}

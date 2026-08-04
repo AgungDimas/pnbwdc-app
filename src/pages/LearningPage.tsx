@@ -147,7 +147,7 @@ const LearningPage: React.FC = () => {
               <div className="mt-8 pt-6 border-t border-slate-100">
                 <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">Your Progress</h4>
                 <div className="bg-gradient-to-r from-orange-400 to-orange-500 rounded-xl p-4 text-white shadow-md shadow-orange-500/20 flex items-center justify-between mb-3">
-                  <span className="font-bold text-sm flex items-center gap-2">🔥 Day Streak</span>
+                  <span className="font-bold text-sm flex items-center gap-2">🔥 Daily Streak</span>
                   <span className="font-extrabold text-lg">{streak}</span>
                 </div>
                 <div className="bg-gradient-to-r from-[#007074] to-cyan-600 rounded-xl p-4 text-white shadow-md shadow-teal-500/20 flex items-center justify-between">

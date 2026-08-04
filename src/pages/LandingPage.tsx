@@ -75,7 +75,7 @@ const LandingPage = () => {
               <Link to="/learning" className="text-[#007074] font-bold flex items-center gap-2 group-hover:gap-3 transition-all">
                 Try AI Conversation <span>→</span>
               </Link>
-              <div className="absolute -bottom-20 -right-20 w-64 h-64 bg-cyan-50 rounded-full opacity-50"></div>
+              <div className="absolute -bottom-20 -right-20 w-64 h-64 bg-cyan-50 rounded-full opacity-20"></div>
             </div>
 
             {/* Feature Card 2 */}

@@ -6,6 +6,7 @@ import LearningPage from "./pages/LearningPage";
 import CommunityPage from "./pages/CommunityPage";
 import Navbar from "./component/Navbar"; 
 import RankPage from "./pages/RankPage";
+import CoursesPage from "./pages/CoursesPage";
 
 function App() {
   return (

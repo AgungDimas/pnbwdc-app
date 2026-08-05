@@ -253,3 +253,5 @@ const CoursesPage: React.FC = () => {
     </div>
   );
 };
+
+export default CoursesPage;

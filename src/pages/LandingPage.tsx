@@ -71,14 +71,18 @@ const LandingPage = () => {
                 <span className="text-xl animate-pulse">🔥</span> Bonus Streak!
               </div>
               
-              {/* Placeholder Globe 3D */}
-              <div className="bg-gradient-to-br from-slate-900 to-[#003B40] rounded-[2rem] h-[400px] w-full flex items-center justify-center overflow-hidden relative shadow-inner">
-                {/* Grid Masa Depan */}
-                <div className="absolute inset-0 opacity-30" style={{ backgroundImage: 'linear-gradient(cyan 1px, transparent 1px), linear-gradient(90deg, cyan 1px, transparent 1px)', backgroundSize: '30px 30px', transform: 'perspective(500px) rotateX(60deg) translateY(-100px) translateZ(-200px)' }}></div>
+              {/* Gambar Hero Hennesey (BARU) */}
+              <div className="bg-[#002b2f] rounded-[2rem] h-[350px] md:h-[450px] w-full flex items-center justify-center overflow-hidden relative shadow-inner">
                 
-                <div className="text-9xl relative z-10 drop-shadow-[0_0_30px_rgba(0,255,255,0.4)] animate-[spin_20s_linear_infinite] cursor-pointer">
-                  🌍
-                </div>
+                {/* Gambar AI Anda (Diubah ke object-cover agar memenuhi container) */}
+                <img 
+                  src="./src/assets/images/HeroGlobe.png" 
+                  alt="Hennesey AI Globe" 
+                  className="absolute inset-0 w-full h-full object-cover hover:scale-110 transition-transform duration-700" 
+                />
+                
+                {/* Efek Overlay Tipis (Opsional: Agar nyambung dengan tema UI) */}
+                <div className="absolute inset-0 bg-cyan-900/10 mix-blend-overlay pointer-events-none"></div>
               </div>
 
               {/* Badge Bawah Kanan (Glassmorphism) */}

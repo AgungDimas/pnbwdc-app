@@ -57,17 +57,6 @@ const Footer: React.FC = () => {
 
           </div>
 
-          {/* Copyright khusus Mobile (sesuai gambar referensi) */}
-          <div className="md:hidden mt-4 pt-8 border-t border-slate-100 w-full flex flex-col items-center gap-4">
-            <p className="text-[10px] font-extrabold text-orange-500 uppercase tracking-wider">
-              © 2026 GLOBAL COMMUNITY LEARNING
-            </p>
-            <div className="flex gap-4 text-slate-400">
-              <span className="w-5 h-5 cursor-pointer hover:text-slate-600">🌐</span>
-              <span className="w-5 h-5 cursor-pointer hover:text-slate-600">🔗</span>
-            </div>
-          </div>
-
         </div>
       </div>
     </footer>

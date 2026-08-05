@@ -31,7 +31,7 @@ const Navbar = () => {
                   src="./src/assets/images/HLE_Logos-removebg-preview.png" 
                   alt="Hennesey Learning Education" 
                   // Ukuran diperbesar: h-14 untuk mobile, h-20 untuk desktop
-                  className="h-20 md:h-30 w-auto object-contain drop-shadow-sm" 
+                  className="h-26 md:h-30 w-auto object-contain drop-shadow-sm" 
                 />
                 
               </Link>

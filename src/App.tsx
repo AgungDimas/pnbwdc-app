@@ -7,6 +7,7 @@ import CommunityPage from "./pages/CommunityPage";
 import Navbar from "./component/Navbar"; 
 import RankPage from "./pages/RankPage";
 import CoursesPage from "./pages/CoursesPage";
+import Footer from "./component/Footer";
 
 function App() {
   return (
@@ -22,6 +23,8 @@ function App() {
           <Route path="/rank" element={<RankPage />} />
           <Route path="/courses" element={<CoursesPage />} />
         </Routes>
+        <Footer />
+        brows
       </main>
     </Router>
   );

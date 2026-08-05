@@ -18,12 +18,6 @@ const SignInPage: React.FC = () => {
           BAGIAN KIRI: FORM LOGIN
           ========================================= */}
       <div className="w-full lg:w-1/2 flex flex-col justify-center px-8 sm:px-16 md:px-24 xl:px-32 relative">
-        
-        {/* Tombol Back to Home (Absolute di pojok kiri atas) */}
-        <Link to="/" className="absolute top-8 left-8 sm:left-16 md:left-24 xl:left-32 text-sm font-bold text-slate-400 hover:text-[#007074] transition-colors flex items-center gap-2">
-          <span>←</span> Back to Home
-        </Link>
-
         <div className="max-w-md w-full mx-auto mt-20 lg:mt-0">
           {/* Header Form */}
           <div className="mb-10 text-center lg:text-left">

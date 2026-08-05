@@ -10,7 +10,7 @@ const LearningPage: React.FC = () => {
   const [streak] = useState(14);
   const [isRecording, setIsRecording] = useState(false);
   const [messages, setMessages] = useState([
-    { id: 1, sender: 'ai', text: 'Bonjour, Explorer! 🚀 Im your AI tutor. Press the microphone button below and tell us what your English learning goals are today!' }
+    { id: 1, sender: 'ai', text: 'Halo! 🚀 Saya tutor AI Anda. Tekan tombol mikrofon di bawah dan beri tahu kami apa tujuan belajar bahasa Inggris Anda hari ini!' }
   ]);
   const [isAiTyping, setIsAiTyping] = useState(false);
 

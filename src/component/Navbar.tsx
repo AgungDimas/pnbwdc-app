@@ -22,15 +22,18 @@ const Navbar = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16 md:h-20 items-center">
             
-            {/* Logo Brand */}
+           {/* Logo Brand */}
             <div className="flex-shrink-0 flex items-center">
-              <Link to="/" className="text-lg md:text-2xl font-extrabold text-[#007074] tracking-tight flex items-center gap-2">
-                <svg viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6 md:w-8 md:h-8">
-                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
-                </svg>
-                <span className="leading-tight text-[#005C60]">
-                  Global<br className="md:hidden" /> Community
-                </span>
+              <Link to="/" className="flex items-center hover:opacity-90 transition-opacity">
+                
+                {/* Logo Hennesey Full (Ikon + Teks) */}
+                <img 
+                  src="./src/assets/images/HLE_Logos-removebg-preview.png" 
+                  alt="Hennesey Learning Education" 
+                  // Ukuran diperbesar: h-14 untuk mobile, h-20 untuk desktop
+                  className="h-20 md:h-30 w-auto object-contain drop-shadow-sm" 
+                />
+                
               </Link>
             </div>
 
@@ -89,15 +92,6 @@ const Navbar = () => {
           </div>
         </div>
       </nav>
-
-      {/* =========================================
-          FLOATING ACTION BUTTON (MOBILE ONLY)
-          ========================================= */}
-      <button className="md:hidden fixed bottom-20 right-4 w-12 h-12 bg-[#007074] rounded-full shadow-lg flex items-center justify-center text-white z-50 hover:bg-[#005C60] active:scale-95 transition-transform">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
-          <path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-        </svg>
-      </button>
 
       {/* =========================================
           BOTTOM NAVIGATION (MOBILE ONLY)

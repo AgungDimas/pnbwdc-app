@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 const LandingPage = () => {
   // Data untuk Infinite Carousel (didobel agar animasinya tidak terputus)
   const carouselItems = [
-    "🚀 Next-Gen AI Tutor", "🌍 40+ Languages", "⚡ Real-time Feedback", "🧠 Adaptive Learning", "💬 Global Community",
-    "🚀 Next-Gen AI Tutor", "🌍 40+ Languages", "⚡ Real-time Feedback", "🧠 Adaptive Learning", "💬 Global Community"
+    "🚀 Tutor AI Generasi Baru", "🌍 40+ Pilihan Bahasa", "⚡ Umpan Balik Instan", "🧠 Pembelajaran Adaptif", "💬 Komunitas Global",
+    "🚀 Tutor AI Generasi Baru", "🌍 40+ Pilihan Bahasa", "⚡ Umpan Balik Instan", "🧠 Pembelajaran Adaptif", "💬 Komunitas Global"
   ];
 
   return (
@@ -41,24 +41,24 @@ const LandingPage = () => {
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-cyan-50 to-blue-50 border border-cyan-100 text-[#007074] font-extrabold text-xs uppercase tracking-wider mb-6 shadow-sm">
               <span className="w-2 h-2 rounded-full bg-cyan-500 animate-ping"></span>
               <span className="w-2 h-2 rounded-full bg-cyan-500 absolute"></span>
-              <span className="ml-2">New: AI Language Partners</span>
+              <span className="ml-2">Baru: Partner Bahasa AI</span>
             </div>
             
             <h1 className="text-5xl lg:text-7xl font-extrabold text-[#003B40] leading-[1.1] mb-6 tracking-tight">
-              Master Any <br /> <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#007074] to-cyan-400">Language</span>, Connect <br /> with the World.
+              Kuasai Berbagai <br /> <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#007074] to-cyan-400">Bahasa</span>, Terhubung <br /> dengan Dunia.
             </h1>
             
             <p className="text-lg text-slate-500 mb-8 max-w-lg leading-relaxed font-medium">
-              Learning a new language has never been easier. Our platform combines AI-powered conversation practice with a vibrant global community to accelerate your fluency.
+              Belajar bahasa asing kini jauh lebih mudah. Platform kami memadukan latihan percakapan berbasis AI dengan komunitas global yang aktif untuk mempercepat kefasihan Anda.
             </p>
             
             <div className="flex flex-col sm:flex-row items-center gap-6">
               <Link to="/learning" className="bg-gradient-to-r from-[#007074] to-cyan-700 hover:from-[#005C60] hover:to-[#007074] text-white px-8 py-4 rounded-full font-bold transition-all w-full sm:w-auto text-center flex items-center justify-center gap-2 shadow-[0_10px_40px_-10px_rgba(0,112,116,0.6)] hover:scale-105 hover:shadow-[0_15px_50px_-15px_rgba(0,112,116,0.8)]">
-                Start Learning for Free <span className="text-xl">→</span>
+                Mulai Belajar Gratis <span className="text-xl">→</span>
               </Link>
               <Link to="/courses" className="text-[#007074] font-bold hover:text-[#005C60] transition-colors flex items-center gap-2">
                 <span className="w-8 h-8 rounded-full bg-cyan-100 flex items-center justify-center text-cyan-700">▶</span>
-                View Syllabus
+                Lihat Silabus
               </Link>
             </div>
           </div>
@@ -68,7 +68,7 @@ const LandingPage = () => {
               
               {/* Badge Streak (Glassmorphism) */}
               <div className="absolute -top-6 left-6 bg-white/90 backdrop-blur-md border border-orange-100 text-orange-600 px-5 py-2.5 rounded-full font-bold text-sm flex items-center gap-2 shadow-xl z-20">
-                <span className="text-xl animate-pulse">🔥</span> Streak Bonus!
+                <span className="text-xl animate-pulse">🔥</span> Bonus Streak!
               </div>
               
               {/* Placeholder Globe 3D */}
@@ -85,8 +85,8 @@ const LandingPage = () => {
               <div className="absolute -bottom-6 right-6 bg-white/90 backdrop-blur-md border border-slate-100 shadow-2xl rounded-2xl p-4 flex items-center gap-4 z-20">
                 <div className="w-12 h-12 bg-gradient-to-br from-cyan-400 to-blue-500 rounded-full flex items-center justify-center text-2xl text-white shadow-inner">🤖</div>
                 <div>
-                  <p className="text-xs text-slate-400 font-extrabold uppercase tracking-wider">AI Tutor</p>
-                  <p className="text-sm font-extrabold text-slate-800">"Konnichiwa! Let's talk."</p>
+                  <p className="text-xs text-slate-400 font-extrabold uppercase tracking-wider">Tutor AI</p>
+                  <p className="text-sm font-extrabold text-slate-800">"Konnichiwa! Mari mengobrol."</p>
                 </div>
               </div>
             </div>
@@ -112,8 +112,8 @@ const LandingPage = () => {
         <div className="mt-32">
           <div className="text-center mb-16 relative">
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 bg-cyan-300 rounded-full blur-[80px] opacity-20 -z-10"></div>
-            <h2 className="text-3xl md:text-4xl font-extrabold text-[#003B40] mb-4">Why choose Global Community?</h2>
-            <p className="text-slate-500 max-w-2xl mx-auto font-medium text-lg">Our unique approach combines cutting-edge AI with genuine human connection to accelerate your fluency.</p>
+            <h2 className="text-3xl md:text-4xl font-extrabold text-[#003B40] mb-4">Mengapa memilih Global Community?</h2>
+            <p className="text-slate-500 max-w-2xl mx-auto font-medium text-lg">Pendekatan unik kami memadukan kecerdasan buatan mutakhir dengan interaksi manusia sesungguhnya untuk mempercepat proses belajar Anda.</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -121,10 +121,10 @@ const LandingPage = () => {
             <div className="bg-white rounded-[2rem] p-10 shadow-lg hover:shadow-2xl border border-slate-100 relative overflow-hidden group transition-all duration-300">
               <div className="absolute top-0 right-0 w-32 h-32 bg-cyan-500 blur-[80px] opacity-0 group-hover:opacity-20 transition-opacity duration-500"></div>
               <div className="w-16 h-16 bg-gradient-to-br from-cyan-100 to-blue-50 text-cyan-600 rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-sm group-hover:scale-110 transition-transform">🤖</div>
-              <h3 className="text-2xl font-extrabold text-slate-800 mb-3">Conversation AI</h3>
-              <p className="text-slate-500 mb-8 max-w-sm leading-relaxed">Practice speaking anytime with our responsive AI tutors. Get instant feedback on pronunciation and grammar in a zero-pressure environment.</p>
+              <h3 className="text-2xl font-extrabold text-slate-800 mb-3">AI Percakapan Pintar</h3>
+              <p className="text-slate-500 mb-8 max-w-sm leading-relaxed">Latih kemampuan bicara Anda kapan saja dengan tutor AI kami. Dapatkan umpan balik instan untuk pengucapan dan tata bahasa tanpa merasa tertekan.</p>
               <Link to="/learning" className="text-[#007074] font-extrabold flex items-center gap-2 group-hover:gap-4 transition-all">
-                Try AI Conversation <span>→</span>
+                Coba Fitur AI <span>→</span>
               </Link>
             </div>
 
@@ -132,8 +132,8 @@ const LandingPage = () => {
             <div className="bg-white rounded-[2rem] p-10 shadow-lg hover:shadow-2xl border border-slate-100 relative overflow-hidden group transition-all duration-300">
                <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500 blur-[80px] opacity-0 group-hover:opacity-10 transition-opacity duration-500"></div>
               <div className="w-16 h-16 bg-gradient-to-br from-orange-100 to-red-50 text-orange-600 rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-sm group-hover:scale-110 transition-transform">👥</div>
-              <h3 className="text-2xl font-extrabold text-slate-800 mb-3">Global Community</h3>
-              <p className="text-slate-500 mb-8 max-w-sm leading-relaxed">Connect with native speakers and fellow learners in moderated study rooms.</p>
+              <h3 className="text-2xl font-extrabold text-slate-800 mb-3">Komunitas Seluruh Dunia</h3>
+              <p className="text-slate-500 mb-8 max-w-sm leading-relaxed">Terhubung langsung dengan penutur asli dan sesama pelajar lainnya di ruang belajar interaktif yang termoderasi dengan baik.</p>
               <div className="flex -space-x-4 mt-auto pt-4">
                 <div className="w-12 h-12 rounded-full bg-slate-200 border-4 border-white flex items-center justify-center text-xl shadow-md z-30">👨‍</div>
                 <div className="w-12 h-12 rounded-full bg-slate-300 border-4 border-white flex items-center justify-center text-xl shadow-md z-20">👩‍</div>
@@ -151,10 +151,10 @@ const LandingPage = () => {
 
           <div className="relative z-10 max-w-lg mb-8 md:mb-0">
             <div className="inline-block px-4 py-1.5 bg-white/10 border border-white/20 text-cyan-100 rounded-full text-xs font-extrabold uppercase tracking-widest mb-6 backdrop-blur-md shadow-inner">
-              🎓 Official Certification
+              🎓 Sertifikasi Resmi
             </div>
-            <h2 className="text-4xl font-extrabold text-white mb-6">Certified Courses</h2>
-            <p className="text-teal-100 text-lg leading-relaxed">Follow structured curriculums designed by linguistic experts. Earn globally recognized certificates upon completion.</p>
+            <h2 className="text-4xl font-extrabold text-white mb-6">Kursus Bersertifikat</h2>
+            <p className="text-teal-100 text-lg leading-relaxed">Ikuti kurikulum terstruktur yang dirancang oleh para ahli linguistik. Dapatkan sertifikat yang diakui secara global setelah menyelesaikan kursus.</p>
           </div>
           <div className="relative z-10 bg-white/10 backdrop-blur-xl border border-white/20 p-8 rounded-3xl w-full md:w-80 shadow-[0_20px_50px_rgba(0,0,0,0.3)] transform hover:scale-105 transition-transform duration-500">
              <div className="w-full h-5 bg-white/20 rounded-full mb-4 overflow-hidden">
@@ -170,19 +170,19 @@ const LandingPage = () => {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center relative z-10">
             <div>
               <div className="text-5xl md:text-6xl font-extrabold text-[#003B40] mb-3">40<span className="text-cyan-500">+</span></div>
-              <div className="text-xs font-extrabold text-slate-400 uppercase tracking-widest">Languages</div>
+              <div className="text-xs font-extrabold text-slate-400 uppercase tracking-widest">Pilihan Bahasa</div>
             </div>
             <div>
               <div className="text-5xl md:text-6xl font-extrabold text-[#003B40] mb-3">2M<span className="text-orange-500">+</span></div>
-              <div className="text-xs font-extrabold text-slate-400 uppercase tracking-widest">Active Learners</div>
+              <div className="text-xs font-extrabold text-slate-400 uppercase tracking-widest">Pelajar Aktif</div>
             </div>
             <div>
               <div className="text-5xl md:text-6xl font-extrabold text-[#003B40] mb-3">4.9<span className="text-yellow-400">★</span></div>
-              <div className="text-xs font-extrabold text-slate-400 uppercase tracking-widest">App Store Rating</div>
+              <div className="text-xs font-extrabold text-slate-400 uppercase tracking-widest">Rating App Store</div>
             </div>
             <div>
               <div className="text-5xl md:text-6xl font-extrabold text-[#003B40] mb-3">1B<span className="text-cyan-500">+</span></div>
-              <div className="text-xs font-extrabold text-slate-400 uppercase tracking-widest">Lessons Completed</div>
+              <div className="text-xs font-extrabold text-slate-400 uppercase tracking-widest">Pelajaran Selesai</div>
             </div>
           </div>
         </div>

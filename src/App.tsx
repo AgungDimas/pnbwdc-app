@@ -20,6 +20,7 @@ function App() {
           <Route path="/learning" element={<LearningPage />} />
           <Route path="/community" element={<CommunityPage />} />
           <Route path="/rank" element={<RankPage />} />
+          <Route path="/courses" element={<CoursesPage />} />
         </Routes>
       </main>
     </Router>

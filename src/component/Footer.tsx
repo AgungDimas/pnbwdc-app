@@ -3,32 +3,7 @@ import { Link } from 'react-router-dom';
 
 const Footer: React.FC = () => {
   return (
-    {/* pb-24 di mobile diberikan agar tidak tertutup oleh Bottom Navigation */}
     <footer className="bg-white border-t border-slate-100 pt-16 pb-28 md:pb-16 mt-auto">
-      
-      {/* =========================================
-          BAGIAN ATAS: STATISTIK (Sesuai Gambar)
-          ========================================= */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-          <div className="flex flex-col">
-            <span className="text-3xl md:text-4xl font-extrabold text-[#007074] mb-1">40+</span>
-            <span className="text-[10px] md:text-xs font-bold text-slate-400 tracking-wider uppercase">Languages</span>
-          </div>
-          <div className="flex flex-col">
-            <span className="text-3xl md:text-4xl font-extrabold text-[#007074] mb-1">2M+</span>
-            <span className="text-[10px] md:text-xs font-bold text-slate-400 tracking-wider uppercase">Active Learners</span>
-          </div>
-          <div className="flex flex-col">
-            <span className="text-3xl md:text-4xl font-extrabold text-[#007074] mb-1">4.9</span>
-            <span className="text-[10px] md:text-xs font-bold text-slate-400 tracking-wider uppercase">App Store Rating</span>
-          </div>
-          <div className="flex flex-col">
-            <span className="text-3xl md:text-4xl font-extrabold text-[#007074] mb-1">1B+</span>
-            <span className="text-[10px] md:text-xs font-bold text-slate-400 tracking-wider uppercase">Lessons Done</span>
-          </div>
-        </div>
-      </div>
 
       {/* Garis Pemisah Halus */}
       <div className="w-full h-px bg-slate-100 mb-12 max-w-7xl mx-auto"></div>

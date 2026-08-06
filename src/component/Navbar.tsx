@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
 const Navbar = () => {
@@ -11,12 +11,16 @@ const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
 
+  // Referensi (Ref) untuk mendeteksi klik di luar elemen
+  const profileRef = useRef<HTMLDivElement>(null);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
+
   const isActive = (path: string) => location.pathname === path;
 
   // Menggulir ke atas dan menutup mobile menu
   const handleNavClick = (e: React.MouseEvent, path: string) => {
-    setIsMobileMenuOpen(false); // Tutup menu HP jika link diklik
-    setIsProfileOpen(false); // Tutup dropdown profil
+    setIsMobileMenuOpen(false);
+    setIsProfileOpen(false);
     
     if (location.pathname === path) {
       e.preventDefault();
@@ -24,9 +28,34 @@ const Navbar = () => {
     }
   };
 
+  // =========================================
+  // CUSTOM HOOK LOGIC (Click Outside to Close)
+  // =========================================
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      // 1. Tutup Profile Dropdown jika klik di luar area profil
+      if (profileRef.current && !profileRef.current.contains(event.target as Node)) {
+        setIsProfileOpen(false);
+      }
+      
+      // 2. Tutup Mobile Menu jika klik di luar area navbar/menu
+      if (mobileMenuRef.current && !mobileMenuRef.current.contains(event.target as Node)) {
+        setIsMobileMenuOpen(false);
+      }
+    };
+
+    // Pasang 'pendengar' ke seluruh dokumen saat komponen dimuat
+    document.addEventListener('mousedown', handleClickOutside);
+    
+    // Bersihkan 'pendengar' saat komponen dilepas agar website tidak lemot
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
   return (
     <>
-      <nav className="bg-white sticky top-0 z-50 shadow-sm">
+      <nav ref={mobileMenuRef} className="bg-white sticky top-0 z-50 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16 md:h-20 items-center">
             
@@ -37,9 +66,9 @@ const Navbar = () => {
               <Link to="/" onClick={(e) => handleNavClick(e, '/')} className="flex items-center hover:opacity-90 transition-opacity z-50">
                 {/* Logo Mobile */}
                 <img 
-                  src="./src/assets/images/HLE_Logos-removebg-preview2.png" 
+                  src="./src/assets/images/HLE_Textpreview.png" 
                   alt="Hennesey Learning Education" 
-                  className="block md:hidden h-12 w-auto object-contain drop-shadow-sm" 
+                  className="block md:hidden h-10 w-auto object-contain drop-shadow-sm" 
                 />
                 {/* Logo Desktop */}
                 <img 
@@ -57,6 +86,7 @@ const Navbar = () => {
               <Link to="/" onClick={(e) => handleNavClick(e, '/')} className={`text-sm font-bold transition-colors ${isActive('/') ? 'text-[#007074]' : 'text-slate-500 hover:text-[#007074]'}`}>Home</Link>
               <Link to="/learning" onClick={(e) => handleNavClick(e, '/learning')} className={`text-sm font-bold transition-colors ${isActive('/learning') ? 'text-[#007074]' : 'text-slate-500 hover:text-[#007074]'}`}>Lessons</Link>
               <Link to="/community" onClick={(e) => handleNavClick(e, '/community')} className={`text-sm font-bold transition-colors ${isActive('/community') ? 'text-[#007074]' : 'text-slate-500 hover:text-[#007074]'}`}>Community</Link>
+              <Link to="/rank" onClick={(e) => handleNavClick(e, '/rank')} className={`text-sm font-bold transition-colors ${isActive('/rank') ? 'text-[#007074]' : 'text-slate-500 hover:text-[#007074]'}`}>Rank</Link>
             </div>
 
             {/* =========================================
@@ -64,8 +94,8 @@ const Navbar = () => {
                 ========================================= */}
             <div className="flex items-center space-x-4 z-50">
               
-              {/* Profile Avatar & Dropdown */}
-              <div className="relative">
+              {/* Profile Avatar & Dropdown (Dibungkus dengan ref) */}
+              <div ref={profileRef} className="relative">
                 <button 
                   onClick={() => setIsProfileOpen(!isProfileOpen)}
                   className="flex items-center justify-center h-10 w-10 md:h-11 md:w-11 rounded-full bg-slate-100 border-2 border-white shadow-sm hover:shadow-md hover:scale-105 transition-all focus:outline-none focus:ring-2 focus:ring-cyan-500 overflow-hidden"
@@ -77,13 +107,13 @@ const Navbar = () => {
                   )}
                 </button>
 
-                {/* Dropdown Menu Profile (Smooth Fade In) */}
+                {/* Dropdown Menu Profile */}
                 <div className={`absolute right-0 mt-3 w-56 bg-white rounded-2xl shadow-xl border border-slate-100 transform origin-top-right transition-all duration-300 ${isProfileOpen ? 'opacity-100 scale-100 pointer-events-auto' : 'opacity-0 scale-95 pointer-events-none'}`}>
                   <div className="p-4 border-b border-slate-100">
                     {isLoggedIn ? (
                       <>
                         <p className="text-sm font-bold text-slate-800 truncate">I Gusti Agung Dimas Pradnyana</p>
-                        <p className="text-xs font-medium text-cyan-600 mt-0.5">Learning Account</p>
+                        <p className="text-xs font-medium text-cyan-600 mt-0.5">Premium Member</p>
                       </>
                     ) : (
                       <>
@@ -97,13 +127,12 @@ const Navbar = () => {
                     {isLoggedIn ? (
                       <>
                         <Link to="/profile" className="block px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-cyan-50 hover:text-cyan-700 rounded-xl transition-colors">My Profile</Link>
-                        <Link to="/rank" className="block px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-cyan-50 hover:text-cyan-700 rounded-xl transition-colors">Rank</Link>
                         <Link to="/settings" className="block px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-cyan-50 hover:text-cyan-700 rounded-xl transition-colors">Settings</Link>
-                        <button onClick={() => setIsLoggedIn(false)} className="w-full text-left block px-4 py-2 text-sm font-semibold text-rose-500 hover:bg-rose-50 rounded-xl transition-colors">Log out</button>
+                        <button onClick={() => { setIsLoggedIn(false); setIsProfileOpen(false); }} className="w-full text-left block px-4 py-2 text-sm font-semibold text-rose-500 hover:bg-rose-50 rounded-xl transition-colors">Log out</button>
                       </>
                     ) : (
                       <>
-                        <button onClick={() => setIsLoggedIn(true)} className="w-full text-left block px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-cyan-50 hover:text-cyan-700 rounded-xl transition-colors">Log In</button>
+                        <button onClick={() => { setIsLoggedIn(true); setIsProfileOpen(false); }} className="w-full text-left block px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-cyan-50 hover:text-cyan-700 rounded-xl transition-colors">Log In</button>
                         <Link to="/signup" className="block px-4 py-2 text-sm font-semibold text-white bg-cyan-500 hover:bg-cyan-400 rounded-xl transition-colors mt-1 text-center">Create Account</Link>
                       </>
                     )}

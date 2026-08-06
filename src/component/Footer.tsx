@@ -19,9 +19,9 @@ const Footer: React.FC = () => {
             <Link to="/" className="inline-block hover:opacity-80 transition-opacity mb-2">
               {/* Logo Hennesey */}
               <img 
-                src="./src/assets/images/HLE_Logos-removebg-preview.png" 
+                src="./src/assets/images/HLE_Logos-removebg-preview2.png" 
                 alt="Hennesey Learning Education" 
-                className="h-18 md:h-26 w-auto object-contain object-left brightness-0 invert opacity-95" 
+                className="h-16 md:h-20 w-auto object-contain object-left brightness-0 invert opacity-95" 
               />
             </Link>
             

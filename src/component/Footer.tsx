@@ -28,10 +28,8 @@ const Footer: React.FC = () => {
             </p>
           </div>
 
-          {/* Navigasi Links (3 Kolom di Desktop, Vertikal di Mobile) */}
           <div className="w-full md:w-auto grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-16 text-center md:text-left">
             
-            {/* Kolom 1: Company */}
             <div className="flex flex-col gap-3 sm:gap-4">
               <h4 className="font-extrabold text-slate-800 text-sm hidden md:block">Company</h4>
               <Link to="#" className="text-sm font-bold text-slate-500 hover:text-[#007074] transition-colors">About Us</Link>
@@ -39,7 +37,6 @@ const Footer: React.FC = () => {
               <Link to="#" className="text-sm font-bold text-slate-500 hover:text-[#007074] transition-colors">Press</Link>
             </div>
             
-            {/* Kolom 2: Product */}
             <div className="flex flex-col gap-3 sm:gap-4">
               <h4 className="font-extrabold text-slate-800 text-sm hidden md:block">Product</h4>
               <Link to="/courses" className="text-sm font-bold text-slate-500 hover:text-[#007074] transition-colors">Courses</Link>
@@ -47,7 +44,6 @@ const Footer: React.FC = () => {
               <Link to="/community" className="text-sm font-bold text-slate-500 hover:text-[#007074] transition-colors">Global Campus</Link>
             </div>
             
-            {/* Kolom 3: Support */}
             <div className="flex flex-col gap-3 sm:gap-4">
               <h4 className="font-extrabold text-slate-800 text-sm hidden md:block">Support</h4>
               <Link to="#" className="text-sm font-bold text-slate-500 hover:text-[#007074] transition-colors">Help Center</Link>

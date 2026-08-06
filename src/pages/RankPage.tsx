@@ -30,7 +30,7 @@ const RankPage: React.FC = () => {
 
         <div className="max-w-3xl mx-auto relative z-10 text-center">
           <h1 className="text-3xl sm:text-4xl font-extrabold text-white mb-4 flex items-center justify-center gap-3">
-            🏆 Global Leaderboard
+            🏆 Asia Leaderboard
           </h1>
           <p className="text-teal-100 font-medium mb-8">Compete with learners worldwide. Top 20 advance to the Diamond League!</p>
           

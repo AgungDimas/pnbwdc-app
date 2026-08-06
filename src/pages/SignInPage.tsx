@@ -8,7 +8,7 @@ const SignInPage: React.FC = () => {
   const handleSignIn = (e: React.FormEvent) => {
     e.preventDefault();
     // Saat tombol ditekan, pengguna langsung diarahkan ke Ruang Belajar (Dashboard)
-    navigate('/learning');
+    navigate('/');
   };
 
   return (
@@ -21,7 +21,13 @@ const SignInPage: React.FC = () => {
         <div className="max-w-md w-full mx-auto mt-20 lg:mt-0">
           {/* Header Form */}
           <div className="mb-10 text-center lg:text-left">
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-[#003B40] mb-3">Welcome back! 👋</h1>
+            <Link to="/signin" className="inline-block mb-6 hover:opacity-80 transition-opacity">
+              <img 
+                            src="./src/assets/images/HLE_Logo.png" 
+                            alt="Hennesey Learning Education" 
+                            className="h-18 sm:h-20 w-auto object-contain drop-shadow-sm" 
+                          />      
+            </Link>
             <p className="text-slate-500 font-medium">Please enter your details to sign in to your account.</p>
           </div>
 

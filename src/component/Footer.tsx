@@ -16,21 +16,20 @@ const Footer: React.FC = () => {
               KOLOM 1: BRAND INFO & LOGO
               ========================================= */}
           <div className="md:col-span-4 flex flex-col items-center md:items-start text-center md:text-left">
-            <Link to="/" className="inline-block hover:opacity-80 transition-opacity mb-6">
-              {/* TAG IMG LOGO HENNESEY YANG DIMINTA */}
+            <Link to="/" className="inline-block hover:opacity-80 transition-opacity mb-2">
+              {/* Logo Hennesey */}
               <img 
                 src="./src/assets/images/HLE_Logos-removebg-preview.png" 
                 alt="Hennesey Learning Education" 
-                // brightness-0 invert akan mengubah gambar menjadi putih bersih!
-                className="h-26 md:h-30 w-auto object-contain brightness-0 invert opacity-95" 
+                className="h-18 md:h-26 w-auto object-contain object-left brightness-0 invert opacity-95" 
               />
             </Link>
             
-            <p className="text-teal-100/70 text-sm font-medium mb-8 leading-relaxed max-w-sm">
+            <p className="text-teal-100/70 text-sm font-medium mb-8 leading-relaxed max-w-sm mt-2">
               Membentuk masa depan pendidikan bahasa dengan teknologi Kecerdasan Buatan dan kampus digital yang terhubung secara global.
             </p>
 
-            {/* Social Media Icons (Minimalist) */}
+            {/* Social Media Icons */}
             <div className="flex items-center gap-4">
               <a href="#" className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white hover:bg-cyan-500 hover:border-cyan-400 transition-all shadow-lg">
                 <span className="font-bold text-sm">Ig</span>
@@ -47,11 +46,12 @@ const Footer: React.FC = () => {
           {/* =========================================
               KOLOM 2: NAVIGASI LINKS (3 Bagian)
               ========================================= */}
-          <div className="md:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-8 text-center sm:text-left">
+          {/* PERUBAHAN: Ditambahkan md:pt-8 di sini untuk mendorong seluruh menu ke bawah agar sejajar dengan logo */}
+          <div className="md:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-8 text-center sm:text-left md:pt-8">
             
             {/* Navigasi: Akademi */}
             <div className="flex flex-col gap-4">
-              <h4 className="font-extrabold text-white text-sm tracking-wider uppercase mb-2">Akademi</h4>
+              <h4 className="font-extrabold text-white text-sm tracking-wider uppercase mb-1">Akademi</h4>
               <Link to="/courses" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">Daftar Kursus</Link>
               <Link to="/learning" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">Tutor AI (Beta)</Link>
               <Link to="/community" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">Kampus Global</Link>
@@ -60,7 +60,7 @@ const Footer: React.FC = () => {
             
             {/* Navigasi: Perusahaan */}
             <div className="flex flex-col gap-4">
-              <h4 className="font-extrabold text-white text-sm tracking-wider uppercase mb-2">Perusahaan</h4>
+              <h4 className="font-extrabold text-white text-sm tracking-wider uppercase mb-1">Perusahaan</h4>
               <Link to="#" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">Tentang Kami</Link>
               <Link to="#" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">Karir & Tutor</Link>
               <Link to="#" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">Pusat Bantuan</Link>
@@ -69,13 +69,13 @@ const Footer: React.FC = () => {
             
             {/* Navigasi: Berlangganan (Newsletter) */}
             <div className="col-span-2 sm:col-span-1 flex flex-col gap-4 items-center sm:items-start mt-4 sm:mt-0">
-              <h4 className="font-extrabold text-white text-sm tracking-wider uppercase mb-2">Pembaruan</h4>
+              <h4 className="font-extrabold text-white text-sm tracking-wider uppercase mb-1">Pembaruan</h4>
               <p className="text-sm font-medium text-teal-100/60 max-w-[200px]">Dapatkan tips belajar dan fitur AI terbaru dari Hennesey.</p>
               
               <div className="mt-2 flex w-full max-w-xs">
                 <input 
                   type="email" 
-                  placeholder="mailto:agungdimas2714@gmail.com" 
+                  placeholder="Email Anda..." 
                   className="w-full bg-white/5 border border-white/10 rounded-l-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500 placeholder-teal-100/30"
                 />
                 <button className="bg-cyan-500 hover:bg-cyan-400 text-white px-4 py-2.5 rounded-r-xl text-sm font-bold transition-colors">

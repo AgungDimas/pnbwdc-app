@@ -57,7 +57,6 @@ const Navbar = () => {
               <Link to="/" onClick={(e) => handleNavClick(e, '/')} className={`text-sm font-bold transition-colors ${isActive('/') ? 'text-[#007074]' : 'text-slate-500 hover:text-[#007074]'}`}>Home</Link>
               <Link to="/learning" onClick={(e) => handleNavClick(e, '/learning')} className={`text-sm font-bold transition-colors ${isActive('/learning') ? 'text-[#007074]' : 'text-slate-500 hover:text-[#007074]'}`}>Lessons</Link>
               <Link to="/community" onClick={(e) => handleNavClick(e, '/community')} className={`text-sm font-bold transition-colors ${isActive('/community') ? 'text-[#007074]' : 'text-slate-500 hover:text-[#007074]'}`}>Community</Link>
-              <Link to="/rank" onClick={(e) => handleNavClick(e, '/rank')} className={`text-sm font-bold transition-colors ${isActive('/rank') ? 'text-[#007074]' : 'text-slate-500 hover:text-[#007074]'}`}>Rank</Link>
             </div>
 
             {/* =========================================
@@ -98,6 +97,7 @@ const Navbar = () => {
                     {isLoggedIn ? (
                       <>
                         <Link to="/profile" className="block px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-cyan-50 hover:text-cyan-700 rounded-xl transition-colors">My Profile</Link>
+                        <Link to="/rank" className="block px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-cyan-50 hover:text-cyan-700 rounded-xl transition-colors">Rank</Link>
                         <Link to="/settings" className="block px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-cyan-50 hover:text-cyan-700 rounded-xl transition-colors">Settings</Link>
                         <button onClick={() => setIsLoggedIn(false)} className="w-full text-left block px-4 py-2 text-sm font-semibold text-rose-500 hover:bg-rose-50 rounded-xl transition-colors">Log out</button>
                       </>

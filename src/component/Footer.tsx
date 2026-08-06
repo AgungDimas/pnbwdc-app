@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 
 const Footer: React.FC = () => {
   return (
-    {/* Menggunakan background Teal Gelap yang mewah */},
     <footer className="bg-gradient-to-br from-[#002b2f] to-[#004d52] pt-20 pb-28 md:pb-12 mt-auto relative overflow-hidden">
       
       {/* Efek Cahaya Abstrak di Latar Belakang */}

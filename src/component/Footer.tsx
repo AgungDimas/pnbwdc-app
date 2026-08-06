@@ -19,10 +19,10 @@ const Footer: React.FC = () => {
             <Link to="/" className="inline-block hover:opacity-80 transition-opacity mb-6">
               {/* TAG IMG LOGO HENNESEY YANG DIMINTA */}
               <img 
-                src="./src/assets/images/HLE_Textpreview.png" 
+                src="./src/assets/images/HLE_Logos-removebg-preview.png" 
                 alt="Hennesey Learning Education" 
                 // brightness-0 invert akan mengubah gambar menjadi putih bersih!
-                className="h-10 md:h-12 w-auto object-contain brightness-0 invert opacity-95" 
+                className="h-26 md:h-30 w-auto object-contain brightness-0 invert opacity-95" 
               />
             </Link>
             

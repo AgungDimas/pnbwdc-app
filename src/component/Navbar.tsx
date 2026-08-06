@@ -5,132 +5,138 @@ const Navbar = () => {
   const location = useLocation();
   
   // =========================================
-  // STATE MANAGEMENT LOGIN (Simulasi)
-  // Ubah nilai (true/false) di bawah ini untuk melihat perubahannya!
+  // STATE MANAGEMENT
   // =========================================
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false); // Ubah ke true untuk melihat profil Dimas
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
 
-  // Fungsi pengecekan rute untuk state aktif (berlaku untuk Desktop & Mobile)
   const isActive = (path: string) => location.pathname === path;
+
+  // Menggulir ke atas dan menutup mobile menu
+  const handleNavClick = (e: React.MouseEvent, path: string) => {
+    setIsMobileMenuOpen(false); // Tutup menu HP jika link diklik
+    setIsProfileOpen(false); // Tutup dropdown profil
+    
+    if (location.pathname === path) {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
 
   return (
     <>
-      {/* =========================================
-          TOP NAVIGATION BAR (DESKTOP & MOBILE HEADER)
-          ========================================= */}
       <nav className="bg-white sticky top-0 z-50 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16 md:h-20 items-center">
             
-           {/* Logo Brand */}
+            {/* =========================================
+                KIRI: LOGO BRAND
+                ========================================= */}
             <div className="flex-shrink-0 flex items-center">
-              <Link to="/" className="flex items-center hover:opacity-90 transition-opacity">
-                
-                {/* Logo Hennesey Full (Ikon + Teks) */}
+              <Link to="/" onClick={(e) => handleNavClick(e, '/')} className="flex items-center hover:opacity-90 transition-opacity z-50">
+                {/* Logo Mobile */}
+                <img 
+                  src="./src/assets/images/HLE_Textpreview.png" 
+                  alt="Hennesey Learning Education" 
+                  className="block md:hidden h-10 w-auto object-contain drop-shadow-sm" 
+                />
+                {/* Logo Desktop */}
                 <img 
                   src="./src/assets/images/HLE_Logos-removebg-preview.png" 
                   alt="Hennesey Learning Education" 
-                  // Ukuran diperbesar: h-14 untuk mobile, h-20 untuk desktop
-                  className="h-26 md:h-30 w-auto object-contain drop-shadow-sm" 
+                  className="hidden md:block h-20 md:h-24 w-auto object-contain drop-shadow-sm" 
                 />
-                
               </Link>
             </div>
 
-            {/* Menu Tengah (HANYA DESKTOP) - Sudah disinkronkan dengan Mobile */}
+            {/* =========================================
+                TENGAH: MENU DESKTOP
+                ========================================= */}
             <div className="hidden md:flex space-x-8">
-              <Link to="/" className={`text-sm font-semibold transition-colors ${isActive('/') ? 'text-[#007074]' : 'text-slate-500 hover:text-[#007074]'}`}>
-                Home
-              </Link>
-              <Link to="/learning" className={`text-sm font-semibold transition-colors ${isActive('/learning') ? 'text-[#007074]' : 'text-slate-500 hover:text-[#007074]'}`}>
-                Lessons
-              </Link>
-              <Link to="/community" className={`text-sm font-semibold transition-colors ${isActive('/community') ? 'text-[#007074]' : 'text-slate-500 hover:text-[#007074]'}`}>
-                Community
-              </Link>
-              {/* Rank kita arahkan ke Community untuk sementara, atau ubah jika Anda punya page khusus */}
-              <Link to="/rank" className="text-sm font-semibold text-slate-500 hover:text-[#007074] transition-colors">
-                Rank
-              </Link>
+              <Link to="/" onClick={(e) => handleNavClick(e, '/')} className={`text-sm font-bold transition-colors ${isActive('/') ? 'text-[#007074]' : 'text-slate-500 hover:text-[#007074]'}`}>Home</Link>
+              <Link to="/learning" onClick={(e) => handleNavClick(e, '/learning')} className={`text-sm font-bold transition-colors ${isActive('/learning') ? 'text-[#007074]' : 'text-slate-500 hover:text-[#007074]'}`}>Lessons</Link>
+              <Link to="/community" onClick={(e) => handleNavClick(e, '/community')} className={`text-sm font-bold transition-colors ${isActive('/community') ? 'text-[#007074]' : 'text-slate-500 hover:text-[#007074]'}`}>Community</Link>
+              <Link to="/rank" onClick={(e) => handleNavClick(e, '/rank')} className={`text-sm font-bold transition-colors ${isActive('/rank') ? 'text-[#007074]' : 'text-slate-500 hover:text-[#007074]'}`}>Rank</Link>
             </div>
 
-            {/* Sisi Kanan: Auth & Profil (DINAMIS BERDASARKAN STATE) */}
-            <div className="flex items-center space-x-4">
+            {/* =========================================
+                KANAN: PROFILE & HAMBURGER (DESKTOP & MOBILE)
+                ========================================= */}
+            <div className="flex items-center space-x-4 z-50">
               
-              {!isLoggedIn ? (
-                /* === TAMPILAN JIKA BELUM LOGIN === */
-                <>
-                  <Link to="/signin" className="hidden md:block text-sm font-bold text-slate-500 hover:text-[#007074] transition-colors">
-                    Log in
-                  </Link>
-                  <Link to="/signup" className="hidden md:block bg-cyan-400 hover:bg-cyan-500 text-white px-5 py-1.5 rounded-full text-sm font-bold transition-colors shadow-sm">
-                    Sign Up
-                  </Link>
-                </>
-              ) : (
-                /* === TAMPILAN JIKA SUDAH LOGIN === */
-                <div className="hidden md:flex items-center gap-4">
-                  <div className="text-sm font-bold text-slate-700 bg-slate-50 border border-slate-100 px-3 py-1.5 rounded-xl flex items-center gap-1.5">
-                    <span className="text-[#007074]">⚡</span> 1,250
+              {/* Profile Avatar & Dropdown */}
+              <div className="relative">
+                <button 
+                  onClick={() => setIsProfileOpen(!isProfileOpen)}
+                  className="flex items-center justify-center h-10 w-10 md:h-11 md:w-11 rounded-full bg-slate-100 border-2 border-white shadow-sm hover:shadow-md hover:scale-105 transition-all focus:outline-none focus:ring-2 focus:ring-cyan-500 overflow-hidden"
+                >
+                  {isLoggedIn ? (
+                    <img src="https://i.pravatar.cc/150?img=11" alt="User" className="w-full h-full object-cover" />
+                  ) : (
+                    <svg className="w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                  )}
+                </button>
+
+                {/* Dropdown Menu Profile (Smooth Fade In) */}
+                <div className={`absolute right-0 mt-3 w-56 bg-white rounded-2xl shadow-xl border border-slate-100 transform origin-top-right transition-all duration-300 ${isProfileOpen ? 'opacity-100 scale-100 pointer-events-auto' : 'opacity-0 scale-95 pointer-events-none'}`}>
+                  <div className="p-4 border-b border-slate-100">
+                    {isLoggedIn ? (
+                      <>
+                        <p className="text-sm font-bold text-slate-800 truncate">I Gusti Agung Dimas Pradnyana</p>
+                        <p className="text-xs font-medium text-cyan-600 mt-0.5">Learning Account</p>
+                      </>
+                    ) : (
+                      <>
+                        <p className="text-sm font-bold text-slate-800">Guest Account</p>
+                        <p className="text-xs font-medium text-slate-500 mt-0.5">Unknown User</p>
+                      </>
+                    )}
                   </div>
                   
-                  {/* Garis Pemisah */}
-                  <div className="w-px h-6 bg-slate-200 mx-1"></div>
-                  
-                  {/* Profile Avatar (Klik untuk simulasi logout) */}
-                  <button 
-                    onClick={() => setIsLoggedIn(false)} 
-                    title="Click to Logout"
-                    className="h-9 w-9 rounded-full bg-slate-200 border-2 border-white shadow-md overflow-hidden flex items-center justify-center hover:scale-105 transition-transform"
-                  >
-                    <img src="https://i.pravatar.cc/100?img=5" alt="User" className="w-full h-full object-cover" />
-                  </button>
+                  <div className="p-2">
+                    {isLoggedIn ? (
+                      <>
+                        <Link to="/profile" className="block px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-cyan-50 hover:text-cyan-700 rounded-xl transition-colors">My Profile</Link>
+                        <Link to="/settings" className="block px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-cyan-50 hover:text-cyan-700 rounded-xl transition-colors">Settings</Link>
+                        <button onClick={() => setIsLoggedIn(false)} className="w-full text-left block px-4 py-2 text-sm font-semibold text-rose-500 hover:bg-rose-50 rounded-xl transition-colors">Log out</button>
+                      </>
+                    ) : (
+                      <>
+                        <button onClick={() => setIsLoggedIn(true)} className="w-full text-left block px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-cyan-50 hover:text-cyan-700 rounded-xl transition-colors">Log In</button>
+                        <Link to="/signup" className="block px-4 py-2 text-sm font-semibold text-white bg-cyan-500 hover:bg-cyan-400 rounded-xl transition-colors mt-1 text-center">Create Account</Link>
+                      </>
+                    )}
+                  </div>
                 </div>
-              )}
+              </div>
+
+              {/* Hamburger Button (Khusus Mobile) */}
+              <button 
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                className="md:hidden flex flex-col justify-center items-center w-10 h-10 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors focus:outline-none"
+              >
+                <span className={`bg-slate-600 block transition-all duration-300 ease-out h-0.5 w-5 rounded-sm ${isMobileMenuOpen ? 'rotate-45 translate-y-1' : '-translate-y-1'}`}></span>
+                <span className={`bg-slate-600 block transition-all duration-300 ease-out h-0.5 w-5 rounded-sm my-0.5 ${isMobileMenuOpen ? 'opacity-0' : 'opacity-100'}`}></span>
+                <span className={`bg-slate-600 block transition-all duration-300 ease-out h-0.5 w-5 rounded-sm ${isMobileMenuOpen ? '-rotate-45 -translate-y-1' : 'translate-y-1'}`}></span>
+              </button>
 
             </div>
           </div>
         </div>
-      </nav>
 
-      {/* =========================================
-          BOTTOM NAVIGATION (MOBILE ONLY)
-          ========================================= */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-100 z-50 shadow-[0_-10px_15px_-3px_rgba(0,0,0,0.05)] pb-safe">
-        <div className="flex justify-around items-center h-16">
-          
-          <Link to="/" className={`flex flex-col items-center gap-1 w-full pt-2 pb-1 ${isActive('/') ? 'text-[#007074]' : 'text-slate-400'}`}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-            <span className="text-[10px] font-bold">Home</span>
-          </Link>
-          
-          <Link to="/learning" className={`flex flex-col items-center gap-1 w-full pt-2 pb-1 ${isActive('/learning') ? 'text-[#007074]' : 'text-slate-400'}`}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
-            <span className="text-[10px] font-bold">Lessons</span>
-          </Link>
-          
-          <Link to="/community" className={`flex flex-col items-center gap-1 w-full pt-2 pb-1 ${isActive('/community') ? 'text-[#007074]' : 'text-slate-400'}`}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-            <span className="text-[10px] font-bold">Community</span>
-          </Link>
-          
-          <Link to="/rank" className={`flex flex-col items-center gap-1 w-full pt-2 pb-1 ${isActive('/rank') ? 'text-[#007074]' : 'text-slate-400'}`}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6"><rect x="18" y="3" width="4" height="18"></rect><rect x="10" y="8" width="4" height="13"></rect><rect x="2" y="13" width="4" height="8"></rect></svg>
-            <span className="text-[10px] font-bold">Rank</span>
-          </Link>
-          
-          {/* Menu Profile Mobile */}
-          <Link 
-            to={isLoggedIn ? "#" : "/signin"} 
-            onClick={() => isLoggedIn && setIsLoggedIn(false)} // Jika sudah login, klik tombol ini akan logout
-            className={`flex flex-col items-center gap-1 w-full pt-2 pb-1 ${isActive('/signin') || isActive('/signup') ? 'text-[#007074]' : 'text-slate-400'}`}
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-            <span className="text-[10px] font-bold">{isLoggedIn ? "Logout" : "Profile"}</span>
-          </Link>
-          
+        {/* =========================================
+            MOBILE DROPDOWN MENU (Smooth Slide Down)
+            ========================================= */}
+        <div className={`md:hidden absolute top-full left-0 w-full bg-white border-b border-slate-100 shadow-lg transform origin-top transition-all duration-300 ease-in-out ${isMobileMenuOpen ? 'opacity-100 scale-y-100 pointer-events-auto' : 'opacity-0 scale-y-0 pointer-events-none'}`}>
+          <div className="px-4 pt-2 pb-6 space-y-1 flex flex-col">
+            <Link to="/" onClick={(e) => handleNavClick(e, '/')} className={`block px-4 py-3 rounded-xl text-base font-bold transition-colors ${isActive('/') ? 'bg-cyan-50 text-[#007074]' : 'text-slate-600 hover:bg-slate-50'}`}>Home</Link>
+            <Link to="/learning" onClick={(e) => handleNavClick(e, '/learning')} className={`block px-4 py-3 rounded-xl text-base font-bold transition-colors ${isActive('/learning') ? 'bg-cyan-50 text-[#007074]' : 'text-slate-600 hover:bg-slate-50'}`}>Lessons</Link>
+            <Link to="/community" onClick={(e) => handleNavClick(e, '/community')} className={`block px-4 py-3 rounded-xl text-base font-bold transition-colors ${isActive('/community') ? 'bg-cyan-50 text-[#007074]' : 'text-slate-600 hover:bg-slate-50'}`}>Community</Link>
+            <Link to="/rank" onClick={(e) => handleNavClick(e, '/rank')} className={`block px-4 py-3 rounded-xl text-base font-bold transition-colors ${isActive('/rank') ? 'bg-cyan-50 text-[#007074]' : 'text-slate-600 hover:bg-slate-50'}`}>Rank</Link>
+          </div>
         </div>
-      </div>
+      </nav>
     </>
   );
 };

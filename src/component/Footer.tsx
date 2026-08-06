@@ -17,14 +17,14 @@ const Footer: React.FC = () => {
           {/* Brand Info (Kiri di Desktop, Tengah di Mobile) */}
           <div className="max-w-xs">
             <Link to="/" className="text-2xl font-extrabold text-[#007074] tracking-tight block mb-3">
-              Global Community
+              Hennesey Learning Education
             </Link>
             <p className="text-sm font-medium text-slate-500 mb-6 leading-relaxed">
               Connecting the world through the power of language. Join our digital campus today.
             </p>
             {/* Copyright ini hanya muncul di Desktop */}
             <p className="hidden md:block text-xs font-bold text-slate-400">
-              © 2026 Global Community. All rights reserved.
+              © 2026 Hennesey Learning Education. All rights reserved.
             </p>
           </div>
 

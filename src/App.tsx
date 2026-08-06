@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Outlet } from "react-router-dom"; // Jangan lupa import Outlet
 import LandingPage from "./pages/LandingPage";
 import SignUpPage from "./pages/SignUpPage";
 import SignInPage from "./pages/SignInPage";
@@ -8,29 +8,59 @@ import Navbar from "./component/Navbar";
 import RankPage from "./pages/RankPage";
 import CoursesPage from "./pages/CoursesPage";
 import Footer from "./component/Footer";
-import ScrollToTop from "./component/ScrollToTop"; // 1. Import komponen baru
+import ScrollToTop from "./component/ScrollToTop";
+
+// =========================================
+// 1. LAYOUT UTAMA (Dengan Navbar & Footer)
+// =========================================
+const MainLayout = () => {
+  return (
+    <main className="min-h-screen bg-background flex flex-col">
+      <Navbar />
+      <div className="flex-grow">
+        {/* <Outlet /> adalah tempat komponen halaman (seperti LandingPage) akan dirender */}
+        <Outlet /> 
+      </div>
+      <Footer />
+    </main>
+  );
+};
+
+// =========================================
+// 2. LAYOUT AUTH (Tanpa Navbar & Footer)
+// =========================================
+const AuthLayout = () => {
+  return (
+    <main className="min-h-screen bg-background flex flex-col">
+      <div className="flex-grow">
+        <Outlet />
+      </div>
+    </main>
+  );
+};
 
 function App() {
   return (
     <Router>
-      <ScrollToTop /> {/* 2. Letakkan di dalam Router, di atas Navbar */}
-      <Navbar />
+      <ScrollToTop /> 
       
-      {/* Tambahan flex & flex-col agar footer selalu di bawah */}
-      <main className="min-h-screen bg-background flex flex-col">
-        <div className="flex-grow">
-          <Routes>
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/signup" element={<SignUpPage />} />
-            <Route path="/signin" element={<SignInPage />} />
-            <Route path="/learning" element={<LearningPage />} />
-            <Route path="/community" element={<CommunityPage />} />
-            <Route path="/rank" element={<RankPage />} />
-            <Route path="/courses" element={<CoursesPage />} />
-          </Routes>
-        </div>
-        <Footer />
-      </main>
+      <Routes>
+        {/* RUTE DENGAN NAVBAR & FOOTER */}
+        <Route element={<MainLayout />}>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/learning" element={<LearningPage />} />
+          <Route path="/community" element={<CommunityPage />} />
+          <Route path="/rank" element={<RankPage />} />
+          <Route path="/courses" element={<CoursesPage />} />
+        </Route>
+
+        {/* RUTE POLOS (HANYA UNTUK LOGIN / REGISTER) */}
+        <Route element={<AuthLayout />}>
+          <Route path="/signup" element={<SignUpPage />} />
+          <Route path="/signin" element={<SignInPage />} />
+        </Route>
+      </Routes>
+      
     </Router>
   );
 }

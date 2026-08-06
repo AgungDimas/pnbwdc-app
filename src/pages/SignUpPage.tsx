@@ -20,10 +20,19 @@ const SignUpPage: React.FC = () => {
       <div className="w-full lg:w-1/2 flex flex-col justify-center px-8 sm:px-16 md:px-24 xl:px-32 relative py-12">
 
         <div className="max-w-md w-full mx-auto mt-12 lg:mt-0">
-          {/* Header Form */}
-          <div className="mb-10 text-center lg:text-left">
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-[#003B40] mb-3">Join us today! 🚀</h1>
-            <p className="text-slate-500 font-medium">Create your free account and start your language journey.</p>
+          <div className="mb-10 flex flex-col items-center lg:items-start text-center lg:text-left">
+            {/* Logo Brand */}
+            <Link to="/signup" className="inline-block mb-6 hover:opacity-80 transition-opacity">
+              <img 
+                src="./src/assets/images/HLE_Logo.png" 
+                alt="Hennesey Learning Education" 
+                className="h-18 sm:h-20 w-auto object-contain drop-shadow-sm" 
+              />
+            </Link>
+
+            <p className="text-slate-500 font-medium">
+              Create your free account and start your language journey.
+            </p>
           </div>
 
           {/* Form Input */}

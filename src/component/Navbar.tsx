@@ -37,9 +37,9 @@ const Navbar = () => {
               <Link to="/" onClick={(e) => handleNavClick(e, '/')} className="flex items-center hover:opacity-90 transition-opacity z-50">
                 {/* Logo Mobile */}
                 <img 
-                  src="./src/assets/images/HLE_Textpreview.png" 
+                  src="./src/assets/images/HLE_Logo.png" 
                   alt="Hennesey Learning Education" 
-                  className="block md:hidden h-10 w-auto object-contain drop-shadow-sm" 
+                  className="block md:hidden h-12 w-auto object-contain drop-shadow-sm" 
                 />
                 {/* Logo Desktop */}
                 <img 

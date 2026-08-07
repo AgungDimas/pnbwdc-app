@@ -4,9 +4,6 @@ import { Link, useLocation } from 'react-router-dom';
 const Navbar = () => {
   const location = useLocation();
   
-  // =========================================
-  // STATE MANAGEMENT
-  // =========================================
   const [isLoggedIn, setIsLoggedIn] = useState(false); // Ubah ke true untuk melihat profil Dimas
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -28,17 +25,12 @@ const Navbar = () => {
     }
   };
 
-  // =========================================
-  // CUSTOM HOOK LOGIC (Click Outside to Close)
-  // =========================================
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      // 1. Tutup Profile Dropdown jika klik di luar area profil
       if (profileRef.current && !profileRef.current.contains(event.target as Node)) {
         setIsProfileOpen(false);
       }
       
-      // 2. Tutup Mobile Menu jika klik di luar area navbar/menu
       if (mobileMenuRef.current && !mobileMenuRef.current.contains(event.target as Node)) {
         setIsMobileMenuOpen(false);
       }
@@ -83,10 +75,44 @@ const Navbar = () => {
                 TENGAH: MENU DESKTOP
                 ========================================= */}
             <div className="hidden md:flex space-x-8">
-              <Link to="/" onClick={(e) => handleNavClick(e, '/')} className={`text-sm font-bold transition-colors ${isActive('/') ? 'text-[#007074]' : 'text-slate-500 hover:text-[#007074]'}`}>Home</Link>
-              <Link to="/learning" onClick={(e) => handleNavClick(e, '/learning')} className={`text-sm font-bold transition-colors ${isActive('/learning') ? 'text-[#007074]' : 'text-slate-500 hover:text-[#007074]'}`}>Lessons</Link>
-              <Link to="/community" onClick={(e) => handleNavClick(e, '/community')} className={`text-sm font-bold transition-colors ${isActive('/community') ? 'text-[#007074]' : 'text-slate-500 hover:text-[#007074]'}`}>Community</Link>
-              <Link to="/rank" onClick={(e) => handleNavClick(e, '/rank')} className={`text-sm font-bold transition-colors ${isActive('/rank') ? 'text-[#007074]' : 'text-slate-500 hover:text-[#007074]'}`}>Rank</Link>
+              
+              <Link 
+                to="/" 
+                onClick={(e) => handleNavClick(e, '/')} 
+                className={`relative group py-1 text-sm font-bold transition-colors ${isActive('/') ? 'text-[#007074]' : 'text-slate-500 hover:text-[#007074]'}`}
+              >
+                Home
+                {/* Garis bawah: Penuh jika aktif, dari 0 ke penuh jika di-hover */}
+                <span className={`absolute bottom-0 left-0 h-[2px] bg-[#007074] transition-all duration-300 rounded-full ${isActive('/') ? 'w-full' : 'w-0 group-hover:w-full'}`}></span>
+              </Link>
+
+              <Link 
+                to="/learning" 
+                onClick={(e) => handleNavClick(e, '/learning')} 
+                className={`relative group py-1 text-sm font-bold transition-colors ${isActive('/learning') ? 'text-[#007074]' : 'text-slate-500 hover:text-[#007074]'}`}
+              >
+                Lessons
+                <span className={`absolute bottom-0 left-0 h-[2px] bg-[#007074] transition-all duration-300 rounded-full ${isActive('/learning') ? 'w-full' : 'w-0 group-hover:w-full'}`}></span>
+              </Link>
+
+              <Link 
+                to="/community" 
+                onClick={(e) => handleNavClick(e, '/community')} 
+                className={`relative group py-1 text-sm font-bold transition-colors ${isActive('/community') ? 'text-[#007074]' : 'text-slate-500 hover:text-[#007074]'}`}
+              >
+                Community
+                <span className={`absolute bottom-0 left-0 h-[2px] bg-[#007074] transition-all duration-300 rounded-full ${isActive('/community') ? 'w-full' : 'w-0 group-hover:w-full'}`}></span>
+              </Link>
+
+              <Link 
+                to="/rank" 
+                onClick={(e) => handleNavClick(e, '/rank')} 
+                className={`relative group py-1 text-sm font-bold transition-colors ${isActive('/rank') ? 'text-[#007074]' : 'text-slate-500 hover:text-[#007074]'}`}
+              >
+                Rank
+                <span className={`absolute bottom-0 left-0 h-[2px] bg-[#007074] transition-all duration-300 rounded-full ${isActive('/rank') ? 'w-full' : 'w-0 group-hover:w-full'}`}></span>
+              </Link>
+
             </div>
 
             {/* =========================================
@@ -113,7 +139,7 @@ const Navbar = () => {
                     {isLoggedIn ? (
                       <>
                         <p className="text-sm font-bold text-slate-800 truncate">I Gusti Agung Dimas Pradnyana</p>
-                        <p className="text-xs font-medium text-cyan-600 mt-0.5">Premium Member</p>
+                        <p className="text-xs font-medium text-cyan-600 mt-0.5">Level 12</p>
                       </>
                     ) : (
                       <>

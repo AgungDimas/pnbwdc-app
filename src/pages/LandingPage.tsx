@@ -198,7 +198,7 @@ const LandingPage = () => {
             <div className="bg-white rounded-[2rem] p-8 shadow-lg hover:shadow-2xl border border-slate-100 relative overflow-hidden group transition-all duration-300 transform hover:-translate-y-2" data-aos="fade-up" data-aos-delay="200">
               <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500 blur-[80px] opacity-0 group-hover:opacity-10 transition-opacity duration-500"></div>
               <div className="w-16 h-16 bg-gradient-to-br from-orange-100 to-red-50 text-orange-600 rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-sm">🌍</div>
-              <h3 className="text-2xl font-extrabold text-slate-800 mb-3">Kampus Global</h3>
+              <h3 className="text-2xl font-extrabold text-slate-800 mb-3">Komunitas Global</h3>
               <p className="text-slate-500 mb-6 leading-relaxed">Bergabung dengan forum diskusi interaktif dan praktik langsung bersama partner belajar dari berbagai negara.</p>
               <Link to="/community" className="text-[#007074] font-extrabold flex items-center gap-2 group-hover:gap-4 transition-all mt-auto">
                 Jelajahi Komunitas <span>→</span>
@@ -209,7 +209,7 @@ const LandingPage = () => {
               <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500 blur-[80px] opacity-0 group-hover:opacity-15 transition-opacity duration-500"></div>
               <div className="w-16 h-16 bg-gradient-to-br from-purple-100 to-pink-50 text-purple-600 rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-sm">🏆</div>
               <h3 className="text-2xl font-extrabold text-slate-800 mb-3">Sistem Peringkat</h3>
-              <p className="text-slate-500 mb-6 leading-relaxed">Pertahankan *streak* harian, kumpulkan Poin Energi (⚡), dan bersaing di papan peringkat global untuk memacu motivasi.</p>
+              <p className="text-slate-500 mb-6 leading-relaxed">Pertahankan <b>Streak</b> harian, kumpulkan Poin Energi (⚡), dan bersaing di papan peringkat global untuk memacu motivasi.</p>
               <Link to="/rank" className="text-[#007074] font-extrabold flex items-center gap-2 group-hover:gap-4 transition-all mt-auto">
                 Lihat Peringkat <span>→</span>
               </Link>

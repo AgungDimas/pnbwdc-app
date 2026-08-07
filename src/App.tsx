@@ -45,7 +45,8 @@ const AuthLayout = () => {
 function App() {
   useEffect(() => {
     AOS.init({
-      once: true, // Animasi hanya berjalan sekali saat di-scroll ke bawah
+      once: false, // Animasi hanya berjalan sekali saat di-scroll ke bawah
+      mirror: true, // Tidak membalikkan animasi saat di-scroll ke atas
       offset: 50, // Muncul sedikit lebih cepat
       duration: 800, // Durasi animasi standar
       easing: 'ease-out-cubic',

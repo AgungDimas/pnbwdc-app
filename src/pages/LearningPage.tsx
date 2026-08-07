@@ -65,7 +65,6 @@ const LearningPage: React.FC = () => {
       const lowerText = text.toLowerCase().trim();
       let aiResponse = "";
 
-      // Kumpulan balasan acak agar tidak monoton
       const randomPraises = [
         "Luar biasa! Pengucapan Anda semakin membaik.",
         "Good job! Struktur kalimat yang bagus.",

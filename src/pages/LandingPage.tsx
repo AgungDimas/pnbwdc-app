@@ -97,7 +97,7 @@ const LandingPage = () => {
 
           <div className="text-center mb-10 relative z-10">
             <p className="text-xs md:text-sm font-extrabold text-slate-400 uppercase tracking-widest">
-              Dipercaya & Berkolaborasi Dengan
+              Berkolaborasi Dengan
             </p>
           </div>
 
@@ -111,38 +111,39 @@ const LandingPage = () => {
             {/* Wrapper yang berjalan */}
             <div className="animate-logo-scroll items-center gap-16 md:gap-24 px-8">
               
-              {/* === SET PERTAMA === */}
+             {/* === SET PERTAMA === */}
               <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
-                <span className="text-3xl font-black tracking-tighter text-[#58CC02]">duolingo</span>
+                <img src="./src/assets/images/brand/duolingo-logo-brand.png" alt="Duolingo" className="h-8 md:h-10 w-auto object-contain" />
               </div>
               <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
-                <span className="text-4xl font-bold tracking-tighter text-[#78C0E0]">KUMON</span>
+                <img src="./src/assets/images/brand/busuu-brand-logo.webp" alt="Busuu" className="h-8 md:h-10 w-auto object-contain" />
               </div>
+              <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
+                <img src="./src/assets/images/brand/loecsen-brand-logo.webp" alt="Loecsen" className="h-8 md:h-10 w-auto object-contain" />
+              </div>
+              {/* Tambahan Teks */}
               <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
                 <span className="text-2xl font-serif font-bold text-[#D30731]">Cambridge</span>
               </div>
               <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
                 <span className="text-2xl font-serif font-bold text-[#002147]">OXFORD</span>
-              </div>
-              <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer gap-2">
-                <span className="text-2xl font-semibold text-slate-800">OpenAI</span>
               </div>
 
-              {/* === SET KEDUA (Duplikat persis set pertama agar animasi looping mulus tanpa patah) === */}
+              {/* === SET KEDUA === */}
               <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
-                <span className="text-3xl font-black tracking-tighter text-[#58CC02]">duolingo</span>
+                <img src="./src/assets/images/brand/duolingo-logo-brand.png" alt="Duolingo" className="h-8 md:h-10 w-auto object-contain" />
               </div>
               <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
-                <span className="text-4xl font-bold tracking-tighter text-[#78C0E0]">KUMON</span>
+                <img src="./src/assets/images/brand/busuu-brand-logo.webp" alt="Busuu" className="h-8 md:h-10 w-auto object-contain" />
+              </div>
+              <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
+                <img src="./src/assets/images/brand/loecsen-brand-logo.webp" alt="Loecsen" className="h-8 md:h-10 w-auto object-contain" />
               </div>
               <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
                 <span className="text-2xl font-serif font-bold text-[#D30731]">Cambridge</span>
               </div>
               <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
                 <span className="text-2xl font-serif font-bold text-[#002147]">OXFORD</span>
-              </div>
-              <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer gap-2">
-                <span className="text-2xl font-semibold text-slate-800">OpenAI</span>
               </div>
 
             </div>

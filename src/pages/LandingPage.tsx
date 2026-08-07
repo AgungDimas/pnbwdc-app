@@ -12,7 +12,6 @@ const LandingPage = () => {
             ========================================= */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center relative z-10">
           
-          {/* Efek Cahaya Latar Belakang (Futuristic Glow) */}
           <div className="absolute top-0 left-0 w-72 h-72 bg-cyan-300 rounded-full blur-[100px] opacity-30 -z-10"></div>
           
           <div data-aos="fade-right" data-aos-duration="1000">
@@ -44,22 +43,20 @@ const LandingPage = () => {
           <div className="relative" data-aos="fade-left" data-aos-duration="1200" data-aos-delay="200">
             <div className="bg-white/80 backdrop-blur-xl rounded-[2.5rem] p-4 shadow-2xl border border-white/40 relative transform transition-transform duration-700 hover:-translate-y-2">
               
-              {/* Badge Streak (Glassmorphism) */}
               <div className="absolute -top-6 left-6 bg-white/90 backdrop-blur-md border border-orange-100 text-orange-600 px-5 py-2.5 rounded-full font-bold text-sm flex items-center gap-2 shadow-xl z-20" data-aos="zoom-in" data-aos-delay="600">
                 <span className="text-xl animate-pulse">🔥</span> Bonus Streak!
               </div>
               
-              {/* Gambar Hero Hennesey */}
               <div className="bg-[#002b2f] rounded-[2rem] h-[350px] md:h-[450px] w-full flex items-center justify-center overflow-hidden relative shadow-inner">
+                {/* Gambar Hero menggunakan path absolute */}
                 <img 
-                  src="./src/assets/images/HeroGlobe.png" 
+                  src="/src/assets/images/HeroGlobe.png" 
                   alt="Hennesey AI Globe" 
                   className="absolute inset-0 w-full h-full object-cover hover:scale-110 transition-transform duration-700" 
                 />
                 <div className="absolute inset-0 bg-cyan-900/10 mix-blend-overlay pointer-events-none"></div>
               </div>
 
-              {/* Badge Bawah Kanan (Glassmorphism) */}
               <div className="absolute -bottom-6 right-6 bg-white/90 backdrop-blur-md border border-slate-100 shadow-2xl rounded-2xl p-4 flex items-center gap-4 z-20" data-aos="zoom-in" data-aos-delay="800">
                 <div className="w-12 h-12 bg-gradient-to-br from-cyan-400 to-blue-500 rounded-full flex items-center justify-center text-2xl text-white shadow-inner">🤖</div>
                 <div>
@@ -76,7 +73,6 @@ const LandingPage = () => {
             ========================================= */}
         <div className="mt-24 bg-white rounded-[2rem] shadow-sm border border-slate-100 p-8 md:py-10 relative overflow-hidden" data-aos="fade-up">
           
-          {/* CSS Animasi Khusus untuk Carousel Logo */}
           <style>
             {`
               @keyframes scroll-logos {
@@ -86,11 +82,8 @@ const LandingPage = () => {
               .animate-logo-scroll {
                 display: flex;
                 width: max-content;
+                /* Animasi akan terus berjalan tanpa henti */
                 animation: scroll-logos 25s linear infinite;
-              }
-              /* Berhenti ketika di-hover agar user bisa melihat logonya dengan jelas */
-              .animate-logo-scroll:hover {
-                animation-play-state: play;
               }
             `}
           </style>
@@ -101,55 +94,42 @@ const LandingPage = () => {
             </p>
           </div>
 
-          {/* Container Carousel */}
           <div className="relative w-full flex items-center overflow-hidden">
             
-            {/* Masking Putih (Efek memudar di kiri dan kanan) */}
             <div className="absolute top-0 left-0 w-20 h-full bg-gradient-to-r from-white to-transparent z-10 pointer-events-none"></div>
             <div className="absolute top-0 right-0 w-20 h-full bg-gradient-to-l from-white to-transparent z-10 pointer-events-none"></div>
 
-            {/* Wrapper yang berjalan */}
             <div className="animate-logo-scroll items-center gap-16 md:gap-24 px-8">
               
-             {/* === SET PERTAMA === */}
+              {/* === SET PERTAMA === */}
               <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
-                <img src="./src/assets/images/brand/duolingo-logo-brand.png" alt="Duolingo" className="h-8 md:h-10 w-auto object-contain" />
+                <img src="/src/assets/images/brand/duolingo-logo-brand2.png" alt="Duolingo" className="h-8 md:h-10 w-auto object-contain" />
               </div>
               <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
-                <img src="./src/assets/images/brand/busuu-brand-logo.webp" alt="Busuu" className="h-8 md:h-10 w-auto object-contain" />
+                <img src="/src/assets/images/brand/busuu-brand-logo.webp" alt="Busuu" className="h-8 md:h-10 w-auto object-contain" />
               </div>
               <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
-                <img src="./src/assets/images/brand/loecsen-brand-logo.webp" alt="Loecsen" className="h-8 md:h-10 w-auto object-contain" />
-              </div>
-              {/* Tambahan Teks */}
-              <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
-                <span className="text-2xl font-serif font-bold text-[#D30731]">Cambridge</span>
-              </div>
-              <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
-                <span className="text-2xl font-serif font-bold text-[#002147]">OXFORD</span>
+                <img src="/src/assets/images/brand/loecsen-brand-logo.webp" alt="Loecsen" className="h-8 md:h-10 w-auto object-contain" />
               </div>
 
               {/* === SET KEDUA === */}
               <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
-                <img src="./src/assets/images/brand/duolingo-logo-brand.png" alt="Duolingo" className="h-8 md:h-10 w-auto object-contain" />
+                <img src="/src/assets/images/brand/duolingo-logo-brand2.png" alt="Duolingo" className="h-8 md:h-10 w-auto object-contain" />
               </div>
               <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
-                <img src="./src/assets/images/brand/busuu-brand-logo.webp" alt="Busuu" className="h-8 md:h-10 w-auto object-contain" />
+                <img src="/src/assets/images/brand/busuu-brand-logo.webp" alt="Busuu" className="h-8 md:h-10 w-auto object-contain" />
               </div>
               <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
-                <img src="./src/assets/images/brand/loecsen-brand-logo.webp" alt="Loecsen" className="h-8 md:h-10 w-auto object-contain" />
-              </div>
-              <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
-                <span className="text-2xl font-serif font-bold text-[#D30731]">Cambridge</span>
-              </div>
-              <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
-                <span className="text-2xl font-serif font-bold text-[#002147]">OXFORD</span>
+                <img src="/src/assets/images/brand/loecsen-brand-logo.webp" alt="Loecsen" className="h-8 md:h-10 w-auto object-contain" />
               </div>
 
             </div>
           </div>
         </div>
 
+        {/* =========================================
+            3. LAYANAN UNGGULAN
+            ========================================= */}
         <div className="mt-32">
           <div className="text-center mb-16 relative" data-aos="fade-up">
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-cyan-300 rounded-full blur-[100px] opacity-20 -z-10"></div>
@@ -160,8 +140,6 @@ const LandingPage = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            
-            {/* Fitur 1: AI Tutor */}
             <div className="bg-white rounded-[2rem] p-8 shadow-lg hover:shadow-2xl border border-slate-100 relative overflow-hidden group transition-all duration-300 transform hover:-translate-y-2" data-aos="fade-up" data-aos-delay="100">
               <div className="absolute top-0 right-0 w-32 h-32 bg-cyan-500 blur-[80px] opacity-0 group-hover:opacity-20 transition-opacity duration-500"></div>
               <div className="w-16 h-16 bg-gradient-to-br from-cyan-100 to-blue-50 text-cyan-600 rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-sm">🤖</div>
@@ -172,7 +150,6 @@ const LandingPage = () => {
               </Link>
             </div>
 
-            {/* Fitur 2: Kampus Global */}
             <div className="bg-white rounded-[2rem] p-8 shadow-lg hover:shadow-2xl border border-slate-100 relative overflow-hidden group transition-all duration-300 transform hover:-translate-y-2" data-aos="fade-up" data-aos-delay="200">
               <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500 blur-[80px] opacity-0 group-hover:opacity-10 transition-opacity duration-500"></div>
               <div className="w-16 h-16 bg-gradient-to-br from-orange-100 to-red-50 text-orange-600 rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-sm">🌍</div>
@@ -183,7 +160,6 @@ const LandingPage = () => {
               </Link>
             </div>
 
-            {/* Fitur 3: Gamifikasi */}
             <div className="bg-white rounded-[2rem] p-8 shadow-lg hover:shadow-2xl border border-slate-100 relative overflow-hidden group transition-all duration-300 transform hover:-translate-y-2" data-aos="fade-up" data-aos-delay="300">
               <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500 blur-[80px] opacity-0 group-hover:opacity-15 transition-opacity duration-500"></div>
               <div className="w-16 h-16 bg-gradient-to-br from-purple-100 to-pink-50 text-purple-600 rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-sm">🏆</div>
@@ -193,7 +169,6 @@ const LandingPage = () => {
                 Lihat Peringkat <span>→</span>
               </Link>
             </div>
-
           </div>
         </div>
 
@@ -203,14 +178,13 @@ const LandingPage = () => {
         <div className="mt-32 mb-10" data-aos="fade-up">
           <div className="bg-gradient-to-br from-[#002b2f] via-[#004d52] to-cyan-900 rounded-[2.5rem] p-8 md:p-16 flex flex-col md:flex-row items-center gap-12 relative overflow-hidden shadow-2xl border border-cyan-800/50">
             
-            {/* Abstrak Background Hiasan */}
             <div className="absolute -top-24 -left-24 w-72 h-72 bg-cyan-500 rounded-full blur-[120px] opacity-30 pointer-events-none"></div>
             
             <div className="w-full md:w-1/2 relative z-10" data-aos="fade-right" data-aos-delay="200">
               <div className="aspect-square max-w-md mx-auto relative">
-                {/* Anda bisa mengganti HLE_Logos dengan foto tim, kampus, atau abstract ilustrasi */}
+                {/* Gambar About menggunakan path absolute */}
                 <img 
-                  src="./src/assets/images/HLE_Logos-removebg-preview.png" 
+                  src="/src/assets/images/HLE_Logos-removebg-preview.png" 
                   alt="Tentang Hennesey" 
                   className="w-full h-full object-contain brightness-0 invert opacity-90 drop-shadow-[0_0_30px_rgba(6,182,212,0.5)]" 
                 />

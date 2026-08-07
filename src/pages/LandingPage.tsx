@@ -72,48 +72,80 @@ const LandingPage = () => {
         </div>
 
         {/* =========================================
-            2. TRUSTED BY SECTION (Social Proof)
+            2. TRUSTED BY SECTION (Carousel)
             ========================================= */}
-        <div className="mt-24 bg-white rounded-[2rem] shadow-sm border border-slate-100 p-8 md:p-12 relative overflow-hidden" data-aos="fade-up">
+        <div className="mt-24 bg-white rounded-[2rem] shadow-sm border border-slate-100 p-8 md:py-10 relative overflow-hidden" data-aos="fade-up">
           
-          <div className="text-center mb-8 relative z-10">
+          {/* CSS Animasi Khusus untuk Carousel Logo */}
+          <style>
+            {`
+              @keyframes scroll-logos {
+                0% { transform: translateX(0); }
+                100% { transform: translateX(-50%); }
+              }
+              .animate-logo-scroll {
+                display: flex;
+                width: max-content;
+                animation: scroll-logos 25s linear infinite;
+              }
+              /* Berhenti ketika di-hover agar user bisa melihat logonya dengan jelas */
+              .animate-logo-scroll:hover {
+                animation-play-state: play;
+              }
+            `}
+          </style>
+
+          <div className="text-center mb-10 relative z-10">
             <p className="text-xs md:text-sm font-extrabold text-slate-400 uppercase tracking-widest">
               Dipercaya & Berkolaborasi Dengan
             </p>
           </div>
 
-          {/* Container Logo */}
-          <div className="flex flex-wrap justify-center items-center gap-10 md:gap-20 relative z-10">
+          {/* Container Carousel */}
+          <div className="relative w-full flex items-center overflow-hidden">
             
-            {/* Logo 1: Duolingo (Simulasi Teks) */}
-            <div data-aos="zoom-in" data-aos-delay="100" className="flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
-              {/* Ganti tag div ini dengan <img> jika Anda punya file logonya */}
-              <span className="text-3xl font-black tracking-tighter text-[#58CC02]">duolingo</span>
-            </div>
+            {/* Masking Putih (Efek memudar di kiri dan kanan) */}
+            <div className="absolute top-0 left-0 w-20 h-full bg-gradient-to-r from-white to-transparent z-10 pointer-events-none"></div>
+            <div className="absolute top-0 right-0 w-20 h-full bg-gradient-to-l from-white to-transparent z-10 pointer-events-none"></div>
 
-            {/* Logo 2: Kumon (Simulasi Teks) */}
-            <div data-aos="zoom-in" data-aos-delay="200" className="flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
-              <span className="text-4xl font-bold tracking-tighter text-[#78C0E0]">KUMON</span>
-            </div>
+            {/* Wrapper yang berjalan */}
+            <div className="animate-logo-scroll items-center gap-16 md:gap-24 px-8">
+              
+              {/* === SET PERTAMA === */}
+              <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
+                <span className="text-3xl font-black tracking-tighter text-[#58CC02]">duolingo</span>
+              </div>
+              <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
+                <span className="text-4xl font-bold tracking-tighter text-[#78C0E0]">KUMON</span>
+              </div>
+              <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
+                <span className="text-2xl font-serif font-bold text-[#D30731]">Cambridge</span>
+              </div>
+              <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
+                <span className="text-2xl font-serif font-bold text-[#002147]">OXFORD</span>
+              </div>
+              <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer gap-2">
+                <span className="text-2xl font-semibold text-slate-800">OpenAI</span>
+              </div>
 
-            {/* Logo 3: Cambridge (Simulasi Teks) */}
-            <div data-aos="zoom-in" data-aos-delay="300" className="flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
-              <span className="text-2xl font-serif font-bold text-[#D30731]">Cambridge</span>
-            </div>
+              {/* === SET KEDUA (Duplikat persis set pertama agar animasi looping mulus tanpa patah) === */}
+              <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
+                <span className="text-3xl font-black tracking-tighter text-[#58CC02]">duolingo</span>
+              </div>
+              <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
+                <span className="text-4xl font-bold tracking-tighter text-[#78C0E0]">KUMON</span>
+              </div>
+              <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
+                <span className="text-2xl font-serif font-bold text-[#D30731]">Cambridge</span>
+              </div>
+              <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
+                <span className="text-2xl font-serif font-bold text-[#002147]">OXFORD</span>
+              </div>
+              <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer gap-2">
+                <span className="text-2xl font-semibold text-slate-800">OpenAI</span>
+              </div>
 
-            {/* Logo 4: Oxford (Simulasi Teks) */}
-            <div data-aos="zoom-in" data-aos-delay="400" className="flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
-              <span className="text-2xl font-serif font-bold text-[#002147]">OXFORD</span>
             </div>
-
-            {/* Logo 5: OpenAI / Chatbase (Simulasi Teks) */}
-            <div data-aos="zoom-in" data-aos-delay="500" className="flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer gap-2">
-              <svg className="w-8 h-8 text-[#10A37F]" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A6.0651 6.0651 0 0 0 19.0192 19.818a5.9847 5.9847 0 0 0 3.9977-2.9 6.0462 6.0462 0 0 0-.735-7.0969zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.8956zm16.0993 3.8558L12.5973 8.3829a.0804.0804 0 0 1-.0379-.052V2.7482a4.504 4.504 0 0 1 5.8682 6.1362l-.1419-.0852-4.783-2.7582a.7712.7712 0 0 0-.7806 0l-5.8428 3.3685v-2.3324a.0804.0804 0 0 1 .0332-.0615l4.3168-2.493a4.5 4.5 0 0 1 6.1408 1.6464zM9.74 4.0498a4.4708 4.4708 0 0 1 2.8764 1.0408l-.1419.0804-4.7783 2.7582a.7948.7948 0 0 0-.3927.6813v6.7369l-2.02-1.1686a.071.071 0 0 1-.038-.052V8.5442a4.504 4.504 0 0 1 4.4945-4.4944zm6.8622 4.1254a4.4708 4.4708 0 0 1 .5346 3.0137l-.142-.0852-4.783-2.7582a.7712.7712 0 0 0-.7806 0l-5.8428 3.3685v-2.3324a.0804.0804 0 0 1 .0332-.0615l4.3168-2.493a4.4992 4.4992 0 0 1 6.1408 1.6464zM12 15.3323l-3.0995-1.7891V9.965L12 8.1758l3.0995 1.7891v3.5782L12 15.3323z"/>
-              </svg>
-              <span className="text-2xl font-semibold text-slate-800">OpenAI</span>
-            </div>
-
           </div>
         </div>
 

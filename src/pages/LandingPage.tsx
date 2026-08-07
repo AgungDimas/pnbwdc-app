@@ -95,9 +95,6 @@ const LandingPage = () => {
           </div>
         </div>
 
-        {/* =========================================
-            3. LAYANAN UNGGULAN (FEATURES SECTION)
-            ========================================= */}
         <div className="mt-32">
           <div className="text-center mb-16 relative" data-aos="fade-up">
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-cyan-300 rounded-full blur-[100px] opacity-20 -z-10"></div>

@@ -71,7 +71,7 @@ const LandingPage = () => {
         {/* =========================================
             2. TRUSTED BY SECTION (Carousel)
             ========================================= */}
-        <div className="mt-24 bg-white rounded-[2rem] shadow-sm border border-slate-100 p-8 md:py-10 relative overflow-hidden" data-aos="fade-up">
+        <div className="mt-24 bg-white rounded-[2rem] shadow-sm border border-slate-100 p-6 md:p-8 md:py-10 relative overflow-hidden" data-aos="fade-up">
           
           <style>
             {`
@@ -82,45 +82,73 @@ const LandingPage = () => {
               .animate-logo-scroll {
                 display: flex;
                 width: max-content;
-                /* Animasi akan terus berjalan tanpa henti */
-                animation: scroll-logos 25s linear infinite;
+                animation: scroll-logos 20s linear infinite;
               }
             `}
           </style>
 
-          <div className="text-center mb-10 relative z-10">
+          <div className="text-center mb-8 md:mb-10 relative z-10">
             <p className="text-xs md:text-sm font-extrabold text-slate-400 uppercase tracking-widest">
               Berkolaborasi Dengan
             </p>
           </div>
 
-          <div className="relative w-full flex items-center overflow-hidden">
+          <div className="relative w-full flex items-center overflow-hidden py-6 md:py-8">
             
-            <div className="absolute top-0 left-0 w-20 h-full bg-gradient-to-r from-white to-transparent z-10 pointer-events-none"></div>
-            <div className="absolute top-0 right-0 w-20 h-full bg-gradient-to-l from-white to-transparent z-10 pointer-events-none"></div>
+            {/* Efek pudar kiri-kanan */}
+            <div className="absolute top-0 left-0 w-8 md:w-24 h-full bg-gradient-to-r from-white to-transparent z-10 pointer-events-none"></div>
+            <div className="absolute top-0 right-0 w-8 md:w-24 h-full bg-gradient-to-l from-white to-transparent z-10 pointer-events-none"></div>
 
-            <div className="animate-logo-scroll items-center gap-16 md:gap-24 px-8">
+            <div className="animate-logo-scroll items-center gap-16 md:gap-32 pr-16 md:pr-32">
               
               {/* === SET PERTAMA === */}
-              <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
-                <img src="/src/assets/images/brand/duolingo-logo-brand2.png" alt="Duolingo" className="h-8 md:h-10 w-auto object-contain" />
+              {/* BATCH 1 */}
+              <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
+                <img src="/src/assets/images/brand/duolingo-logo-brand2.png" alt="Duolingo" className="h-12 md:h-16 w-auto object-contain" />
               </div>
-              <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
-                <img src="/src/assets/images/brand/busuu-brand-logo.webp" alt="Busuu" className="h-8 md:h-10 w-auto object-contain" />
+              <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
+                <img src="/src/assets/images/brand/busuu-brand-logo2.png" alt="Busuu" className="h-14 md:h-20 w-auto object-contain transform scale-125 md:scale-150" />
               </div>
-              <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
-                <img src="/src/assets/images/brand/loecsen-brand-logo.webp" alt="Loecsen" className="h-8 md:h-10 w-auto object-contain" />
+              <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
+                <img src="/src/assets/images/brand/loecsen-brand-logo2.png" alt="Loecsen" className="h-14 md:h-20 w-auto object-contain transform scale-125 md:scale-150" />
+              </div>
+              <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
+                <img src="/src/assets/images/brand/loecsen-brand-logo2.png" alt="Loecsen" className="h-14 md:h-20 w-auto object-contain transform scale-125 md:scale-150" />
+              </div>
+              
+              {/* BATCH 2 */}
+              <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
+                <img src="/src/assets/images/brand/duolingo-logo-brand2.png" alt="Duolingo" className="h-12 md:h-16 w-auto object-contain" />
+              </div>
+              <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
+                <img src="/src/assets/images/brand/busuu-brand-logo2.png" alt="Busuu" className="h-14 md:h-20 w-auto object-contain transform scale-125 md:scale-150" />
+              </div>
+              <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
+                <img src="/src/assets/images/brand/loecsen-brand-logo2.png" alt="Loecsen" className="h-14 md:h-20 w-auto object-contain transform scale-125 md:scale-150" />
               </div>
 
-              {/* === SET KEDUA === */}
-              <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
-                <img src="/src/assets/images/brand/duolingo-logo-brand2.png" alt="Duolingo" className="h-8 md:h-10 w-auto object-contain" />
+
+              {/* === SET KEDUA (Duplikat persis 100% dari Set Pertama di atas) === */}
+              {/* BATCH 1 */}
+              <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
+                <img src="/src/assets/images/brand/duolingo-logo-brand2.png" alt="Duolingo" className="h-12 md:h-16 w-auto object-contain" />
               </div>
-              <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
-                <img src="/src/assets/images/brand/busuu-brand-logo.webp" alt="Busuu" className="h-8 md:h-10 w-auto object-contain" />
+              <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
+                <img src="/src/assets/images/brand/busuu-brand-logo2.png" alt="Busuu" className="h-14 md:h-20 w-auto object-contain transform scale-125 md:scale-150" />
               </div>
-              <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300 cursor-pointer">
-                <img src="/src/assets/images/brand/loecsen-brand-logo.webp" alt="Loecsen" className="h-8 md:h-10 w-auto object-contain" />
+              <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
+                <img src="/src/assets/images/brand/loecsen-brand-logo2.png" alt="Loecsen" className="h-14 md:h-20 w-auto object-contain transform scale-125 md:scale-150" />
+              </div>
+              
+              {/* BATCH 2 */}
+              <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
+                <img src="/src/assets/images/brand/duolingo-logo-brand2.png" alt="Duolingo" className="h-12 md:h-16 w-auto object-contain" />
+              </div>
+              <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
+                <img src="/src/assets/images/brand/busuu-brand-logo2.png" alt="Busuu" className="h-14 md:h-20 w-auto object-contain transform scale-125 md:scale-150" />
+              </div>
+              <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
+                <img src="/src/assets/images/brand/loecsen-brand-logo2.png" alt="Loecsen" className="h-14 md:h-20 w-auto object-contain transform scale-125 md:scale-150" />
               </div>
 
             </div>

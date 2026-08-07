@@ -1,3 +1,6 @@
+import AOS from 'aos';
+import 'aos/dist/aos.css';
+import { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Outlet } from "react-router-dom"; // Jangan lupa import Outlet
 import LandingPage from "./pages/LandingPage";
 import SignUpPage from "./pages/SignUpPage";
@@ -40,6 +43,15 @@ const AuthLayout = () => {
 };
 
 function App() {
+  useEffect(() => {
+    AOS.init({
+      once: true, // Animasi hanya berjalan sekali saat di-scroll ke bawah
+      offset: 50, // Muncul sedikit lebih cepat
+      duration: 800, // Durasi animasi standar
+      easing: 'ease-out-cubic',
+    });
+  }, []);
+
   return (
     <Router>
       <ScrollToTop /> 

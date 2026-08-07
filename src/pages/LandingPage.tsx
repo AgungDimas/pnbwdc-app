@@ -1,43 +1,21 @@
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
 const LandingPage = () => {
-  // Data untuk Infinite Carousel (didobel agar animasinya tidak terputus)
-  const carouselItems = [
-    "🚀 Tutor AI Generasi Baru", "🌍 40+ Pilihan Bahasa", "⚡ Umpan Balik Instan", "🧠 Pembelajaran Adaptif", "💬 Komunitas Global",
-    "🚀 Tutor AI Generasi Baru", "🌍 40+ Pilihan Bahasa", "⚡ Umpan Balik Instan", "🧠 Pembelajaran Adaptif", "💬 Komunitas Global"
-  ];
-
   return (
     <div className="bg-[#FAFAFB] min-h-screen pb-20 font-sans overflow-hidden">
       
-      {/* 
-        INJEKSI CSS KHUSUS UNTUK ANIMASI KORSEL 
-        (Tanpa perlu mengubah tailwind.config.js)
-      */}
-      <style>
-        {`
-          @keyframes scroll {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
-          }
-          .animate-infinite-scroll {
-            animation: scroll 20s linear infinite;
-          }
-          .animate-infinite-scroll:hover {
-            animation-play-state: paused;
-          }
-        `}
-      </style>
-
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 lg:pt-20">
         
-        {/* HERO SECTION */} 
+        {/* =========================================
+            1. HERO SECTION
+            ========================================= */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center relative z-10">
           
           {/* Efek Cahaya Latar Belakang (Futuristic Glow) */}
           <div className="absolute top-0 left-0 w-72 h-72 bg-cyan-300 rounded-full blur-[100px] opacity-30 -z-10"></div>
           
-          <div>
+          <div data-aos="fade-right" data-aos-duration="1000">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-cyan-50 to-blue-50 border border-cyan-100 text-[#007074] font-extrabold text-xs uppercase tracking-wider mb-6 shadow-sm">
               <span className="w-2 h-2 rounded-full bg-cyan-500 animate-ping"></span>
               <span className="w-2 h-2 rounded-full bg-cyan-500 absolute"></span>
@@ -63,30 +41,26 @@ const LandingPage = () => {
             </div>
           </div>
 
-          <div className="relative">
+          <div className="relative" data-aos="fade-left" data-aos-duration="1200" data-aos-delay="200">
             <div className="bg-white/80 backdrop-blur-xl rounded-[2.5rem] p-4 shadow-2xl border border-white/40 relative transform transition-transform duration-700 hover:-translate-y-2">
               
               {/* Badge Streak (Glassmorphism) */}
-              <div className="absolute -top-6 left-6 bg-white/90 backdrop-blur-md border border-orange-100 text-orange-600 px-5 py-2.5 rounded-full font-bold text-sm flex items-center gap-2 shadow-xl z-20">
+              <div className="absolute -top-6 left-6 bg-white/90 backdrop-blur-md border border-orange-100 text-orange-600 px-5 py-2.5 rounded-full font-bold text-sm flex items-center gap-2 shadow-xl z-20" data-aos="zoom-in" data-aos-delay="600">
                 <span className="text-xl animate-pulse">🔥</span> Bonus Streak!
               </div>
               
-              {/* Gambar Hero Hennesey (BARU) */}
+              {/* Gambar Hero Hennesey */}
               <div className="bg-[#002b2f] rounded-[2rem] h-[350px] md:h-[450px] w-full flex items-center justify-center overflow-hidden relative shadow-inner">
-                
-                {/* Gambar AI Anda (Diubah ke object-cover agar memenuhi container) */}
                 <img 
                   src="./src/assets/images/HeroGlobe.png" 
                   alt="Hennesey AI Globe" 
                   className="absolute inset-0 w-full h-full object-cover hover:scale-110 transition-transform duration-700" 
                 />
-                
-                {/* Efek Overlay Tipis (Opsional: Agar nyambung dengan tema UI) */}
                 <div className="absolute inset-0 bg-cyan-900/10 mix-blend-overlay pointer-events-none"></div>
               </div>
 
               {/* Badge Bawah Kanan (Glassmorphism) */}
-              <div className="absolute -bottom-6 right-6 bg-white/90 backdrop-blur-md border border-slate-100 shadow-2xl rounded-2xl p-4 flex items-center gap-4 z-20">
+              <div className="absolute -bottom-6 right-6 bg-white/90 backdrop-blur-md border border-slate-100 shadow-2xl rounded-2xl p-4 flex items-center gap-4 z-20" data-aos="zoom-in" data-aos-delay="800">
                 <div className="w-12 h-12 bg-gradient-to-br from-cyan-400 to-blue-500 rounded-full flex items-center justify-center text-2xl text-white shadow-inner">🤖</div>
                 <div>
                   <p className="text-xs text-slate-400 font-extrabold uppercase tracking-wider">Tutor AI</p>
@@ -98,96 +72,116 @@ const LandingPage = () => {
         </div>
 
         {/* =========================================
-            INFINITE SCROLL CAROUSEL (FUTURISTIC)
+            2. STATS SECTION (Diperbarui)
             ========================================= */}
-        <div className="mt-32 relative flex overflow-x-hidden bg-gradient-to-r from-[#003B40] to-cyan-900 py-6 transform -skew-y-2 shadow-2xl">
-          <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-20"></div>
-          <div className="flex w-max animate-infinite-scroll space-x-12 px-6 items-center transform skew-y-2">
-            {carouselItems.map((item, index) => (
-              <span key={index} className="text-teal-100 font-extrabold text-lg tracking-widest uppercase whitespace-nowrap flex items-center gap-4">
-                {item}
-                <span className="text-cyan-400 text-2xl">✦</span>
-              </span>
-            ))}
+        <div className="mt-24 bg-white rounded-[2rem] shadow-sm border border-slate-100 p-8 md:p-12 relative overflow-hidden" data-aos="fade-up">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center relative z-10">
+            <div data-aos="zoom-in" data-aos-delay="100">
+              <div className="text-4xl md:text-5xl font-extrabold text-[#003B40] mb-2">40<span className="text-cyan-500">+</span></div>
+              <div className="text-xs font-extrabold text-slate-400 uppercase tracking-widest">Pilihan Bahasa</div>
+            </div>
+            <div data-aos="zoom-in" data-aos-delay="200">
+              <div className="text-4xl md:text-5xl font-extrabold text-[#003B40] mb-2">24/7<span className="text-orange-500">⚡</span></div>
+              <div className="text-xs font-extrabold text-slate-400 uppercase tracking-widest">Akses Tutor AI</div>
+            </div>
+            <div data-aos="zoom-in" data-aos-delay="300">
+              <div className="text-4xl md:text-5xl font-extrabold text-[#003B40] mb-2">100<span className="text-yellow-400">%</span></div>
+              <div className="text-xs font-extrabold text-slate-400 uppercase tracking-widest">Interaktif</div>
+            </div>
+            <div data-aos="zoom-in" data-aos-delay="400">
+              <div className="text-4xl md:text-5xl font-extrabold text-[#003B40] mb-2">🌍<span className="text-cyan-500"></span></div>
+              <div className="text-xs font-extrabold text-slate-400 uppercase tracking-widest">Kampus Global</div>
+            </div>
           </div>
         </div>
 
-        {/* FEATURES SECTION */}
+        {/* =========================================
+            3. LAYANAN UNGGULAN (FEATURES SECTION)
+            ========================================= */}
         <div className="mt-32">
-          <div className="text-center mb-16 relative">
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 bg-cyan-300 rounded-full blur-[80px] opacity-20 -z-10"></div>
-            <h2 className="text-3xl md:text-4xl font-extrabold text-[#003B40] mb-4">Mengapa memilih Global Community?</h2>
-            <p className="text-slate-500 max-w-2xl mx-auto font-medium text-lg">Pendekatan unik kami memadukan kecerdasan buatan mutakhir dengan interaksi manusia sesungguhnya untuk mempercepat proses belajar Anda.</p>
+          <div className="text-center mb-16 relative" data-aos="fade-up">
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-cyan-300 rounded-full blur-[100px] opacity-20 -z-10"></div>
+            <h2 className="text-3xl md:text-4xl font-extrabold text-[#003B40] mb-4">Layanan Unggulan Kami</h2>
+            <p className="text-slate-500 max-w-2xl mx-auto font-medium text-lg">
+              Ekosistem pembelajaran terintegrasi yang dirancang khusus untuk mempercepat penguasaan bahasa Anda melalui teknologi dan interaksi sosial.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {/* Feature Card 1 */}
-            <div className="bg-white rounded-[2rem] p-10 shadow-lg hover:shadow-2xl border border-slate-100 relative overflow-hidden group transition-all duration-300">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            
+            {/* Fitur 1: AI Tutor */}
+            <div className="bg-white rounded-[2rem] p-8 shadow-lg hover:shadow-2xl border border-slate-100 relative overflow-hidden group transition-all duration-300 transform hover:-translate-y-2" data-aos="fade-up" data-aos-delay="100">
               <div className="absolute top-0 right-0 w-32 h-32 bg-cyan-500 blur-[80px] opacity-0 group-hover:opacity-20 transition-opacity duration-500"></div>
-              <div className="w-16 h-16 bg-gradient-to-br from-cyan-100 to-blue-50 text-cyan-600 rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-sm group-hover:scale-110 transition-transform">🤖</div>
-              <h3 className="text-2xl font-extrabold text-slate-800 mb-3">AI Percakapan Pintar</h3>
-              <p className="text-slate-500 mb-8 max-w-sm leading-relaxed">Latih kemampuan bicara Anda kapan saja dengan tutor AI kami. Dapatkan umpan balik instan untuk pengucapan dan tata bahasa tanpa merasa tertekan.</p>
-              <Link to="/learning" className="text-[#007074] font-extrabold flex items-center gap-2 group-hover:gap-4 transition-all">
-                Coba Fitur AI <span>→</span>
+              <div className="w-16 h-16 bg-gradient-to-br from-cyan-100 to-blue-50 text-cyan-600 rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-sm">🤖</div>
+              <h3 className="text-2xl font-extrabold text-slate-800 mb-3">Tutor AI Cerdas</h3>
+              <p className="text-slate-500 mb-6 leading-relaxed">Simulasi percakapan dunia nyata dengan umpan balik instan untuk tata bahasa dan pelafalan tanpa rasa canggung.</p>
+              <Link to="/learning" className="text-[#007074] font-extrabold flex items-center gap-2 group-hover:gap-4 transition-all mt-auto">
+                Coba Sekarang <span>→</span>
               </Link>
             </div>
 
-            {/* Feature Card 2 */}
-            <div className="bg-white rounded-[2rem] p-10 shadow-lg hover:shadow-2xl border border-slate-100 relative overflow-hidden group transition-all duration-300">
-               <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500 blur-[80px] opacity-0 group-hover:opacity-10 transition-opacity duration-500"></div>
-              <div className="w-16 h-16 bg-gradient-to-br from-orange-100 to-red-50 text-orange-600 rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-sm group-hover:scale-110 transition-transform">👥</div>
-              <h3 className="text-2xl font-extrabold text-slate-800 mb-3">Komunitas Seluruh Dunia</h3>
-              <p className="text-slate-500 mb-8 max-w-sm leading-relaxed">Terhubung langsung dengan penutur asli dan sesama pelajar lainnya di ruang belajar interaktif yang termoderasi dengan baik.</p>
-              <div className="flex -space-x-4 mt-auto pt-4">
-                <div className="w-12 h-12 rounded-full bg-slate-200 border-4 border-white flex items-center justify-center text-xl shadow-md z-30">👨‍</div>
-                <div className="w-12 h-12 rounded-full bg-slate-300 border-4 border-white flex items-center justify-center text-xl shadow-md z-20">👩‍</div>
-                <div className="w-12 h-12 rounded-full bg-gradient-to-r from-[#007074] to-cyan-600 border-4 border-white flex items-center justify-center text-sm font-bold text-white shadow-md z-10">+5M</div>
+            {/* Fitur 2: Kampus Global */}
+            <div className="bg-white rounded-[2rem] p-8 shadow-lg hover:shadow-2xl border border-slate-100 relative overflow-hidden group transition-all duration-300 transform hover:-translate-y-2" data-aos="fade-up" data-aos-delay="200">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500 blur-[80px] opacity-0 group-hover:opacity-10 transition-opacity duration-500"></div>
+              <div className="w-16 h-16 bg-gradient-to-br from-orange-100 to-red-50 text-orange-600 rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-sm">🌍</div>
+              <h3 className="text-2xl font-extrabold text-slate-800 mb-3">Kampus Global</h3>
+              <p className="text-slate-500 mb-6 leading-relaxed">Bergabung dengan forum diskusi interaktif dan praktik langsung bersama partner belajar dari berbagai negara.</p>
+              <Link to="/community" className="text-[#007074] font-extrabold flex items-center gap-2 group-hover:gap-4 transition-all mt-auto">
+                Jelajahi Komunitas <span>→</span>
+              </Link>
+            </div>
+
+            {/* Fitur 3: Gamifikasi */}
+            <div className="bg-white rounded-[2rem] p-8 shadow-lg hover:shadow-2xl border border-slate-100 relative overflow-hidden group transition-all duration-300 transform hover:-translate-y-2" data-aos="fade-up" data-aos-delay="300">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500 blur-[80px] opacity-0 group-hover:opacity-15 transition-opacity duration-500"></div>
+              <div className="w-16 h-16 bg-gradient-to-br from-purple-100 to-pink-50 text-purple-600 rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-sm">🏆</div>
+              <h3 className="text-2xl font-extrabold text-slate-800 mb-3">Sistem Peringkat</h3>
+              <p className="text-slate-500 mb-6 leading-relaxed">Pertahankan *streak* harian, kumpulkan Poin Energi (⚡), dan bersaing di papan peringkat global untuk memacu motivasi.</p>
+              <Link to="/rank" className="text-[#007074] font-extrabold flex items-center gap-2 group-hover:gap-4 transition-all mt-auto">
+                Lihat Peringkat <span>→</span>
+              </Link>
+            </div>
+
+          </div>
+        </div>
+
+        {/* =========================================
+            4. TENTANG KAMI (ABOUT US)
+            ========================================= */}
+        <div className="mt-32 mb-10" data-aos="fade-up">
+          <div className="bg-gradient-to-br from-[#002b2f] via-[#004d52] to-cyan-900 rounded-[2.5rem] p-8 md:p-16 flex flex-col md:flex-row items-center gap-12 relative overflow-hidden shadow-2xl border border-cyan-800/50">
+            
+            {/* Abstrak Background Hiasan */}
+            <div className="absolute -top-24 -left-24 w-72 h-72 bg-cyan-500 rounded-full blur-[120px] opacity-30 pointer-events-none"></div>
+            
+            <div className="w-full md:w-1/2 relative z-10" data-aos="fade-right" data-aos-delay="200">
+              <div className="aspect-square max-w-md mx-auto relative">
+                {/* Anda bisa mengganti HLE_Logos dengan foto tim, kampus, atau abstract ilustrasi */}
+                <img 
+                  src="./src/assets/images/HLE_Logos-removebg-preview.png" 
+                  alt="Tentang Hennesey" 
+                  className="w-full h-full object-contain brightness-0 invert opacity-90 drop-shadow-[0_0_30px_rgba(6,182,212,0.5)]" 
+                />
               </div>
             </div>
-          </div>
-        </div>
 
-        {/* BANNER SECTION */}
-        <div className="mt-24 bg-gradient-to-br from-[#003B40] via-[#007074] to-cyan-800 rounded-[2.5rem] p-8 md:p-14 flex flex-col md:flex-row justify-between items-center relative overflow-hidden shadow-2xl">
-          {/* Abstract Glow Elements */}
-          <div className="absolute top-0 left-0 w-full h-full opacity-30" style={{ backgroundImage: 'radial-gradient(circle at center, #ffffff 1px, transparent 1px)', backgroundSize: '40px 40px' }}></div>
-          <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-cyan-400 rounded-full blur-[100px] opacity-40"></div>
+            <div className="w-full md:w-1/2 relative z-10 text-center md:text-left" data-aos="fade-left" data-aos-delay="300">
+              <div className="inline-block px-4 py-1.5 bg-cyan-500/20 border border-cyan-400/30 text-cyan-100 rounded-full text-xs font-extrabold uppercase tracking-widest mb-6 backdrop-blur-md">
+                Tentang Hennesey
+              </div>
+              <h2 className="text-3xl md:text-5xl font-extrabold text-white mb-6 leading-tight">
+                Membentuk Masa Depan <br /> <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-teal-200">Pendidikan Bahasa</span>
+              </h2>
+              <p className="text-teal-50/80 text-lg leading-relaxed mb-8">
+                Hennesey Learning Education (HLE) dibangun untuk kenyamanan user dengan sebuah visi besar: Menghancurkan batasan bahasa melalui perpaduan teknologi <b>Artificial Intelligence</b> dan interaksi manusia. Kami merancang sebuah kampus digital di mana proses belajar tidak lagi membosankan, melainkan sebuah petualangan interaktif yang menghubungkan Anda dengan seluruh dunia.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
+                 <Link to="/community" className="bg-cyan-500 hover:bg-cyan-400 text-white px-8 py-3.5 rounded-full font-bold transition-all shadow-lg shadow-cyan-500/30 hover:scale-105 text-center">
+                  Bergabung Sekarang
+                </Link>
+              </div>
+            </div>
 
-          <div className="relative z-10 max-w-lg mb-8 md:mb-0">
-            <div className="inline-block px-4 py-1.5 bg-white/10 border border-white/20 text-cyan-100 rounded-full text-xs font-extrabold uppercase tracking-widest mb-6 backdrop-blur-md shadow-inner">
-              🎓 Sertifikasi Resmi
-            </div>
-            <h2 className="text-4xl font-extrabold text-white mb-6">Kursus Bersertifikat</h2>
-            <p className="text-teal-100 text-lg leading-relaxed">Ikuti kurikulum terstruktur yang dirancang oleh para ahli linguistik. Dapatkan sertifikat yang diakui secara global setelah menyelesaikan kursus.</p>
-          </div>
-          <div className="relative z-10 bg-white/10 backdrop-blur-xl border border-white/20 p-8 rounded-3xl w-full md:w-80 shadow-[0_20px_50px_rgba(0,0,0,0.3)] transform hover:scale-105 transition-transform duration-500">
-             <div className="w-full h-5 bg-white/20 rounded-full mb-4 overflow-hidden">
-               <div className="w-3/4 h-full bg-gradient-to-r from-cyan-400 to-blue-400 rounded-full animate-pulse"></div>
-             </div>
-             <div className="w-2/3 h-4 bg-white/10 rounded-full mb-8"></div>
-             <div className="w-12 h-12 bg-gradient-to-r from-orange-400 to-orange-500 rounded-full absolute -bottom-4 -right-4 flex items-center justify-center text-white font-extrabold text-xl border-4 border-[#005C60] shadow-xl hover:rotate-12 transition-transform">✓</div>
-          </div>
-        </div>
-
-        {/* STATS SECTION */}
-        <div className="mt-24 bg-white rounded-[2rem] shadow-sm border border-slate-100 p-12 relative overflow-hidden">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center relative z-10">
-            <div>
-              <div className="text-5xl md:text-6xl font-extrabold text-[#003B40] mb-3">40<span className="text-cyan-500">+</span></div>
-              <div className="text-xs font-extrabold text-slate-400 uppercase tracking-widest">Pilihan Bahasa</div>
-            </div>
-            <div>
-              <div className="text-5xl md:text-6xl font-extrabold text-[#003B40] mb-3">2M<span className="text-orange-500">+</span></div>
-              <div className="text-xs font-extrabold text-slate-400 uppercase tracking-widest">Pelajar Aktif</div>
-            </div>
-            <div>
-              <div className="text-5xl md:text-6xl font-extrabold text-[#003B40] mb-3">4.9<span className="text-yellow-400">★</span></div>
-              <div className="text-xs font-extrabold text-slate-400 uppercase tracking-widest">Rating App Store</div>
-            </div>
-            <div>
-              <div className="text-5xl md:text-6xl font-extrabold text-[#003B40] mb-3">1B<span className="text-cyan-500">+</span></div>
-              <div className="text-xs font-extrabold text-slate-400 uppercase tracking-widest">Pelajaran Selesai</div>
-            </div>
           </div>
         </div>
 

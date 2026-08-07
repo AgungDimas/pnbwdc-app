@@ -77,19 +77,19 @@ const LandingPage = () => {
             {`
               @keyframes scroll-logos {
                 0% { transform: translateX(0); }
-                100% { transform: translateX(-50%); }
+                100% { transform: translateX(-100%); }
               }
               .animate-logo-scroll {
                 display: flex;
                 width: max-content;
-                animation: scroll-logos 20s linear infinite;
+                animation: scroll-logos 25s linear infinite;
               }
             `}
           </style>
 
           <div className="text-center mb-8 md:mb-10 relative z-10">
             <p className="text-xs md:text-sm font-extrabold text-slate-400 uppercase tracking-widest">
-              Berkolaborasi Dengan
+              Dipercayai Oleh <span className="text-cyan-500">Platform Pembelajaran</span> Terbaik di Dunia
             </p>
           </div>
 
@@ -107,13 +107,16 @@ const LandingPage = () => {
                 <img src="/src/assets/images/brand/duolingo-logo-brand2.png" alt="Duolingo" className="h-12 md:h-16 w-auto object-contain" />
               </div>
               <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
-                <img src="/src/assets/images/brand/busuu-brand-logo2.png" alt="Busuu" className="h-14 md:h-20 w-auto object-contain transform scale-125 md:scale-150" />
+                <img src="/src/assets/images/brand/busuu-brand-logo-removebg-preview2.png" alt="Busuu" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
               </div>
               <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
-                <img src="/src/assets/images/brand/loecsen-brand-logo2.png" alt="Loecsen" className="h-14 md:h-20 w-auto object-contain transform scale-125 md:scale-150" />
+                <img src="/src/assets/images/brand/loecsen-brand-logo-removebg-preview.png" alt="Loecsen" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
               </div>
               <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
-                <img src="/src/assets/images/brand/loecsen-brand-logo2.png" alt="Loecsen" className="h-14 md:h-20 w-auto object-contain transform scale-125 md:scale-150" />
+                <img src="/src/assets/images/brand/britishcouncillogo.png" alt="British Council" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
+              </div>
+              <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
+                <img src="/src/assets/images/brand/open-culture.png" alt="Open Culture" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
               </div>
               
               {/* BATCH 2 */}
@@ -121,10 +124,13 @@ const LandingPage = () => {
                 <img src="/src/assets/images/brand/duolingo-logo-brand2.png" alt="Duolingo" className="h-12 md:h-16 w-auto object-contain" />
               </div>
               <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
-                <img src="/src/assets/images/brand/busuu-brand-logo2.png" alt="Busuu" className="h-14 md:h-20 w-auto object-contain transform scale-125 md:scale-150" />
+                <img src="/src/assets/images/brand/busuu-brand-logo-removebg-preview2.png" alt="Busuu" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
               </div>
               <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
-                <img src="/src/assets/images/brand/loecsen-brand-logo2.png" alt="Loecsen" className="h-14 md:h-20 w-auto object-contain transform scale-125 md:scale-150" />
+                <img src="/src/assets/images/brand/loecsen-brand-logo-removebg-preview.png" alt="Loecsen" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
+              </div>
+              <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
+                <img src="/src/assets/images/brand/open-culture.png" alt="Open Culture" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
               </div>
 
 
@@ -134,23 +140,34 @@ const LandingPage = () => {
                 <img src="/src/assets/images/brand/duolingo-logo-brand2.png" alt="Duolingo" className="h-12 md:h-16 w-auto object-contain" />
               </div>
               <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
-                <img src="/src/assets/images/brand/busuu-brand-logo2.png" alt="Busuu" className="h-14 md:h-20 w-auto object-contain transform scale-125 md:scale-150" />
+                <img src="/src/assets/images/brand/busuu-brand-logo-removebg-preview2.png" alt="Busuu" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
               </div>
               <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
-                <img src="/src/assets/images/brand/loecsen-brand-logo2.png" alt="Loecsen" className="h-14 md:h-20 w-auto object-contain transform scale-125 md:scale-150" />
+                <img src="/src/assets/images/brand/loecsen-brand-logo-removebg-preview.png" alt="Loecsen" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
               </div>
-              
+              <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
+                <img src="/src/assets/images/brand/britishcouncillogo.png" alt="British Council" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
+              </div>
+              <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
+                <img src="/src/assets/images/brand/open-culture.png" alt="Open Culture" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
+              </div>
+
               {/* BATCH 2 */}
               <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
                 <img src="/src/assets/images/brand/duolingo-logo-brand2.png" alt="Duolingo" className="h-12 md:h-16 w-auto object-contain" />
               </div>
               <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
-                <img src="/src/assets/images/brand/busuu-brand-logo2.png" alt="Busuu" className="h-14 md:h-20 w-auto object-contain transform scale-125 md:scale-150" />
+                <img src="/src/assets/images/brand/busuu-brand-logo-removebg-preview2.png" alt="Busuu" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
               </div>
               <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
-                <img src="/src/assets/images/brand/loecsen-brand-logo2.png" alt="Loecsen" className="h-14 md:h-20 w-auto object-contain transform scale-125 md:scale-150" />
+                <img src="/src/assets/images/brand/loecsen-brand-logo-removebg-preview.png" alt="Loecsen" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
               </div>
-
+              <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
+                <img src="/src/assets/images/brand/britishcouncillogo.png" alt="British Council" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
+              </div>
+              <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
+                <img src="/src/assets/images/brand/open-culture.png" alt="Open Culture" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
+              </div>
             </div>
           </div>
         </div>

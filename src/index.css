@@ -1,3 +1,6 @@
+/* 1. Impor font Plus Jakarta Sans dari Google Fonts di baris Paling Atas */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800&display=swap');
+
 @import "tailwindcss";
 
 @supports (padding-bottom: env(safe-area-inset-bottom)) {
@@ -14,10 +17,14 @@
   --color-secondary-dark: #C2410C;
   
   --color-background: #F8FAFC;
+
+  /* TAMBAHAN FONT: Menimpa font bawaan (sans) dengan Plus Jakarta Sans */
+  --font-sans: "Plus Jakarta Sans", sans-serif;
 }
 
 @layer base {
   body {
-    @apply bg-background text-slate-800 antialiased;
+    /* Tambahkan 'font-sans' di sini agar teraplikasi ke seluruh halaman */
+    @apply bg-background text-slate-800 antialiased font-sans;
   }
 }

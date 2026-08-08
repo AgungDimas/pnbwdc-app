@@ -250,7 +250,6 @@ const LearningPage: React.FC = () => {
             </div>
             <div className="hidden lg:block w-full h-px bg-slate-100 shrink-0"></div>
 
-            {/* --- 1. TAMPILAN MODULE CONVERSATION (CHAT AI) --- */}
             {activeModule === 'percakapan' && (
               <>
                 <div ref={scrollContainerRef} className="flex-1 overflow-y-auto p-4 lg:p-6 space-y-4 lg:space-y-6 bg-slate-50/50">

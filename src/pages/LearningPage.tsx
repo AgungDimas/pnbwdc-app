@@ -210,7 +210,7 @@ const LearningPage: React.FC = () => {
             </div>
 
             {/* =========================================
-                MOBILE TABS (NEMPEL DI BORDER HEADER)
+                MOBILE TABS
                 ========================================= */}
             <div className="lg:hidden bg-white flex overflow-x-auto border-b border-slate-100 shrink-0 shadow-sm z-10" style={{ scrollbarWidth: 'none' }}>
               

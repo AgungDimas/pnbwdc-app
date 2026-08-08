@@ -123,7 +123,7 @@ const LearningPage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           
           {/* =========================================
-              SIDEBAR DESKTOP
+              SIDEBAR DESKTOP ICON & PROGRESS
               ========================================= */}
           <aside className="hidden lg:block lg:col-span-1">
             <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-slate-100 sticky top-24">

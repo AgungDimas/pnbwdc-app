@@ -248,7 +248,6 @@ const LearningPage: React.FC = () => {
               </button>
               
             </div>
-            {/* Garis batasan Desktop */}
             <div className="hidden lg:block w-full h-px bg-slate-100 shrink-0"></div>
 
             {/* --- 1. TAMPILAN MODULE CONVERSATION (CHAT AI) --- */}

@@ -7,23 +7,21 @@ const LearningPage: React.FC = () => {
   const [xp, setXp] = useState(1250);
   const [streak] = useState(14);
   
-  const [activeModule, setActiveModule] = useState<'conversation' | 'reading' | 'listening'>('conversation');
+  // Menggunakan bahasa Indonesia untuk state logika agar konsisten
+  const [activeModule, setActiveModule] = useState<'percakapan' | 'membaca' | 'mendengarkan'>('percakapan');
 
   const [isRecording, setIsRecording] = useState(false);
   const [messages, setMessages] = useState([
-    { id: 1, sender: 'ai', text: 'Halo! 🚀 Saya tutor AI Anda. Tekan tombol mikrofon di bawah dan beri tahu kami apa tujuan belajar bahasa Inggris Anda hari ini!' }
+    { id: 1, sender: 'ai', text: 'Halo! 🚀 Saya tutor AI Anda. Tekan tombol mikrofon di bawah atau ketik pesan untuk memberi tahu saya apa tujuan belajar bahasa Inggris Anda hari ini!' }
   ]);
   const [isAiTyping, setIsAiTyping] = useState(false);
 
   const recognitionRef = useRef<any>(null);
-  
-  // PERBAIKAN SCROLL: Kita pantau wadah/containernya, bukan ujung bawahnya
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  // --- EFEK SCROLL OTOMATIS (TANPA BIKIN LAYAR LOMPAT) ---
+  // --- EFEK SCROLL OTOMATIS ---
   useEffect(() => {
-    if (activeModule === 'conversation' && scrollContainerRef.current) {
-      // Hanya scroll wadah internal chat-nya saja, sehingga layar utama HP tidak ikut terseret
+    if (activeModule === 'percakapan' && scrollContainerRef.current) {
       const container = scrollContainerRef.current;
       container.scrollTo({
         top: container.scrollHeight,
@@ -68,24 +66,24 @@ const LearningPage: React.FC = () => {
       let aiResponse = "";
       const randomPraises = [
         "Luar biasa! Pengucapan Anda semakin membaik.",
-        "Good job! Struktur kalimat yang bagus.",
+        "Kerja bagus! Struktur kalimat yang sangat tepat.",
         "Saya paham maksud Anda. Terus pertahankan!",
         "Wow, pelafalan Anda terdengar sangat natural.",
-        "Nice! Semakin sering berlatih, semakin lancar Anda berbicara.",
+        "Bagus sekali! Semakin sering berlatih, semakin lancar Anda berbicara.",
         "Itu kalimat yang bagus! Coba gunakan kosakata baru di sesi berikutnya."
       ];
 
       if (lowerText.includes("hello") || lowerText.includes("hi") || lowerText.includes("hai")) {
-        aiResponse = "Hello! Senang mendengar suara Anda. Topik apa yang ingin kita bahas hari ini? ada yang ingin Anda pelajari atau praktikkan?";
+        aiResponse = "Halo! Senang mendengar suara Anda. Topik apa yang ingin kita bahas hari ini? Ada yang ingin Anda pelajari atau praktikkan?";
       } 
       else if (lowerText.includes("learn") || lowerText.includes("target")) {
         aiResponse = "Target yang sangat bagus! Konsistensi adalah kunci keberhasilan belajar bahasa.";
       } 
-      else if (lowerText.includes("job") || lowerText.includes("work") || lowerText.includes("letsgobro")) {
-        aiResponse = "Berbicara tentang pekerjaan dan lokasi adalah latihan yang bagus! Apakah Anda berencana bekerja di sana?";
+      else if (lowerText.includes("job") || lowerText.includes("work") || lowerText.includes("kerja")) {
+        aiResponse = "Berbicara tentang pekerjaan dan karir adalah latihan yang bagus! Apakah Anda berencana bekerja di lingkungan internasional?";
       } 
-      else if (lowerText.includes("go") || lowerText.includes("come on") || lowerText.includes("lets go bro")) {
-        aiResponse = "That's the spirit! Mari kita lanjutkan simulasi ini dengan penuh semangat! 🔥";
+      else if (lowerText.includes("go") || lowerText.includes("come on") || lowerText.includes("lets go")) {
+        aiResponse = "Itu baru semangat! Mari kita lanjutkan simulasi ini dengan penuh antusiasme! 🔥";
       } 
       else if (lowerText.length < 15) {
         aiResponse = "Hmm, terdengar menarik, tapi bisakah Anda menjelaskannya dengan kalimat yang sedikit lebih panjang?";
@@ -129,45 +127,45 @@ const LearningPage: React.FC = () => {
               ========================================= */}
           <aside className="hidden lg:block lg:col-span-1">
             <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-slate-100 sticky top-24">
-              <h3 className="font-extrabold text-slate-800 text-lg mb-4">Modules</h3>
+              <h3 className="font-extrabold text-slate-800 text-lg mb-4">Modul</h3>
               
               <nav className="flex flex-col gap-2">
                 <button 
-                  onClick={() => setActiveModule('conversation')}
+                  onClick={() => setActiveModule('percakapan')}
                   className={`flex items-center gap-3 px-4 py-3 font-bold rounded-xl transition-colors text-left border ${
-                    activeModule === 'conversation' 
+                    activeModule === 'percakapan' 
                       ? 'bg-cyan-50 text-[#007074] border-cyan-100' 
                       : 'text-slate-500 hover:bg-slate-50 border-transparent'
                   }`}
                 >
-                  <span className="text-xl">🎙️</span> Conversation
+                  <span className="text-xl">🎙️</span> Percakapan
                 </button>
                 <button 
-                  onClick={() => setActiveModule('reading')}
+                  onClick={() => setActiveModule('membaca')}
                   className={`flex items-center gap-3 px-4 py-3 font-bold rounded-xl transition-colors text-left border ${
-                    activeModule === 'reading' 
+                    activeModule === 'membaca' 
                       ? 'bg-cyan-50 text-[#007074] border-cyan-100' 
                       : 'text-slate-500 hover:bg-slate-50 border-transparent'
                   }`}
                 >
-                  <span className="text-xl">📖</span> Reading
+                  <span className="text-xl">📖</span> Membaca
                 </button>
                 <button 
-                  onClick={() => setActiveModule('listening')}
+                  onClick={() => setActiveModule('mendengarkan')}
                   className={`flex items-center gap-3 px-4 py-3 font-bold rounded-xl transition-colors text-left border ${
-                    activeModule === 'listening' 
+                    activeModule === 'mendengarkan' 
                       ? 'bg-cyan-50 text-[#007074] border-cyan-100' 
                       : 'text-slate-500 hover:bg-slate-50 border-transparent'
                   }`}
                 >
-                  <span className="text-xl">🎧</span> Listening 
+                  <span className="text-xl">🎧</span> Mendengarkan 
                 </button>
               </nav>
 
               <div className="mt-8 pt-6 border-t border-slate-100">
-                <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">Your Progress</h4>
+                <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">Progres Anda</h4>
                 <div className="bg-gradient-to-r from-orange-400 to-orange-500 rounded-xl p-4 text-white shadow-md shadow-orange-500/20 flex items-center justify-between mb-3">
-                  <span className="font-bold text-sm flex items-center gap-2">🔥 Daily Streak</span>
+                  <span className="font-bold text-sm flex items-center gap-2">🔥 Streak Harian</span>
                   <span className="font-extrabold text-lg">{streak}</span>
                 </div>
                 <div className="bg-gradient-to-r from-[#007074] to-cyan-600 rounded-xl p-4 text-white shadow-md shadow-teal-500/20 flex items-center justify-between">
@@ -187,20 +185,20 @@ const LearningPage: React.FC = () => {
             <div className="bg-white p-4 lg:p-6 flex justify-between items-center z-10 shrink-0">
               <div className="flex items-center gap-3 lg:gap-4">
                 <div className="w-10 h-10 lg:w-12 lg:h-12 bg-cyan-100 rounded-full flex items-center justify-center text-xl lg:text-2xl">
-                  {activeModule === 'conversation' && '🤖'}
-                  {activeModule === 'reading' && '📚'}
-                  {activeModule === 'listening' && '🎵'}
+                  {activeModule === 'percakapan' && '🤖'}
+                  {activeModule === 'membaca' && '📚'}
+                  {activeModule === 'mendengarkan' && '🎵'}
                 </div>
                 <div>
                   <h2 className="font-extrabold text-slate-800 text-base lg:text-lg leading-tight">
-                    {activeModule === 'conversation' && 'AI Language Tutor'}
-                    {activeModule === 'reading' && 'Reading Comprehension'}
-                    {activeModule === 'listening' && 'Listening Practice'}
+                    {activeModule === 'percakapan' && 'Tutor Bahasa AI'}
+                    {activeModule === 'membaca' && 'Pemahaman Membaca'}
+                    {activeModule === 'mendengarkan' && 'Latihan Mendengarkan'}
                   </h2>
                   <p className="text-[10px] lg:text-xs font-bold text-slate-400">
-                    {activeModule === 'conversation' && <span className="text-green-500 flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span> Online</span>}
-                    {activeModule === 'reading' && 'Level: Intermediate (B1)'}
-                    {activeModule === 'listening' && 'Audio Podcast Series'}
+                    {activeModule === 'percakapan' && <span className="text-green-500 flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span> Online</span>}
+                    {activeModule === 'membaca' && 'Tingkat: Menengah (B1)'}
+                    {activeModule === 'mendengarkan' && 'Seri Podcast Audio'}
                   </p>
                 </div>
               </div>
@@ -217,46 +215,45 @@ const LearningPage: React.FC = () => {
             <div className="lg:hidden bg-white flex overflow-x-auto border-b border-slate-100 shrink-0 shadow-sm z-10" style={{ scrollbarWidth: 'none' }}>
               
               <button 
-                onClick={() => setActiveModule('conversation')}
+                onClick={() => setActiveModule('percakapan')}
                 className={`shrink-0 flex items-center gap-1.5 px-5 py-3 text-sm font-bold transition-all border-b-[3px] ${
-                  activeModule === 'conversation' 
+                  activeModule === 'percakapan' 
                     ? 'border-[#007074] text-[#007074]' 
                     : 'border-transparent text-slate-400 hover:text-slate-600'
                 }`}
               >
-                <span className="text-base">🎙️</span> Conversation
+                <span className="text-base">🎙️</span> Percakapan
               </button>
 
               <button 
-                onClick={() => setActiveModule('reading')}
+                onClick={() => setActiveModule('membaca')}
                 className={`shrink-0 flex items-center gap-1.5 px-5 py-3 text-sm font-bold transition-all border-b-[3px] ${
-                  activeModule === 'reading' 
+                  activeModule === 'membaca' 
                     ? 'border-[#007074] text-[#007074]' 
                     : 'border-transparent text-slate-400 hover:text-slate-600'
                 }`}
               >
-                <span className="text-base">📖</span> Reading
+                <span className="text-base">📖</span> Membaca
               </button>
 
               <button 
-                onClick={() => setActiveModule('listening')}
+                onClick={() => setActiveModule('mendengarkan')}
                 className={`shrink-0 flex items-center gap-1.5 px-5 py-3 text-sm font-bold transition-all border-b-[3px] ${
-                  activeModule === 'listening' 
+                  activeModule === 'mendengarkan' 
                     ? 'border-[#007074] text-[#007074]' 
                     : 'border-transparent text-slate-400 hover:text-slate-600'
                 }`}
               >
-                <span className="text-base">🎧</span> Listening
+                <span className="text-base">🎧</span> Mendengarkan
               </button>
               
             </div>
-            {/* Garis batas Desktop */}
+            {/* Garis batasan Desktop */}
             <div className="hidden lg:block w-full h-px bg-slate-100 shrink-0"></div>
 
             {/* --- 1. TAMPILAN MODULE CONVERSATION (CHAT AI) --- */}
-            {activeModule === 'conversation' && (
+            {activeModule === 'percakapan' && (
               <>
-                {/* ref={scrollContainerRef} dipasang di sini! */}
                 <div ref={scrollContainerRef} className="flex-1 overflow-y-auto p-4 lg:p-6 space-y-4 lg:space-y-6 bg-slate-50/50">
                   {messages.map((msg) => (
                     <div key={msg.id} className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
@@ -281,34 +278,39 @@ const LearningPage: React.FC = () => {
                   )}
                 </div>
 
+                {/* AREA KONTROL BAWAH DENGAN TOMBOL TAMBAHAN */}
                 <div className="bg-white p-4 lg:p-6 border-t border-slate-100 flex flex-col items-center justify-center relative shrink-0">
                   <p className="text-[10px] lg:text-xs font-bold text-slate-400 mb-2 lg:mb-4 absolute top-2 lg:top-4">
-                    {isRecording ? "Sedang mendengarkan..." : "Tekan untuk berbicara (Inggris)"}
+                    {isRecording ? "Sedang mendengarkan..." : "Tekan untuk mulai berbicara."}
                   </p>
                   
-                  <div className="relative mt-4 lg:mt-6">
-                    {isRecording && (
-                      <div className="absolute inset-0 bg-red-400 rounded-full animate-ping opacity-75"></div>
-                    )}
-                    
-                    <button 
-                      onClick={toggleRecording}
-                      disabled={isAiTyping}
-                      className={`relative z-10 w-16 h-16 lg:w-20 lg:h-20 rounded-full flex items-center justify-center text-2xl lg:text-3xl transition-all shadow-xl active:scale-95 ${
-                        isRecording 
-                          ? 'bg-red-500 hover:bg-red-600 text-white shadow-red-500/40' 
-                          : 'bg-[#007074] hover:bg-[#005C60] text-white shadow-teal-900/30'
-                      } ${isAiTyping ? 'opacity-50 cursor-not-allowed' : ''}`}
-                    >
-                      {isRecording ? '⏹' : '🎙️'}
-                    </button>
+                  {/* Container untuk 3 Tombol (Ketik, Mic, Terjemahan) */}
+                  <div className="flex items-center gap-4 mt-4 lg:mt-6 w-full justify-center">
+
+                    {/* Tombol Mikrofon Utama */}
+                    <div className="relative">
+                      {isRecording && (
+                        <div className="absolute inset-0 bg-red-400 rounded-full animate-ping opacity-75"></div>
+                      )}
+                      <button 
+                        onClick={toggleRecording}
+                        disabled={isAiTyping}
+                        className={`relative z-10 w-16 h-16 lg:w-20 lg:h-20 rounded-full flex items-center justify-center text-2xl lg:text-3xl transition-all shadow-xl active:scale-95 ${
+                          isRecording 
+                            ? 'bg-red-500 hover:bg-red-600 text-white shadow-red-500/40' 
+                            : 'bg-[#007074] hover:bg-[#005C60] text-white shadow-teal-900/30'
+                        } ${isAiTyping ? 'opacity-50 cursor-not-allowed' : ''}`}
+                      >
+                        {isRecording ? '⏹' : '🎙️'}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </>
             )}
 
             {/* --- 2. TAMPILAN MODULE READING --- */}
-            {activeModule === 'reading' && (
+            {activeModule === 'membaca' && (
               <div className="flex-1 flex flex-col items-center justify-center p-6 lg:p-8 bg-slate-50/50 text-center h-full">
                 <div className="w-20 h-20 lg:w-24 lg:h-24 bg-white border border-slate-200 rounded-3xl flex items-center justify-center text-4xl lg:text-5xl mb-6 shadow-sm transform -rotate-6">
                   📖
@@ -318,16 +320,16 @@ const LearningPage: React.FC = () => {
                   Modul ini sedang dalam tahap pengembangan. Segera Anda akan dapat membaca artikel bahasa Inggris interaktif dengan fitur kamus pop-up!
                 </p>
                 <button 
-                  onClick={() => setActiveModule('conversation')}
+                  onClick={() => setActiveModule('percakapan')}
                   className="bg-white border border-slate-200 text-slate-600 hover:text-[#007074] hover:border-cyan-200 font-bold px-5 lg:px-6 py-2.5 lg:py-3 rounded-xl transition-all shadow-sm text-sm lg:text-base"
                 >
-                  Kembali ke Conversation
+                  Kembali ke Percakapan
                 </button>
               </div>
             )}
 
             {/* --- 3. TAMPILAN MODULE LISTENING --- */}
-            {activeModule === 'listening' && (
+            {activeModule === 'mendengarkan' && (
               <div className="flex-1 flex flex-col items-center justify-center p-6 lg:p-8 bg-slate-50/50 text-center h-full">
                 <div className="w-20 h-20 lg:w-24 lg:h-24 bg-white border border-slate-200 rounded-full flex items-center justify-center text-4xl lg:text-5xl mb-6 shadow-sm animate-pulse">
                   🎧
@@ -337,10 +339,10 @@ const LearningPage: React.FC = () => {
                   Fitur ini akan segera hadir. Anda akan dapat mendengarkan percakapan dari penutur asli (Native Speaker) dengan berbagai aksen.
                 </p>
                 <button 
-                  onClick={() => setActiveModule('conversation')}
+                  onClick={() => setActiveModule('percakapan')}
                   className="bg-white border border-slate-200 text-slate-600 hover:text-[#007074] hover:border-cyan-200 font-bold px-5 lg:px-6 py-2.5 lg:py-3 rounded-xl transition-all shadow-sm text-sm lg:text-base"
                 >
-                  Kembali ke Conversation
+                  Kembali ke Percakapan
                 </button>
               </div>
             )}

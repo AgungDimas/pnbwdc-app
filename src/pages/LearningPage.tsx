@@ -111,7 +111,7 @@ const LearningPage: React.FC = () => {
         recognitionRef.current?.start();
         setIsRecording(true);
       } catch (error) {
-        console.error("Gagal memulai mikrofon", error);
+        console.error("Gagal memulai Mikrofon", error);
       }
     }
   };

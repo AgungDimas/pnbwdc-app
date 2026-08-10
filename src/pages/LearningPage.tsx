@@ -63,22 +63,18 @@ const LearningPage: React.FC = () => {
     setIsAiTyping(true);
 
     try {
-      // 2. Ambil API Key dari .env
       const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
       if (!apiKey) {
         throw new Error("API Key Gemini tidak ditemukan di pengaturan Vercel");
       }
 
-      // 3. Inisialisasi Gemini
       const genAI = new GoogleGenerativeAI(apiKey);
       
-      // PERBAIKAN 1: Gunakan penamaan model yang lebih universal
-      // Jika "gemini-1.5-flash-latest" masih error nanti, ubah kata ini menjadi "gemini-pro"
+      // Menggunakan gemini-pro
       const model = genAI.getGenerativeModel({ 
-        model: "gemini-1.5-flash-latest", 
+        model: "gemini-pro", 
       });
 
-      // PERBAIKAN 2: Gabungkan instruksi tutor langsung ke dalam teks (Prompt Engineering)
       const finalPrompt = `Kamu adalah 'Hennesey', seorang tutor bahasa Inggris interaktif. 
       Tugasmu:
       1. Balas pesan pengguna di bawah ini dengan natural layaknya manusia.
@@ -88,11 +84,9 @@ const LearningPage: React.FC = () => {
 
       Pesan pengguna: "${text}"`;
 
-      // 4. Kirim teks gabungan tersebut ke Gemini
       const result = await model.generateContent(finalPrompt);
       const aiResponse = result.response.text();
 
-      // 5. Matikan indikator mengetik dan tampilkan balasan AI
       setIsAiTyping(false);
       setMessages(prev => [...prev, { id: Date.now() + 1, sender: 'ai', text: aiResponse }]);
 
@@ -100,7 +94,6 @@ const LearningPage: React.FC = () => {
       console.error("Gagal menghubungi AI:", error);
       setIsAiTyping(false);
       
-      // KITA TAMPILKAN PESAN ERROR ASLINYA KE LAYAR HP ANDA
       setMessages(prev => [...prev, { 
         id: Date.now() + 1, 
         sender: 'ai', 

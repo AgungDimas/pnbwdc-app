@@ -61,7 +61,6 @@ const LearningPage: React.FC = () => {
 
     setTimeout(() => {
       setIsAiTyping(false);
-      
       const lowerText = text.toLowerCase().trim();
       let aiResponse = "";
       const randomPraises = [

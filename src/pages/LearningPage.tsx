@@ -87,15 +87,15 @@ const LearningPage: React.FC = () => {
       setIsAiTyping(false);
       setMessages(prev => [...prev, { id: Date.now() + 1, sender: 'ai', text: aiResponse }]);
 
-    } catch (error) {
+    } catch (error: any) {
       console.error("Gagal menghubungi AI:", error);
       setIsAiTyping(false);
       
-      // Balasan fallback jika koneksi internet terputus atau API bermasalah
+      // KITA TAMPILKAN PESAN ERROR ASLINYA KE LAYAR HP ANDA
       setMessages(prev => [...prev, { 
         id: Date.now() + 1, 
         sender: 'ai', 
-        text: "Maaf, koneksi otak AI saya sedang terputus sejenak. Bisakah Anda mengulanginya? 😅" 
+        text: `SYSTEM ERROR: ${error.message || "Kesalahan tidak diketahui"}` 
       }]);
     }
   };

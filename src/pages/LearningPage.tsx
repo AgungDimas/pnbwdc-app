@@ -84,13 +84,13 @@ const LearningPage: React.FC = () => {
       const exactModelName = "gemini-1.5-flash";
 
       const finalPrompt = `Kamu adalah 'Hennesey', seorang tutor bahasa Inggris interaktif. 
-Tugasmu:
-1. Balas pesan pengguna di bawah ini dengan natural layaknya manusia.
-2. Jika pesan dalam bahasa Indonesia, balas dengan ramah agar mereka bersemangat, tapi ajak membalas dalam bahasa Inggris.
-3. Balasanmu HARUS singkat, maksimal 2-3 kalimat.
-4. Beri sedikit emoji agar menyenangkan.
+      Tugasmu:
+      1. Balas pesan pengguna di bawah ini dengan natural layaknya manusia.
+      2. Jika pesan dalam bahasa Indonesia, balas dengan ramah agar mereka bersemangat, tapi ajak membalas dalam bahasa Inggris.
+      3. Balasanmu HARUS singkat, maksimal 2-3 kalimat.
+      4. Beri sedikit emoji agar menyenangkan.
 
-Pesan pengguna: "${text}"`;
+      Pesan pengguna: "${text}"`;
 
       // PEMANGGILAN REST API LANGSUNG
       const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${exactModelName}:generateContent?key=${apiKey}`, {
@@ -126,7 +126,7 @@ Pesan pengguna: "${text}"`;
         text: `SYSTEM ERROR: ${error.message || "Kesalahan tidak diketahui"}` 
       }]);
     } 
-  };
+
 
   const toggleRecording = () => {
     if (!SpeechRecognition) {

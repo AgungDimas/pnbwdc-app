@@ -50,7 +50,7 @@ const LandingPage = () => {
               <div className="bg-[#002b2f] rounded-[2rem] h-[350px] md:h-[450px] w-full flex items-center justify-center overflow-hidden relative shadow-inner">
                 {/* Gambar Hero menggunakan path absolute */}
                 <img 
-                  src="/src/assets/images/HeroGlobe.png" 
+                  src="./images/HeroGlobe.png" 
                   alt="Hennesey AI Globe" 
                   className="absolute inset-0 w-full h-full object-cover hover:scale-110 transition-transform duration-700" 
                 />
@@ -104,69 +104,69 @@ const LandingPage = () => {
               {/* === SET PERTAMA === */}
               {/* BATCH 1 */}
               <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
-                <img src="/src/assets/images/brand/duolingo-logo-brand-2.png" alt="Duolingo" className="h-12 md:h-16 w-auto object-contain" />
+                <img src="./images/brand/duolingo-logo-brand-2.png" alt="Duolingo" className="h-12 md:h-16 w-auto object-contain" />
               </div>
               <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
-                <img src="/src/assets/images/brand/busuu-brand-logo-removebg-preview2.png" alt="Busuu" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
+                <img src="./images/brand/busuu-brand-logo-removebg-preview2.png" alt="Busuu" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
               </div>
               <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
-                <img src="/src/assets/images/brand/loecsen-brand-logo-removebg-preview.png" alt="Loecsen" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
+                <img src="./images/brand/loecsen-brand-logo-removebg-preview.png" alt="Loecsen" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
               </div>
               <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
-                <img src="/src/assets/images/brand/britishcouncillogo.png" alt="British Council" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
+                <img src="./images/brand/britishcouncillogo.png" alt="British Council" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
               </div>
               <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
-                <img src="/src/assets/images/brand/open-culture.png" alt="Open Culture" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
+                <img src="./images/brand/open-culture.png" alt="Open Culture" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
               </div>
               
               {/* BATCH 2 */}
               <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
-                <img src="/src/assets/images/brand/duolingo-logo-brand-2.png" alt="Duolingo" className="h-12 md:h-16 w-auto object-contain" />
+                <img src="./images/brand/duolingo-logo-brand-2.png" alt="Duolingo" className="h-12 md:h-16 w-auto object-contain" />
               </div>
               <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
-                <img src="/src/assets/images/brand/busuu-brand-logo-removebg-preview2.png" alt="Busuu" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
+                <img src="./images/brand/busuu-brand-logo-removebg-preview2.png" alt="Busuu" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
               </div>
               <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
-                <img src="/src/assets/images/brand/loecsen-brand-logo-removebg-preview.png" alt="Loecsen" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
+                <img src="./images/brand/loecsen-brand-logo-removebg-preview.png" alt="Loecsen" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
               </div>
               <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
-                <img src="/src/assets/images/brand/open-culture.png" alt="Open Culture" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
+                <img src="./images/brand/open-culture.png" alt="Open Culture" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
               </div>
 
 
               {/* === SET KEDUA (Duplikat persis 100% dari Set Pertama di atas) === */}
               {/* BATCH 1 */}
               <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
-                <img src="/src/assets/images/brand/duolingo-logo-brand-2.png" alt="Duolingo" className="h-12 md:h-16 w-auto object-contain" />
+                <img src="./images/brand/duolingo-logo-brand-2.png" alt="Duolingo" className="h-12 md:h-16 w-auto object-contain" />
               </div>
               <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
-                <img src="/src/assets/images/brand/busuu-brand-logo-removebg-preview2.png" alt="Busuu" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
+                <img src="./images/brand/busuu-brand-logo-removebg-preview2.png" alt="Busuu" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
               </div>
               <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
-                <img src="/src/assets/images/brand/loecsen-brand-logo-removebg-preview.png" alt="Loecsen" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
+                <img src="./images/brand/loecsen-brand-logo-removebg-preview.png" alt="Loecsen" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
               </div>
               <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
-                <img src="/src/assets/images/brand/britishcouncillogo.png" alt="British Council" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
+                <img src="./images/brand/britishcouncillogo.png" alt="British Council" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
               </div>
               <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
-                <img src="/src/assets/images/brand/open-culture.png" alt="Open Culture" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
+                <img src="./images/brand/open-culture.png" alt="Open Culture" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
               </div>
 
               {/* BATCH 2 */}
               <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
-                <img src="/src/assets/images/brand/duolingo-logo-brand-2.png" alt="Duolingo" className="h-12 md:h-16 w-auto object-contain" />
+                <img src="./images/brand/duolingo-logo-brand-2.png" alt="Duolingo" className="h-12 md:h-16 w-auto object-contain" />
               </div>
               <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
-                <img src="/src/assets/images/brand/busuu-brand-logo-removebg-preview2.png" alt="Busuu" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
+                <img src="./images/brand/busuu-brand-logo-removebg-preview2.png" alt="Busuu" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
               </div>
               <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
-                <img src="/src/assets/images/brand/loecsen-brand-logo-removebg-preview.png" alt="Loecsen" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
+                <img src="./images/brand/loecsen-brand-logo-removebg-preview.png" alt="Loecsen" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
               </div>
               <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
-                <img src="/src/assets/images/brand/britishcouncillogo.png" alt="British Council" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
+                <img src="./images/brand/britishcouncillogo.png" alt="British Council" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
               </div>
               <div className="shrink-0 flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all duration-300">
-                <img src="/src/assets/images/brand/open-culture.png" alt="Open Culture" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
+                <img src="./images/brand/open-culture.png" alt="Open Culture" className="h-6 md:h-10 w-auto object-contain transform scale-125 md:scale-150" />
               </div>
             </div>
           </div>

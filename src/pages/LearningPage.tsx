@@ -68,11 +68,8 @@ const LearningPage: React.FC = () => {
         throw new Error("API Key Gemini tidak ditemukan di pengaturan Vercel");
       }
 
-      // =================================================================
-      // TAHAP 1: AUTO-DETECT MODEL (Peluru Anti-Gagal)
-      // Kita cek langsung ke Google model apa yang aktif untuk akun Anda
-      // =================================================================
-      let exactModelName = "gemini-1.5-flash"; // Default awal
+      // TAHAP 1: AUTO-DETECT MODEL
+      let exactModelName = "gemini-1.5-flash"; // Default
       
       try {
         const checkRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
@@ -80,24 +77,18 @@ const LearningPage: React.FC = () => {
           const checkData = await checkRes.json();
           const availableModels = checkData.models || [];
           
-          // Cari model yang mendukung "generateContent" (utamakan model "flash" atau "gemini")
           const validModel = availableModels.find((m: any) => m.supportedGenerationMethods?.includes("generateContent") && m.name.includes("flash")) 
                           || availableModels.find((m: any) => m.supportedGenerationMethods?.includes("generateContent") && m.name.includes("gemini"));
           
           if (validModel) {
-            // Hapus prefix "models/" agar namanya bersih (misal: "gemini-2.0-flash")
             exactModelName = validModel.name.replace('models/', ''); 
           }
         }
       } catch (e) {
-        console.warn("Gagal auto-detect model, mencoba menggunakan model fallback.");
+        console.warn("Gagal auto-detect, memakai fallback.");
       }
-      // =================================================================
 
-      // TAHAP 2: Inisialisasi Gemini dengan Model yang Pasti Valid
-      const genAI = new GoogleGenerativeAI(apiKey);
-      const model = genAI.getGenerativeModel({ model: exactModelName });
-
+      // Prompt karakter
       const finalPrompt = `Kamu adalah 'Hennesey', seorang tutor bahasa Inggris interaktif. 
       Tugasmu:
       1. Balas pesan pengguna di bawah ini dengan natural layaknya manusia.
@@ -107,9 +98,31 @@ const LearningPage: React.FC = () => {
 
       Pesan pengguna: "${text}"`;
 
-      // TAHAP 3: Kirim pesan
-      const result = await model.generateContent(finalPrompt);
-      const aiResponse = result.response.text();
+      // =================================================================
+      // TAHAP 2: PEMANGGILAN REST API LANGSUNG (BYPASS SDK)
+      // Ini adalah cara paling murni dan anti-gagal untuk menghubungi Google
+      // =================================================================
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${exactModelName}:generateContent?key=${apiKey}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          contents: [{
+            parts: [{ text: finalPrompt }]
+          }]
+        })
+      });
+
+      const data = await response.json();
+
+      // Jika Google mengembalikan error HTTP (misal limit habis, dsb)
+      if (!response.ok) {
+        throw new Error(data.error?.message || "Gagal mendapatkan respon dari server Google API");
+      }
+
+      // Mengambil teks balasan dari struktur JSON Google
+      const aiResponse = data.candidates[0].content.parts[0].text;
 
       setIsAiTyping(false);
       setMessages(prev => [...prev, { id: Date.now() + 1, sender: 'ai', text: aiResponse }]);

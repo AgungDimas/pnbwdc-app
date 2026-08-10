@@ -72,40 +72,27 @@ const LearningPage: React.FC = () => {
       let exactModelName = "gemini-1.5-flash"; // Default yang paling stabil
       
       try {
-        const checkRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
-        if (checkRes.ok) {
-          const checkData = await checkRes.json();
-          const availableModels = checkData.models || [];
-          
-          // KITA FILTER: Cari model "flash" atau "gemini" yang BUKAN versi 2.5
-          const validModel = availableModels.find((m: any) => 
-            m.supportedGenerationMethods?.includes("generateContent") && 
-            m.name.includes("flash") && 
-            !m.name.includes("2.5") // Memblokir model terlarang
-          ) || availableModels.find((m: any) => 
-            m.supportedGenerationMethods?.includes("generateContent") && 
-            m.name.includes("gemini") &&
-            !m.name.includes("2.5") // Memblokir model terlarang
-          );
-          
-          if (validModel) {
-            exactModelName = validModel.name.replace('models/', ''); 
-          }
-        }
-      } catch (e) {
-        console.warn("Gagal auto-detect, memakai fallback.");
+      const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+      if (!apiKey) {
+        throw new Error("API Key Gemini tidak ditemukan di pengaturan Vercel");
       }
 
+      // =================================================================
+      // KITA KUNCI MATI KE VERSI 1.5 FLASH (Model gratisan paling stabil)
+      // Jangan pakai auto-detect lagi agar tidak dijebak model limit 0 oleh Google
+      // =================================================================
+      const exactModelName = "gemini-1.5-flash";
+
       const finalPrompt = `Kamu adalah 'Hennesey', seorang tutor bahasa Inggris interaktif. 
-      Tugasmu:
-      1. Balas pesan pengguna di bawah ini dengan natural layaknya manusia.
-      2. Jika pesan dalam bahasa Indonesia, balas dengan ramah agar mereka bersemangat, tapi ajak membalas dalam bahasa Inggris.
-      3. Balasanmu HARUS singkat, maksimal 2-3 kalimat.
-      4. Beri sedikit emoji agar menyenangkan.
+Tugasmu:
+1. Balas pesan pengguna di bawah ini dengan natural layaknya manusia.
+2. Jika pesan dalam bahasa Indonesia, balas dengan ramah agar mereka bersemangat, tapi ajak membalas dalam bahasa Inggris.
+3. Balasanmu HARUS singkat, maksimal 2-3 kalimat.
+4. Beri sedikit emoji agar menyenangkan.
 
-      Pesan pengguna: "${text}"`;
+Pesan pengguna: "${text}"`;
 
-      // TAHAP 2: PEMANGGILAN REST API LANGSUNG
+      // PEMANGGILAN REST API LANGSUNG
       const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${exactModelName}:generateContent?key=${apiKey}`, {
         method: 'POST',
         headers: {
@@ -121,7 +108,6 @@ const LearningPage: React.FC = () => {
       const data = await response.json();
 
       if (!response.ok) {
-        // Tampilkan nama model yang dipakai agar mudah di-debug jika gagal lagi
         throw new Error(`[Model: ${exactModelName}] ${data.error?.message || "Gagal dari server Google"}`);
       }
 

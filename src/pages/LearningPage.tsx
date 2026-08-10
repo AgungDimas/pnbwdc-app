@@ -68,8 +68,8 @@ const LearningPage: React.FC = () => {
         throw new Error("API Key Gemini tidak ditemukan di pengaturan Vercel");
       }
 
-      // TAHAP 1: AUTO-DETECT MODEL
-      let exactModelName = "gemini-1.5-flash"; // Default
+      // TAHAP 1: AUTO-DETECT MODEL (DIPERBARUI)
+      let exactModelName = "gemini-1.5-flash"; // Default yang paling stabil
       
       try {
         const checkRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
@@ -77,8 +77,16 @@ const LearningPage: React.FC = () => {
           const checkData = await checkRes.json();
           const availableModels = checkData.models || [];
           
-          const validModel = availableModels.find((m: any) => m.supportedGenerationMethods?.includes("generateContent") && m.name.includes("flash")) 
-                          || availableModels.find((m: any) => m.supportedGenerationMethods?.includes("generateContent") && m.name.includes("gemini"));
+          // KITA FILTER: Cari model "flash" atau "gemini" yang BUKAN versi 2.5
+          const validModel = availableModels.find((m: any) => 
+            m.supportedGenerationMethods?.includes("generateContent") && 
+            m.name.includes("flash") && 
+            !m.name.includes("2.5") // Memblokir model terlarang
+          ) || availableModels.find((m: any) => 
+            m.supportedGenerationMethods?.includes("generateContent") && 
+            m.name.includes("gemini") &&
+            !m.name.includes("2.5") // Memblokir model terlarang
+          );
           
           if (validModel) {
             exactModelName = validModel.name.replace('models/', ''); 
@@ -88,7 +96,6 @@ const LearningPage: React.FC = () => {
         console.warn("Gagal auto-detect, memakai fallback.");
       }
 
-      // Prompt karakter
       const finalPrompt = `Kamu adalah 'Hennesey', seorang tutor bahasa Inggris interaktif. 
       Tugasmu:
       1. Balas pesan pengguna di bawah ini dengan natural layaknya manusia.
@@ -98,10 +105,7 @@ const LearningPage: React.FC = () => {
 
       Pesan pengguna: "${text}"`;
 
-      // =================================================================
-      // TAHAP 2: PEMANGGILAN REST API LANGSUNG (BYPASS SDK)
-      // Ini adalah cara paling murni dan anti-gagal untuk menghubungi Google
-      // =================================================================
+      // TAHAP 2: PEMANGGILAN REST API LANGSUNG
       const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${exactModelName}:generateContent?key=${apiKey}`, {
         method: 'POST',
         headers: {
@@ -116,12 +120,11 @@ const LearningPage: React.FC = () => {
 
       const data = await response.json();
 
-      // Jika Google mengembalikan error HTTP (misal limit habis, dsb)
       if (!response.ok) {
-        throw new Error(data.error?.message || "Gagal mendapatkan respon dari server Google API");
+        // Tampilkan nama model yang dipakai agar mudah di-debug jika gagal lagi
+        throw new Error(`[Model: ${exactModelName}] ${data.error?.message || "Gagal dari server Google"}`);
       }
 
-      // Mengambil teks balasan dari struktur JSON Google
       const aiResponse = data.candidates[0].content.parts[0].text;
 
       setIsAiTyping(false);

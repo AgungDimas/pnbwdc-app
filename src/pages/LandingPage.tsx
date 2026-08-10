@@ -229,7 +229,7 @@ const LandingPage = () => {
               <div className="aspect-square max-w-md mx-auto relative">
                 {/* Gambar About menggunakan path absolute */}
                 <img 
-                  src="/src/assets/images/HLE_Logos-removebg-preview.png" 
+                  src="./images/HLE_Logos-removebg-preview.png" 
                   alt="Tentang Hennesey" 
                   className="w-full h-full object-contain brightness-0 invert opacity-90 drop-shadow-[0_0_30px_rgba(6,182,212,0.5)]" 
                 />

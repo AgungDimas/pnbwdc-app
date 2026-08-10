@@ -55,46 +55,49 @@ const LearningPage: React.FC = () => {
     }
   }, []);
 
-  const handleUserSpeak = (text: string) => {
+  // --- LOGIKA AI CHAT (MENGGUNAKAN GOOGLE GEMINI) ---
+  const handleUserSpeak = async (text: string) => {
+    // 1. Tampilkan pesan user ke layar
     setMessages(prev => [...prev, { id: Date.now(), sender: 'user', text }]);
     setXp(prev => prev + 50);
     setIsAiTyping(true);
 
-    setTimeout(() => {
-      setIsAiTyping(false);
-      const lowerText = text.toLowerCase().trim();
-      let aiResponse = "";
-      const randomPraises = [
-        "Luar biasa! Pengucapan Anda semakin membaik.",
-        "Kerja bagus! Struktur kalimat yang sangat tepat.",
-        "Saya paham maksud Anda. Terus pertahankan!",
-        "Wow, pelafalan Anda terdengar sangat natural.",
-        "Bagus sekali! Semakin sering berlatih, semakin lancar Anda berbicara.",
-        "Itu kalimat yang bagus! Coba gunakan kosakata baru di sesi berikutnya."
-      ];
-
-      if (lowerText.includes("hello") || lowerText.includes("hi") || lowerText.includes("hai")) {
-        aiResponse = "Halo! Senang mendengar suara Anda. Topik apa yang ingin kita bahas hari ini? Ada yang ingin Anda pelajari atau praktikkan?";
-      } 
-      else if (lowerText.includes("learn") || lowerText.includes("target")) {
-        aiResponse = "Target yang sangat bagus! Konsistensi adalah kunci keberhasilan belajar bahasa.";
-      } 
-      else if (lowerText.includes("job") || lowerText.includes("work") || lowerText.includes("kerja")) {
-        aiResponse = "Berbicara tentang pekerjaan dan karir adalah latihan yang bagus! Apakah Anda berencana bekerja di lingkungan internasional?";
-      } 
-      else if (lowerText.includes("go") || lowerText.includes("come on") || lowerText.includes("lets go")) {
-        aiResponse = "Itu baru semangat! Mari kita lanjutkan simulasi ini dengan penuh antusiasme! 🔥";
-      } 
-      else if (lowerText.length < 15) {
-        aiResponse = "Hmm, terdengar menarik, tapi bisakah Anda menjelaskannya dengan kalimat yang sedikit lebih panjang?";
-      } 
-      else {
-        const randomIndex = Math.floor(Math.random() * randomPraises.length);
-        aiResponse = randomPraises[randomIndex];
+    try {
+      // 2. Ambil API Key dari .env
+      const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+      if (!apiKey) {
+        throw new Error("API Key Gemini tidak ditemukan di .env");
       }
 
+      // 3. Inisialisasi Gemini
+      const genAI = new GoogleGenerativeAI(apiKey);
+      
+      // Kita gunakan Gemini 1.5 Flash (sangat cepat & responsif untuk chat)
+      const model = genAI.getGenerativeModel({ 
+        model: "gemini-1.5-flash",
+        // INI ADALAH "OTAK" TUTOR ANDA:
+        systemInstruction: "Kamu adalah 'Hennesey', seorang tutor bahasa Inggris interaktif. Tugasmu: 1. Balas pesan pengguna dengan natural layaknya manusia. 2. Jika pesan pengguna dalam bahasa Indonesia, balas dengan campuran ramah agar mereka bersemangat, tapi ajak mereka membalas dalam bahasa Inggris. 3. Balasanmu HARUS singkat, maksimal 2-3 kalimat saja. 4. Beri sedikit emoji agar suasana belajar menyenangkan."
+      });
+
+      // 4. Kirim teks pengguna ke Gemini
+      const result = await model.generateContent(text);
+      const aiResponse = result.response.text();
+
+      // 5. Matikan indikator mengetik dan tampilkan balasan AI
+      setIsAiTyping(false);
       setMessages(prev => [...prev, { id: Date.now() + 1, sender: 'ai', text: aiResponse }]);
-    }, 2000);
+
+    } catch (error) {
+      console.error("Gagal menghubungi AI:", error);
+      setIsAiTyping(false);
+      
+      // Balasan fallback jika koneksi internet terputus atau API bermasalah
+      setMessages(prev => [...prev, { 
+        id: Date.now() + 1, 
+        sender: 'ai', 
+        text: "Maaf, koneksi otak AI saya sedang terputus sejenak. Bisakah Anda mengulanginya? 😅" 
+      }]);
+    }
   };
 
   const toggleRecording = () => {

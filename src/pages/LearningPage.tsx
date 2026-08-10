@@ -68,12 +68,35 @@ const LearningPage: React.FC = () => {
         throw new Error("API Key Gemini tidak ditemukan di pengaturan Vercel");
       }
 
-      const genAI = new GoogleGenerativeAI(apiKey);
+      // =================================================================
+      // TAHAP 1: AUTO-DETECT MODEL (Peluru Anti-Gagal)
+      // Kita cek langsung ke Google model apa yang aktif untuk akun Anda
+      // =================================================================
+      let exactModelName = "gemini-1.5-flash"; // Default awal
       
-      // Menggunakan gemini-pro
-      const model = genAI.getGenerativeModel({ 
-        model: "gemini-pro", 
-      });
+      try {
+        const checkRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
+        if (checkRes.ok) {
+          const checkData = await checkRes.json();
+          const availableModels = checkData.models || [];
+          
+          // Cari model yang mendukung "generateContent" (utamakan model "flash" atau "gemini")
+          const validModel = availableModels.find((m: any) => m.supportedGenerationMethods?.includes("generateContent") && m.name.includes("flash")) 
+                          || availableModels.find((m: any) => m.supportedGenerationMethods?.includes("generateContent") && m.name.includes("gemini"));
+          
+          if (validModel) {
+            // Hapus prefix "models/" agar namanya bersih (misal: "gemini-2.0-flash")
+            exactModelName = validModel.name.replace('models/', ''); 
+          }
+        }
+      } catch (e) {
+        console.warn("Gagal auto-detect model, mencoba menggunakan model fallback.");
+      }
+      // =================================================================
+
+      // TAHAP 2: Inisialisasi Gemini dengan Model yang Pasti Valid
+      const genAI = new GoogleGenerativeAI(apiKey);
+      const model = genAI.getGenerativeModel({ model: exactModelName });
 
       const finalPrompt = `Kamu adalah 'Hennesey', seorang tutor bahasa Inggris interaktif. 
       Tugasmu:
@@ -84,6 +107,7 @@ const LearningPage: React.FC = () => {
 
       Pesan pengguna: "${text}"`;
 
+      // TAHAP 3: Kirim pesan
       const result = await model.generateContent(finalPrompt);
       const aiResponse = result.response.text();
 
@@ -99,7 +123,7 @@ const LearningPage: React.FC = () => {
         sender: 'ai', 
         text: `SYSTEM ERROR: ${error.message || "Kesalahan tidak diketahui"}` 
       }]);
-    }
+    } 
   };
 
   const toggleRecording = () => {

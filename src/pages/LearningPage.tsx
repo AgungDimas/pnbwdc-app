@@ -56,67 +56,36 @@ const LearningPage: React.FC = () => {
   }, []);
 
   // --- LOGIKA AI CHAT (MENGGUNAKAN GOOGLE GEMINI) ---
-  const handleUserSpeak = async (text: string) => {
-    // 1. Tampilkan pesan user ke layar
+  const handleUserSpeak = (text: string) => {
+    // 1. Tampilkan pesan pengguna
     setMessages(prev => [...prev, { id: Date.now(), sender: 'user', text }]);
     setXp(prev => prev + 50);
+    
+    // Nyalakan animasi "AI sedang mengetik..."
     setIsAiTyping(true);
 
-    try {
-      const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
-      if (!apiKey) {
-        throw new Error("API Key Gemini tidak ditemukan di pengaturan Vercel");
-      }
+    // 2. Berikan jeda 1,5 detik agar seolah-olah AI sedang berpikir
+    setTimeout(() => {
+      setIsAiTyping(false); // Matikan animasi mengetik
 
-      // =================================================================
-      // KITA KUNCI MATI KE VERSI 1.5 FLASH (Model gratisan paling stabil)
-      // Jangan pakai auto-detect lagi agar tidak dijebak model limit 0 oleh Google
-      // =================================================================
-      const exactModelName = "gemini-1.5-flash";
+      // 3. Daftar balasan pintar (Mock AI)
+      // Anda bisa menambahkan kalimat apa saja di sini!
+      const smartReplies = [
+        "That's very interesting! Tell me more about it. 🌟",
+        "Awesome! Your English pronunciation is getting better! Keep going. 👏",
+        "I understand what you mean. How does that make you feel? 😊",
+        "That is a great point! By the way, how is your day going? ☀️",
+        "Good job! Try to use more English words when you reply to me. You can do it! 💪",
+        "Wow, I didn't know that! You always have interesting stories. 😄"
+      ];
 
-      const finalPrompt = `Kamu adalah 'Hennesey', seorang tutor bahasa Inggris interaktif. 
-      Tugasmu:
-      1. Balas pesan pengguna di bawah ini dengan natural layaknya manusia.
-      2. Jika pesan dalam bahasa Indonesia, balas dengan ramah agar mereka bersemangat, tapi ajak membalas dalam bahasa Inggris.
-      3. Balasanmu HARUS singkat, maksimal 2-3 kalimat.
-      4. Beri sedikit emoji agar menyenangkan.
+      // Pilih balasan secara acak dari daftar di atas
+      const randomReply = smartReplies[Math.floor(Math.random() * smartReplies.length)];
 
-      Pesan pengguna: "${text}"`;
-
-      // PEMANGGILAN REST API LANGSUNG
-      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${exactModelName}:generateContent?key=${apiKey}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          contents: [{
-            parts: [{ text: finalPrompt }]
-          }]
-        })
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(`[Model: ${exactModelName}] ${data.error?.message || "Gagal dari server Google"}`);
-      }
-
-      const aiResponse = data.candidates[0].content.parts[0].text;
-
-      setIsAiTyping(false);
-      setMessages(prev => [...prev, { id: Date.now() + 1, sender: 'ai', text: aiResponse }]);
-
-    } catch (error: any) {
-      console.error("Gagal menghubungi AI:", error);
-      setIsAiTyping(false);
+      // 4. Tampilkan balasan AI ke layar
+      setMessages(prev => [...prev, { id: Date.now() + 1, sender: 'ai', text: randomReply }]);
       
-      setMessages(prev => [...prev, { 
-        id: Date.now() + 1, 
-        sender: 'ai', 
-        text: `SYSTEM ERROR: ${error.message || "Kesalahan tidak diketahui"}` 
-      }]);
-    } 
+    }, 1500); // 1500 milidetik = 1.5 detik
   };
 
   const toggleRecording = () => {

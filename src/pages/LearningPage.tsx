@@ -66,21 +66,30 @@ const LearningPage: React.FC = () => {
       // 2. Ambil API Key dari .env
       const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
       if (!apiKey) {
-        throw new Error("API Key Gemini tidak ditemukan di .env");
+        throw new Error("API Key Gemini tidak ditemukan di pengaturan Vercel");
       }
 
       // 3. Inisialisasi Gemini
       const genAI = new GoogleGenerativeAI(apiKey);
       
-      // Kita gunakan Gemini 1.5 Flash (sangat cepat & responsif untuk chat)
+      // PERBAIKAN 1: Gunakan penamaan model yang lebih universal
+      // Jika "gemini-1.5-flash-latest" masih error nanti, ubah kata ini menjadi "gemini-pro"
       const model = genAI.getGenerativeModel({ 
-        model: "gemini-1.5-flash",
-        // INI ADALAH "OTAK" TUTOR ANDA:
-        systemInstruction: "Kamu adalah 'Hennesey', seorang tutor bahasa Inggris interaktif. Tugasmu: 1. Balas pesan pengguna dengan natural layaknya manusia. 2. Jika pesan pengguna dalam bahasa Indonesia, balas dengan campuran ramah agar mereka bersemangat, tapi ajak mereka membalas dalam bahasa Inggris. 3. Balasanmu HARUS singkat, maksimal 2-3 kalimat saja. 4. Beri sedikit emoji agar suasana belajar menyenangkan."
+        model: "gemini-1.5-flash-latest", 
       });
 
-      // 4. Kirim teks pengguna ke Gemini
-      const result = await model.generateContent(text);
+      // PERBAIKAN 2: Gabungkan instruksi tutor langsung ke dalam teks (Prompt Engineering)
+      const finalPrompt = `Kamu adalah 'Hennesey', seorang tutor bahasa Inggris interaktif. 
+      Tugasmu:
+      1. Balas pesan pengguna di bawah ini dengan natural layaknya manusia.
+      2. Jika pesan dalam bahasa Indonesia, balas dengan ramah agar mereka bersemangat, tapi ajak membalas dalam bahasa Inggris.
+      3. Balasanmu HARUS singkat, maksimal 2-3 kalimat.
+      4. Beri sedikit emoji agar menyenangkan.
+
+      Pesan pengguna: "${text}"`;
+
+      // 4. Kirim teks gabungan tersebut ke Gemini
+      const result = await model.generateContent(finalPrompt);
       const aiResponse = result.response.text();
 
       // 5. Matikan indikator mengetik dan tampilkan balasan AI

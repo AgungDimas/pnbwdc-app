@@ -36,7 +36,7 @@ const LearningPage: React.FC = () => {
     if (SpeechRecognition) {
       recognitionRef.current = new SpeechRecognition();
       recognitionRef.current.continuous = false; 
-      recognitionRef.current.interimResults = true; 
+      recognitionRef.current.interimResults = false; 
       recognitionRef.current.lang = 'en-US, fr-FR, id-ID'; 
 
       recognitionRef.current.onresult = (event: any) => {

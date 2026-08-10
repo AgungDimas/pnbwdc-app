@@ -61,7 +61,7 @@ const LandingPage = () => {
                 <div className="w-12 h-12 bg-gradient-to-br from-cyan-400 to-blue-500 rounded-full flex items-center justify-center text-2xl text-white shadow-inner">🤖</div>
                 <div>
                   <p className="text-xs text-slate-400 font-extrabold uppercase tracking-wider">Tutor AI</p>
-                  <p className="text-sm font-extrabold text-slate-800">"Konnichiwa! Mari mengobrol."</p>
+                  <p className="text-sm font-extrabold text-slate-800">"Hallo, Let's learn your language!"</p>
                 </div>
               </div>
             </div>
@@ -185,35 +185,67 @@ const LandingPage = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="bg-white rounded-[2rem] p-8 shadow-lg hover:shadow-2xl border border-slate-100 relative overflow-hidden group transition-all duration-300 transform hover:-translate-y-2" data-aos="fade-up" data-aos-delay="100">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-cyan-500 blur-[80px] opacity-0 group-hover:opacity-20 transition-opacity duration-500"></div>
-              <div className="w-16 h-16 bg-gradient-to-br from-cyan-100 to-blue-50 text-cyan-600 rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-sm">🤖</div>
-              <h3 className="text-2xl font-extrabold text-slate-800 mb-3">Tutor AI Cerdas</h3>
-              <p className="text-slate-500 mb-6 leading-relaxed">Simulasi percakapan dunia nyata dengan umpan balik instan untuk tata bahasa dan pelafalan tanpa rasa canggung.</p>
-              <Link to="/learning" className="text-[#007074] font-extrabold flex items-center gap-2 group-hover:gap-4 transition-all mt-auto">
+            
+            {/* --- KARTU 1: TUTOR AI --- */}
+            <div className="bg-white rounded-[2rem] p-8 shadow-md hover:shadow-2xl border border-slate-100 hover:border-cyan-200 relative overflow-hidden group transition-all duration-500 transform hover:-translate-y-2 flex flex-col" data-aos="fade-up" data-aos-delay="100">
+              {/* Efek Glow Latar */}
+              <div className="absolute top-0 right-0 w-40 h-40 bg-cyan-400 blur-[80px] opacity-0 group-hover:opacity-20 transition-opacity duration-700"></div>
+              {/* Garis Animasi Bawah */}
+              <div className="absolute bottom-0 left-0 w-full h-1.5 bg-gradient-to-r from-cyan-400 to-[#007074] transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div>
+              
+              {/* Ikon Dinamis */}
+              <div className="w-16 h-16 bg-gradient-to-br from-cyan-50 to-cyan-100 border border-cyan-100 text-cyan-600 rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-sm group-hover:scale-110 group-hover:-rotate-6 transition-all duration-500 relative z-10">
+                🤖
+              </div>
+              
+              <h3 className="text-2xl font-extrabold text-slate-800 mb-3 group-hover:text-[#007074] transition-colors duration-300 relative z-10">Tutor AI Cerdas</h3>
+              <p className="text-slate-500 mb-8 leading-relaxed flex-1 relative z-10">Simulasi percakapan dunia nyata dengan umpan balik instan untuk tata bahasa dan pelafalan tanpa rasa canggung.</p>
+              
+              <Link to="/learning" className="text-[#007074] font-extrabold flex items-center gap-2 group-hover:gap-4 transition-all mt-auto w-max bg-cyan-50 hover:bg-cyan-100 px-5 py-2.5 rounded-xl relative z-10">
                 Coba Sekarang <span>→</span>
               </Link>
             </div>
 
-            <div className="bg-white rounded-[2rem] p-8 shadow-lg hover:shadow-2xl border border-slate-100 relative overflow-hidden group transition-all duration-300 transform hover:-translate-y-2" data-aos="fade-up" data-aos-delay="200">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500 blur-[80px] opacity-0 group-hover:opacity-10 transition-opacity duration-500"></div>
-              <div className="w-16 h-16 bg-gradient-to-br from-orange-100 to-red-50 text-orange-600 rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-sm">🌍</div>
-              <h3 className="text-2xl font-extrabold text-slate-800 mb-3">Komunitas Global</h3>
-              <p className="text-slate-500 mb-6 leading-relaxed">Bergabung dengan forum diskusi interaktif dan praktik langsung bersama partner belajar dari berbagai negara.</p>
-              <Link to="/community" className="text-[#007074] font-extrabold flex items-center gap-2 group-hover:gap-4 transition-all mt-auto">
+            {/* --- KARTU 2: KOMUNITAS --- */}
+            <div className="bg-white rounded-[2rem] p-8 shadow-md hover:shadow-2xl border border-slate-100 hover:border-cyan-200 relative overflow-hidden group transition-all duration-500 transform hover:-translate-y-2 flex flex-col" data-aos="fade-up" data-aos-delay="200">
+              {/* Efek Glow Latar */}
+              <div className="absolute top-0 right-0 w-40 h-40 bg-cyan-400 blur-[80px] opacity-0 group-hover:opacity-20 transition-opacity duration-700"></div>
+              {/* Garis Animasi Bawah */}
+              <div className="absolute bottom-0 left-0 w-full h-1.5 bg-gradient-to-r from-cyan-400 to-[#007074] transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div>
+              
+              {/* Ikon Dinamis */}
+              <div className="w-16 h-16 bg-gradient-to-br from-cyan-50 to-cyan-100 border border-cyan-100 text-cyan-600 rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-sm group-hover:scale-110 group-hover:rotate-6 transition-all duration-500 relative z-10">
+                🌍
+              </div>
+              
+              <h3 className="text-2xl font-extrabold text-slate-800 mb-3 group-hover:text-[#007074] transition-colors duration-300 relative z-10">Komunitas Global</h3>
+              <p className="text-slate-500 mb-8 leading-relaxed flex-1 relative z-10">Bergabung dengan forum diskusi interaktif dan praktik langsung bersama partner belajar dari berbagai negara.</p>
+              
+              <Link to="/community" className="text-[#007074] font-extrabold flex items-center gap-2 group-hover:gap-4 transition-all mt-auto w-max bg-cyan-50 hover:bg-cyan-100 px-5 py-2.5 rounded-xl relative z-10">
                 Jelajahi Komunitas <span>→</span>
               </Link>
             </div>
 
-            <div className="bg-white rounded-[2rem] p-8 shadow-lg hover:shadow-2xl border border-slate-100 relative overflow-hidden group transition-all duration-300 transform hover:-translate-y-2" data-aos="fade-up" data-aos-delay="300">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500 blur-[80px] opacity-0 group-hover:opacity-15 transition-opacity duration-500"></div>
-              <div className="w-16 h-16 bg-gradient-to-br from-purple-100 to-pink-50 text-purple-600 rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-sm">🏆</div>
-              <h3 className="text-2xl font-extrabold text-slate-800 mb-3">Sistem Peringkat</h3>
-              <p className="text-slate-500 mb-6 leading-relaxed">Pertahankan <b>Streak</b> harian, kumpulkan Poin Energi (⚡), dan bersaing di papan peringkat global untuk memacu motivasi.</p>
-              <Link to="/rank" className="text-[#007074] font-extrabold flex items-center gap-2 group-hover:gap-4 transition-all mt-auto">
+            {/* --- KARTU 3: PERINGKAT --- */}
+            <div className="bg-white rounded-[2rem] p-8 shadow-md hover:shadow-2xl border border-slate-100 hover:border-cyan-200 relative overflow-hidden group transition-all duration-500 transform hover:-translate-y-2 flex flex-col" data-aos="fade-up" data-aos-delay="300">
+              {/* Efek Glow Latar */}
+              <div className="absolute top-0 right-0 w-40 h-40 bg-cyan-400 blur-[80px] opacity-0 group-hover:opacity-20 transition-opacity duration-700"></div>
+              {/* Garis Animasi Bawah */}
+              <div className="absolute bottom-0 left-0 w-full h-1.5 bg-gradient-to-r from-cyan-400 to-[#007074] transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div>
+              
+              {/* Ikon Dinamis */}
+              <div className="w-16 h-16 bg-gradient-to-br from-cyan-50 to-cyan-100 border border-cyan-100 text-cyan-600 rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-sm group-hover:scale-110 group-hover:-rotate-6 transition-all duration-500 relative z-10">
+                🏆
+              </div>
+              
+              <h3 className="text-2xl font-extrabold text-slate-800 mb-3 group-hover:text-[#007074] transition-colors duration-300 relative z-10">Sistem Peringkat</h3>
+              <p className="text-slate-500 mb-8 leading-relaxed flex-1 relative z-10">Pertahankan <b>Streak</b> harian, kumpulkan Poin Energi (⚡), dan bersaing di papan peringkat global untuk memacu motivasi.</p>
+              
+              <Link to="/rank" className="text-[#007074] font-extrabold flex items-center gap-2 group-hover:gap-4 transition-all mt-auto w-max bg-cyan-50 hover:bg-cyan-100 px-5 py-2.5 rounded-xl relative z-10">
                 Lihat Peringkat <span>→</span>
               </Link>
             </div>
+
           </div>
         </div>
 

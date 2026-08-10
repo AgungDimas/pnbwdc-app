@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { GoogleGenerativeAI } from '@google/generative-ai';
 
 const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
 
@@ -55,37 +54,47 @@ const LearningPage: React.FC = () => {
     }
   }, []);
 
-  // --- LOGIKA AI CHAT (MENGGUNAKAN GOOGLE GEMINI) ---
   const handleUserSpeak = (text: string) => {
-    // 1. Tampilkan pesan pengguna
     setMessages(prev => [...prev, { id: Date.now(), sender: 'user', text }]);
     setXp(prev => prev + 50);
-    
-    // Nyalakan animasi "AI sedang mengetik..."
     setIsAiTyping(true);
 
-    // 2. Berikan jeda 1,5 detik agar seolah-olah AI sedang berpikir
     setTimeout(() => {
-      setIsAiTyping(false); // Matikan animasi mengetik
-
-      // 3. Daftar balasan pintar (Mock AI)
-      // Anda bisa menambahkan kalimat apa saja di sini!
-      const smartReplies = [
-        "That's very interesting! Tell me more about it. 🌟",
-        "Awesome! Your English pronunciation is getting better! Keep going. 👏",
-        "I understand what you mean. How does that make you feel? 😊",
-        "That is a great point! By the way, how is your day going? ☀️",
-        "Good job! Try to use more English words when you reply to me. You can do it! 💪",
-        "Wow, I didn't know that! You always have interesting stories. 😄"
+      setIsAiTyping(false);
+      
+      const lowerText = text.toLowerCase().trim();
+      let aiResponse = "";
+      const randomPraises = [
+        "Luar biasa! Pengucapan Anda semakin membaik.",
+        "Kerja bagus! Struktur kalimat yang sangat tepat.",
+        "Saya paham maksud Anda. Terus pertahankan!",
+        "Wow, pelafalan Anda terdengar sangat natural.",
+        "Bagus sekali! Semakin sering berlatih, semakin lancar Anda berbicara.",
+        "Itu kalimat yang bagus! Coba gunakan kosakata baru di sesi berikutnya."
       ];
 
-      // Pilih balasan secara acak dari daftar di atas
-      const randomReply = smartReplies[Math.floor(Math.random() * smartReplies.length)];
+      if (lowerText.includes("hello") || lowerText.includes("hi") || lowerText.includes("hai")) {
+        aiResponse = "Halo! Senang mendengar suara Anda. Topik apa yang ingin kita bahas hari ini? Ada yang ingin Anda pelajari atau praktikkan?";
+      } 
+      else if (lowerText.includes("learn") || lowerText.includes("target")) {
+        aiResponse = "Target yang sangat bagus! Konsistensi adalah kunci keberhasilan belajar bahasa.";
+      } 
+      else if (lowerText.includes("job") || lowerText.includes("work") || lowerText.includes("kerja")) {
+        aiResponse = "Berbicara tentang pekerjaan dan karir adalah latihan yang bagus! Apakah Anda berencana bekerja di lingkungan internasional?";
+      } 
+      else if (lowerText.includes("go") || lowerText.includes("come on") || lowerText.includes("lets go")) {
+        aiResponse = "Itu baru semangat! Mari kita lanjutkan simulasi ini dengan penuh antusiasme! 🔥";
+      } 
+      else if (lowerText.length < 15) {
+        aiResponse = "Hmm, terdengar menarik, tapi bisakah Anda menjelaskannya dengan kalimat yang sedikit lebih panjang?";
+      } 
+      else {
+        const randomIndex = Math.floor(Math.random() * randomPraises.length);
+        aiResponse = randomPraises[randomIndex];
+      }
 
-      // 4. Tampilkan balasan AI ke layar
-      setMessages(prev => [...prev, { id: Date.now() + 1, sender: 'ai', text: randomReply }]);
-      
-    }, 1500); // 1500 milidetik = 1.5 detik
+      setMessages(prev => [...prev, { id: Date.now() + 1, sender: 'ai', text: aiResponse }]);
+    }, 2000);
   };
 
   const toggleRecording = () => {

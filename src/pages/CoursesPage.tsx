@@ -73,7 +73,7 @@ const CoursesPage: React.FC = () => {
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
 
   return (
-    <div className="bg-[#F8FAFC] min-h-screen pb-24 md:pb-0 font-sans selection:bg-cyan-200 selection:text-cyan-900">
+    <div className="bg-[#F8FAFC] min-h-screen pt-20 pb-20 md:pb-0 font-sans selection:bg-cyan-200 selection:text-cyan-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12">
         
         {/* =========================================

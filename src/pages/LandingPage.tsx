@@ -50,7 +50,7 @@ const LandingPage = () => {
               <div className="bg-[#002b2f] rounded-[2rem] h-[350px] md:h-[450px] w-full flex items-center justify-center overflow-hidden relative shadow-inner">
                 {/* Gambar Hero menggunakan path absolute */}
                 <img 
-                  src="./images/HeroGlobe.png" 
+                  src="./images/globenew.jpg" 
                   alt="Hennesey AI Globe" 
                   className="absolute inset-0 w-full h-full object-cover hover:scale-110 transition-transform duration-700" 
                 />
@@ -194,9 +194,9 @@ const LandingPage = () => {
               <div className="absolute bottom-0 left-0 w-full h-1.5 bg-gradient-to-r from-cyan-400 to-[#007074] transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div>
               
               {/* Ikon Dinamis */}
-              <div className="w-16 h-16 bg-gradient-to-br from-cyan-50 to-cyan-100 border border-cyan-100 text-cyan-600 rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-sm group-hover:scale-110 group-hover:-rotate-6 transition-all duration-500 relative z-10">
-                🤖
-              </div>
+              <img src="./images/globenew.jpg" alt="Tutor AI" className="w-16 h-16 bg-gradient-to-br from-cyan-50 to-cyan-100 border border-cyan-100 text-cyan-600 rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-sm group-hover:scale-110 group-hover:-rotate-6 transition-all duration-500 relative z-10">
+                
+              </img>
               
               <h3 className="text-2xl font-extrabold text-slate-800 mb-3 group-hover:text-[#007074] transition-colors duration-300 relative z-10">Tutor AI Cerdas</h3>
               <p className="text-slate-500 mb-8 leading-relaxed flex-1 relative z-10">Simulasi percakapan dunia nyata dengan umpan balik instan untuk tata bahasa dan pelafalan tanpa rasa canggung.</p>

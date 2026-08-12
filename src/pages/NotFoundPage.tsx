@@ -56,7 +56,7 @@ const NotFoundPage: React.FC = () => {
             <circle cx="120" cy="100" r="80" fill="#CFFAFE" className="svg-bg-circle" />
             
             {/* Angka "4" kiri */}
-            <text x="42" y="128" fontFamily="sans-serif" fontSize="72" fontWeight="800" fill="#007074" className="svg-digit svg-digit-left">4</text>
+            <text x="42" y="128" fontFamily="sans-serif" fontSize="72" fontWeight="800" fill="#007074" className="svg-digit svg-digit-left">9</text>
             
             {/* Lingkaran tengah (angka "0") dengan Wajah Sedih */}
             <circle cx="120" cy="100" r="32" stroke="#007074" strokeWidth="6" fill="none" className="svg-zero" />
@@ -65,7 +65,7 @@ const NotFoundPage: React.FC = () => {
             <path d="M108 112 Q120 104 132 112" stroke="#007074" strokeWidth="2.5" strokeLinecap="round" fill="none" className="svg-mouth" />
             
             {/* Angka "4" kanan */}
-            <text x="152" y="128" fontFamily="sans-serif" fontSize="72" fontWeight="800" fill="#007074" className="svg-digit svg-digit-right">4</text>
+            <text x="152" y="128" fontFamily="sans-serif" fontSize="72" fontWeight="800" fill="#007074" className="svg-digit svg-digit-right">9</text>
             
             {/* Partikel melayang */}
             <circle cx="60" cy="40" r="4" fill="#67E8F9" className="svg-particle sp1" />

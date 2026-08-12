@@ -44,7 +44,7 @@ const leagueData: any = {
     desc: "Langkah awalmu menuju kejayaan. Tembus top 10 untuk promosi ke Liga Emas!",
     topThree: [
       { rank: 2, name: "Budi Santoso", xp: "4.850", avatarColor: "bg-cyan-500", flag: "ID", color: "from-slate-300 to-slate-400", height: "h-32" },
-      { rank: 1, name: "Dimas P.", xp: "5.500", avatarColor: "bg-amber-500", flag: "ID", color: "from-slate-100 to-slate-300", height: "h-40" },
+      { rank: 1, name: "Agung Dimas", xp: "5.500", avatarColor: "bg-amber-500", flag: "ID", color: "from-slate-100 to-slate-300", height: "h-40" },
       { rank: 3, name: "Arif M.", xp: "4.100", avatarColor: "bg-emerald-500", flag: "MY", color: "from-slate-400 to-slate-500", height: "h-28" }
     ],
     otherUsers: [
@@ -67,7 +67,7 @@ const leagueData: any = {
     otherUsers: [
       { rank: 4, name: "Siti N.", xp: "11.200", avatarColor: "bg-blue-500", flag: "MY", isCurrentUser: false, status: "safe" },
       { rank: 5, name: "Lee Joon", xp: "10.800", avatarColor: "bg-cyan-600", flag: "KR", isCurrentUser: false, status: "safe" },
-      { rank: 6, name: "Dimas P.", xp: "9.450", avatarColor: "bg-[#007074]", flag: "ID", isCurrentUser: true, status: "promotion" },
+      { rank: 6, name: "Agung Dimas", xp: "9.450", avatarColor: "bg-[#007074]", flag: "ID", isCurrentUser: true, status: "promotion" },
       { rank: 7, name: "Nawat K.", xp: "8.900", avatarColor: "bg-purple-500", flag: "TH", isCurrentUser: false, status: "safe" },
       { rank: 18, name: "Tran Van", xp: "4.200", avatarColor: "bg-red-400", flag: "VN", isCurrentUser: false, status: "demotion" },
       { rank: 19, name: "John Doe", xp: "3.100", avatarColor: "bg-slate-500", flag: "PH", isCurrentUser: false, status: "demotion" },
@@ -87,7 +87,7 @@ const leagueData: any = {
       { rank: 4, name: "David S.", xp: "78.400", avatarColor: "bg-indigo-500", flag: "US", isCurrentUser: false, status: "safe" },
       { rank: 5, name: "Jin Woo", xp: "75.000", avatarColor: "bg-slate-700", flag: "KR", isCurrentUser: false, status: "safe" },
       { rank: 18, name: "Emma W.", xp: "45.200", avatarColor: "bg-pink-500", flag: "UK", isCurrentUser: false, status: "demotion" },
-      { rank: 19, name: "Dimas P.", xp: "42.100", avatarColor: "bg-[#007074]", flag: "ID", isCurrentUser: true, status: "demotion" },
+      { rank: 19, name: "Agung Dimas", xp: "42.100", avatarColor: "bg-[#007074]", flag: "ID", isCurrentUser: true, status: "demotion" },
     ]
   }
 };
@@ -97,7 +97,7 @@ const RankPage: React.FC = () => {
   const currentData = leagueData[activeLeague];
 
   return (
-    <div className="bg-[#F8FAFC] min-h-screen pt-24 pb-20 md:pb-12 font-sans selection:bg-cyan-200 selection:text-cyan-900">
+    <div className="bg-[#F8FAFC] min-h-screen pt-20 pb-20 md:pb-12 font-sans selection:bg-cyan-200 selection:text-cyan-900">
       
       {/* HEADER BANNER TINGKAT LIGA (Tema Berubah Dinamis) */}
       <div className={`pt-12 pb-32 px-4 sm:px-6 lg:px-8 relative overflow-hidden transition-colors duration-700 ease-in-out ${currentData.bgTheme}`}>
@@ -171,7 +171,7 @@ const RankPage: React.FC = () => {
                 <div className="text-center mt-5">
                   <h3 className="font-extrabold text-slate-800 text-sm flex items-center justify-center flex-wrap gap-1">
                     {winner.name} 
-                    {winner.name === "Dimas P." && <span className="text-[9px] bg-cyan-500 text-white px-1.5 py-0.5 rounded uppercase tracking-wider">Anda</span>}
+                    {winner.name === "Agung Dimas" && <span className="text-[9px] bg-cyan-500 text-white px-1.5 py-0.5 rounded uppercase tracking-wider">Anda</span>}
                   </h3>
                   <p className={`text-xs font-black mt-1 ${winner.rank === 1 ? 'text-amber-500' : 'text-slate-400'}`}>
                     {winner.xp} XP

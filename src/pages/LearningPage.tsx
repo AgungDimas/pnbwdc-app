@@ -11,7 +11,7 @@ const LearningPage: React.FC = () => {
   // State Percakapan
   const [isRecording, setIsRecording] = useState(false);
   const [messages, setMessages] = useState([
-    { id: 1, sender: 'ai', text: "Hello! I am Hennesey, your AI English Tutor. Let's practice! What would you like to talk about today?" }
+    { id: 1, sender: 'ai', text: "Hello! I am Henny, your AI English Tutor. Let's practice! What would you like to talk about today?" }
   ]);
   const [isAiTyping, setIsAiTyping] = useState(false);
 

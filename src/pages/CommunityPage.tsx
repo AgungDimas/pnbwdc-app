@@ -322,8 +322,7 @@ const CommunityPage: React.FC = () => {
                 onClick={() => setIsModalOpen(false)}
                 className="w-8 h-8 flex items-center justify-center rounded-full bg-slate-100 hover:bg-rose-100 hover:text-rose-600 text-slate-500 transition-colors"
               >
-                <PlusIcon /> {/* Diputar lewat CSS bila perlu, atau gunakan ikon silang, tapi ini cukup representatif sebagai tombol close jika di rotasi 45deg. Mari kita gunakan teks X agar simpel. */}
-                <span className="text-sm font-bold rotate-45 transform">✕</span>
+                <span className="text-xl font-bold transform">✕</span>
               </button>
             </div>
             
@@ -333,13 +332,31 @@ const CommunityPage: React.FC = () => {
                 <input type="text" placeholder="Apa yang ingin Anda tanyakan atau bagikan?" className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-[#007074] focus:ring-2 focus:ring-cyan-100 outline-none transition-all placeholder:text-slate-300 font-medium text-slate-700 text-sm" />
               </div>
               
-              <div>
-                <label className="block text-xs font-extrabold text-slate-600 mb-2 uppercase tracking-wide">Kategori</label>
-                <select className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-[#007074] focus:ring-2 focus:ring-cyan-100 outline-none transition-all bg-white font-medium text-slate-700 cursor-pointer text-sm">
-                  <option>Tukar Bahasa</option>
-                  <option>Tips Belajar</option>
-                  <option>Perkenalan</option>
-                </select>
+              {/* --- KATEGORI INPUT --- */}
+              <div className="group relative">
+                <label className="block text-xs font-extrabold text-slate-500 mb-2 uppercase tracking-wide transition-colors duration-300 group-focus-within:text-[#007074]">
+                  Kategori
+                </label>
+                
+                <div className="relative">
+                  {/* Class 'appearance-none' akan menyembunyikan panah bawaan browser */}
+                  <select 
+                    defaultValue=""
+                    className="w-full px-5 py-4 rounded-2xl border border-slate-200 hover:border-cyan-300 focus:border-[#007074] focus:ring-4 focus:ring-cyan-900/10 outline-none transition-all bg-slate-50 focus:bg-white font-medium text-slate-700 cursor-pointer text-sm appearance-none pr-12 shadow-sm"
+                  >
+                    <option value="" disabled hidden>Pilih kategori diskusi...</option>
+                    <option value="Tukar Bahasa">Tukar Bahasa</option>
+                    <option value="Tips Belajar">Tips Belajar</option>
+                    <option value="Perkenalan">Perkenalan</option>
+                  </select>
+                  
+                  {/* Ikon Panah (Caret) Kustom yang lebih elegan */}
+                  <div className="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 group-focus-within:text-[#007074] group-hover:text-cyan-500 transition-colors duration-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </div>
+                </div>
               </div>
 
               <div>

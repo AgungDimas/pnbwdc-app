@@ -66,13 +66,13 @@ function App() {
           <Route path="/community" element={<CommunityPage />} />
           <Route path="/rank" element={<RankPage />} />
           <Route path="/courses" element={<CoursesPage />} />
-          <Route path="*" element={<NotFoundPage />} /> {/* Rute untuk halaman 404 */}
         </Route>
 
         {/* RUTE POLOS (HANYA UNTUK LOGIN / REGISTER) */}
         <Route element={<AuthLayout />}>
           <Route path="/signup" element={<SignUpPage />} />
           <Route path="/signin" element={<SignInPage />} />
+          <Route path="*" element={<NotFoundPage />} /> {/* Rute untuk halaman 404 */}
         </Route>
       </Routes>
       

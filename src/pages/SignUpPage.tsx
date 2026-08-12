@@ -56,7 +56,7 @@ const SignUpPage: React.FC = () => {
         <div className="max-w-md w-full mx-auto mt-6 lg:mt-0">
           <div className="mb-10 flex flex-col items-center lg:items-start text-center lg:text-left">
             {/* Logo Brand */}
-            <Link to="/" className="inline-block mb-8 hover:opacity-80 transition-opacity">
+            <Link to="/signup" className="inline-block mb-8 hover:opacity-80 transition-opacity">
               <img 
                 src="./images/HLE_Logo.png" 
                 alt="Hennesey Learning Education" 
@@ -116,12 +116,12 @@ const SignUpPage: React.FC = () => {
             </div>
 
             {/* Tombol Submit */}
-            <button 
-              type="submit" 
+            <Link 
+              to="/signin" 
               className="w-full bg-[#007074] hover:bg-[#005C60] text-white font-extrabold py-4 rounded-2xl transition-all shadow-lg shadow-teal-900/20 active:scale-[0.98] flex justify-center items-center gap-2 mt-6"
             >
               Daftar Sekarang <span>→</span>
-            </button>
+            </Link>
           </form>
 
           {/* Link ke Halaman Sign In */}

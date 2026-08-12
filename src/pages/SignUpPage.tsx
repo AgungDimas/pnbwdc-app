@@ -41,8 +41,14 @@ const SignUpPage: React.FC = () => {
   // Fungsi untuk mensimulasikan proses pendaftaran
   const handleSignUp = (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // LOGIKA BARU: Simpan memori login ke browser
+    localStorage.setItem('isLoggedIn', 'true');
+    // Beritahu Navbar bahwa status login berubah
+    window.dispatchEvent(new Event('authChange')); 
+
     // Setelah mendaftar, langsung arahkan pengguna ke Dashboard (Learning Page)
-    navigate('/learning');
+    navigate('/signin');
   };
 
   return (
@@ -116,12 +122,12 @@ const SignUpPage: React.FC = () => {
             </div>
 
             {/* Tombol Submit */}
-            <Link 
-              to="/signin" 
+            <button 
+              type="submit"  
               className="w-full bg-[#007074] hover:bg-[#005C60] text-white font-extrabold py-4 rounded-2xl transition-all shadow-lg shadow-teal-900/20 active:scale-[0.98] flex justify-center items-center gap-2 mt-6"
             >
               Daftar Sekarang <span>→</span>
-            </Link>
+            </button>
           </form>
 
           {/* Link ke Halaman Sign In */}

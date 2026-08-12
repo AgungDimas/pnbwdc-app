@@ -1,6 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
 
-const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+// 1. Kita daftarkan fitur bawaan browser secara resmi ke TypeScript
+declare global {
+  interface Window {
+    SpeechRecognition: unknown;
+    webkitSpeechRecognition: unknown;
+  }
+}
+
+// 2. Kita panggil tanpa menggunakan kata 'any'
+const SpeechRecognition = (window.SpeechRecognition || window.webkitSpeechRecognition) as any;
 
 const LearningPage: React.FC = () => {
   // State Utama
@@ -21,7 +30,7 @@ const LearningPage: React.FC = () => {
   const [showTranscript, setShowTranscript] = useState(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
 
-  const recognitionRef = useRef<any>(null);
+  const recognitionRef = useRef<SpeechRecognition | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   // --- EFEK SCROLL OTOMATIS (PERCAKAPAN) ---

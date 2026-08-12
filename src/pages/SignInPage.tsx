@@ -17,16 +17,12 @@ const ChatIcon = () => (
 const SignInPage: React.FC = () => {
   const navigate = useNavigate();
 
-  // Fungsi untuk mensimulasikan proses login
   const handleSignIn = (e: React.FormEvent) => {
     e.preventDefault();
     
-    // LOGIKA BARU: Simpan memori login ke browser
     localStorage.setItem('isLoggedIn', 'true');
-    // Beritahu Navbar bahwa status login berubah
     window.dispatchEvent(new Event('authChange')); 
-    
-    // Saat tombol ditekan, pengguna langsung diarahkan ke Beranda
+
     navigate('/');
   };
 

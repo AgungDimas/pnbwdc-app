@@ -95,7 +95,7 @@ const CommunityPage: React.FC = () => {
                   <div className="absolute -bottom-1 -right-1 bg-amber-400 text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-md border border-white">Lvl 12</div>
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-slate-800 text-sm leading-tight">Dimas Pradnyana</h3>
+                  <h3 className="font-extrabold text-slate-800 text-sm leading-tight">Agung Dimas</h3>
                   <p className="text-[11px] text-slate-400 font-bold mt-0.5">Penjelajah Pemula</p>
                 </div>
               </div>

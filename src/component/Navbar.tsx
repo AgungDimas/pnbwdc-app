@@ -114,7 +114,7 @@ const Navbar = () => {
                   className={`flex items-center justify-center h-10 w-10 md:h-11 md:w-11 rounded-full border-2 shadow-sm hover:shadow-md hover:scale-105 transition-all focus:outline-none overflow-hidden ${isTransparentTheme ? 'bg-white/20 border-white/30 backdrop-blur-sm' : 'bg-slate-100 border-white'}`}
                 >
                   {isLoggedIn ? (
-                    <img src="https://i.pravatar.cc/150?img=5" alt="User" className="w-full h-full object-cover" />
+                    <img src="https://i.pravatar.cc/150?img=11" alt="User" className="w-full h-full object-cover" />
                   ) : (
                     <svg className={`w-6 h-6 ${isTransparentTheme ? 'text-white' : 'text-slate-400'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
                   )}
@@ -124,7 +124,7 @@ const Navbar = () => {
                   <div className="p-4 border-b border-slate-50 bg-slate-50/50 rounded-t-2xl">
                     {isLoggedIn ? (
                       <>
-                        <p className="text-sm font-extrabold text-slate-800 truncate">Dimas Pradnyana</p>
+                        <p className="text-sm font-extrabold text-slate-800 truncate">I Gusti Agung Dimas Pradnyana</p>
                         <p className="text-xs font-bold text-cyan-600 mt-0.5">Siswa Level 12</p>
                       </>
                     ) : (

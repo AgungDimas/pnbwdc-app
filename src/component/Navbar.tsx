@@ -58,7 +58,7 @@ const Navbar = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // --- Helper Function untuk warna teks Menu ---
+  // --- Helper Function: Warna Teks Menu Desktop ---
   const getLinkClass = (path: string) => {
     const active = isActive(path);
     if (isTransparentTheme) {
@@ -67,13 +67,28 @@ const Navbar = () => {
     return `relative group py-1 text-sm font-bold transition-colors ${active ? 'text-[#007074]' : 'text-slate-500 hover:text-[#007074]'}`;
   };
 
-  // --- Helper Function untuk garis bawah (underline) Menu ---
+  // --- Helper Function: Garis Bawah Menu Desktop ---
   const getUnderlineClass = (path: string) => {
     const active = isActive(path);
     if (isTransparentTheme) {
       return `absolute bottom-0 left-0 h-[3px] rounded-full transition-all duration-300 bg-white ${active ? 'w-full' : 'w-0 group-hover:w-full'}`;
     }
     return `absolute bottom-0 left-0 h-[3px] rounded-full transition-all duration-300 bg-[#007074] ${active ? 'w-full' : 'w-0 group-hover:w-full'}`;
+  };
+
+  // --- Helper Function: Warna Menu Mobile (Menjadi "Bunglon") ---
+  const getMobileLinkClass = (path: string) => {
+    const active = isActive(path);
+    // Jika sedang di tema gelap/transparan
+    if (isTransparentTheme) {
+      return `block px-5 py-3 rounded-2xl text-base font-extrabold transition-colors ${
+        active ? 'bg-cyan-500/20 text-cyan-200 shadow-sm border border-cyan-400/30' : 'text-white/70 hover:bg-white/10 hover:text-white border border-transparent'
+      }`;
+    }
+    // Jika sedang di tema putih biasa
+    return `block px-5 py-3 rounded-2xl text-base font-extrabold transition-colors ${
+      active ? 'bg-cyan-50 text-[#007074] border border-cyan-100' : 'text-slate-600 hover:bg-slate-50 border border-transparent'
+    }`;
   };
 
   return (
@@ -123,7 +138,7 @@ const Navbar = () => {
                   className={`flex items-center justify-center h-10 w-10 md:h-11 md:w-11 rounded-full border-2 shadow-sm hover:shadow-md hover:scale-105 transition-all focus:outline-none overflow-hidden ${isTransparentTheme ? 'bg-white/20 border-white/30 backdrop-blur-sm' : 'bg-slate-100 border-white'}`}
                 >
                   {isLoggedIn ? (
-                    <img src="https://i.pravatar.cc/150?img=11" alt="User" className="w-full h-full object-cover" />
+                    <img src="https://i.pravatar.cc/150?img=5" alt="User" className="w-full h-full object-cover" />
                   ) : (
                     <svg className={`w-6 h-6 ${isTransparentTheme ? 'text-white' : 'text-slate-400'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
                   )}
@@ -133,7 +148,7 @@ const Navbar = () => {
                   <div className="p-4 border-b border-slate-50 bg-slate-50/50 rounded-t-2xl">
                     {isLoggedIn ? (
                       <>
-                        <p className="text-sm font-extrabold text-slate-800 truncate">I Gusti Agung Dimas Pradnyana</p>
+                        <p className="text-sm font-extrabold text-slate-800 truncate">Dimas Pradnyana</p>
                         <p className="text-xs font-bold text-cyan-600 mt-0.5">Siswa Level 12</p>
                       </>
                     ) : (
@@ -165,7 +180,7 @@ const Navbar = () => {
               {/* Hamburger Mobile */}
               <button
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className={`md:hidden flex flex-col justify-center items-center w-10 h-10 rounded-xl transition-colors focus:outline-none ${isTransparentTheme ? 'bg-white/10 hover:bg-white/20' : 'bg-slate-50 hover:bg-slate-100'}`}
+                className={`md:hidden flex flex-col justify-center items-center w-10 h-10 rounded-xl transition-colors focus:outline-none ${isTransparentTheme ? 'bg-white/10 hover:bg-white/20 border border-white/20' : 'bg-slate-50 hover:bg-slate-100 border border-transparent'}`}
               >
                 <span className={`block transition-all duration-300 ease-out h-[3px] w-5 rounded-full ${isTransparentTheme ? 'bg-white' : 'bg-slate-700'} ${isMobileMenuOpen ? 'rotate-45 translate-y-1.5' : '-translate-y-1'}`}></span>
                 <span className={`block transition-all duration-300 ease-out h-[3px] w-5 rounded-full my-0.5 ${isTransparentTheme ? 'bg-white' : 'bg-slate-700'} ${isMobileMenuOpen ? 'opacity-0' : 'opacity-100'}`}></span>
@@ -176,13 +191,19 @@ const Navbar = () => {
           </div>
         </div>
 
-        {/* --- MOBILE DROPDOWN MENU --- */}
-        <div className={`md:hidden absolute top-full left-0 w-full bg-white border-b border-slate-100 shadow-2xl transform origin-top transition-all duration-300 ease-in-out ${isMobileMenuOpen ? 'opacity-100 scale-y-100 pointer-events-auto' : 'opacity-0 scale-y-0 pointer-events-none'}`}>
-          <div className="px-4 pt-2 pb-6 space-y-2 flex flex-col">
-            <Link to="/" onClick={(e) => handleNavClick(e, '/')} className={`block px-5 py-3 rounded-2xl text-base font-extrabold transition-colors ${isActive('/') ? 'bg-cyan-50 text-[#007074]' : 'text-slate-600 hover:bg-slate-50'}`}>Beranda</Link>
-            <Link to="/learning" onClick={(e) => handleNavClick(e, '/learning')} className={`block px-5 py-3 rounded-2xl text-base font-extrabold transition-colors ${isActive('/learning') ? 'bg-cyan-50 text-[#007074]' : 'text-slate-600 hover:bg-slate-50'}`}>Ruang Belajar</Link>
-            <Link to="/community" onClick={(e) => handleNavClick(e, '/community')} className={`block px-5 py-3 rounded-2xl text-base font-extrabold transition-colors ${isActive('/community') ? 'bg-cyan-50 text-[#007074]' : 'text-slate-600 hover:bg-slate-50'}`}>Komunitas</Link>
-            <Link to="/rank" onClick={(e) => handleNavClick(e, '/rank')} className={`block px-5 py-3 rounded-2xl text-base font-extrabold transition-colors ${isActive('/rank') ? 'bg-cyan-50 text-[#007074]' : 'text-slate-600 hover:bg-slate-50'}`}>Peringkat</Link>
+        {/* --- MOBILE DROPDOWN MENU (Dinamis: Gelap / Putih) --- */}
+        <div className={`md:hidden absolute top-full left-0 w-full shadow-2xl transform origin-top transition-all duration-300 ease-in-out ${
+          isMobileMenuOpen ? 'opacity-100 scale-y-100 pointer-events-auto' : 'opacity-0 scale-y-0 pointer-events-none'
+        } ${
+          isTransparentTheme 
+            ? 'bg-[#002b2f]/95 backdrop-blur-xl border-b border-white/10' 
+            : 'bg-white border-b border-slate-100'
+        }`}>
+          <div className="px-4 pt-4 pb-6 space-y-2 flex flex-col">
+            <Link to="/" onClick={(e) => handleNavClick(e, '/')} className={getMobileLinkClass('/')}>Beranda</Link>
+            <Link to="/learning" onClick={(e) => handleNavClick(e, '/learning')} className={getMobileLinkClass('/learning')}>Ruang Belajar</Link>
+            <Link to="/community" onClick={(e) => handleNavClick(e, '/community')} className={getMobileLinkClass('/community')}>Komunitas</Link>
+            <Link to="/rank" onClick={(e) => handleNavClick(e, '/rank')} className={getMobileLinkClass('/rank')}>Peringkat</Link>
           </div>
         </div>
       </nav>

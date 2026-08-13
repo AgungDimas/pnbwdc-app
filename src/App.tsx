@@ -15,6 +15,7 @@ import ScrollToTop from "./component/ScrollToTop";
 import NotFoundPage from './pages/NotFoundPage';
 import AboutPage from './pages/AboutPage';
 import HelpCenterPage from './pages/HelpCenterPage';
+import ContactPage from './pages/ContactPage';
 
 // =========================================
 // 1. LAYOUT UTAMA (Dengan Navbar & Footer)
@@ -69,6 +70,7 @@ function App() {
           <Route path="/courses" element={<CoursesPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/help" element={<HelpCenterPage />} />
+          <Route path="/contact" element={<ContactPage />} />
         </Route>
 
         <Route element={<AuthLayout />}>

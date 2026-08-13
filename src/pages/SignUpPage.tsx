@@ -1,16 +1,7 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
-// --- KOMPONEN IKON SVG (Pengganti Emoji) ---
-const RocketIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" className="w-12 h-12 text-cyan-300 drop-shadow-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path>
-    <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path>
-    <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"></path>
-    <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"></path>
-  </svg>
-);
-
+// --- KOMPONEN IKON SVG ---
 const RobotIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6 text-cyan-200 mb-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path>
@@ -61,14 +52,28 @@ const SignUpPage: React.FC = () => {
 
         <div className="max-w-md w-full mx-auto mt-6 lg:mt-0">
           <div className="mb-10 flex flex-col items-center lg:items-start text-center lg:text-left">
-            {/* Logo Brand */}
-            <Link to="/signup" className="inline-block mb-8 hover:opacity-80 transition-opacity">
-              <img 
-                src="./images/HLE_Logo.png" 
-                alt="Hennesey Learning Education" 
-                className="h-16 sm:h-20 w-auto object-contain drop-shadow-sm" 
-              />
-            </Link>
+            <div className="relative flex items-center justify-center lg:justify-start mb-6 w-full h-24">
+              <div className="relative w-20 h-20 flex items-center justify-center">
+                
+                {/* Lingkaran Cahaya Lembut di Belakang Logo */}
+                <div className="absolute inset-0 bg-cyan-100 rounded-full blur-xl opacity-60 animate-pulse"></div>
+                
+                {/* Butiran Partikel Mengorbit */}
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="w-2 h-2 bg-cyan-500 rounded-full orbit-1 shadow-[0_0_8px_rgba(6,182,212,0.8)]"></div>
+                  <div className="w-1.5 h-1.5 bg-teal-500 rounded-full orbit-2 shadow-[0_0_6px_rgba(20,184,166,0.8)]"></div>
+                  <div className="w-2.5 h-2.5 bg-emerald-400 rounded-full orbit-3 shadow-[0_0_10px_rgba(52,211,153,0.8)]"></div>
+                </div>
+
+                {/* Logo HLE */}
+                <img 
+                  src="./images/HLE_Logo.png" 
+                  alt="Hennesey Logo" 
+                  className="relative z-10 w-16 h-16 object-contain drop-shadow-md animate-float items-center justify-center"
+                  style={{ animationDuration: '4s' }}
+                />
+              </div>
+            </div>
 
             <h2 className="text-3xl font-extrabold text-[#003B40] mb-2">Buat Akun Baru</h2>
             <p className="text-slate-500 font-medium">
@@ -160,6 +165,23 @@ const SignUpPage: React.FC = () => {
             .animate-float-delayed {
               animation: float 6s ease-in-out 3s infinite;
             }
+            
+            /* Animasi Butiran Mengorbit Logo */
+            @keyframes orbit1 {
+              0% { transform: rotate(0deg) translateY(-35px) rotate(0deg); }
+              100% { transform: rotate(360deg) translateY(-35px) rotate(-360deg); }
+            }
+            @keyframes orbit2 {
+              0% { transform: rotate(120deg) translateY(-45px) rotate(-120deg); }
+              100% { transform: rotate(480deg) translateY(-45px) rotate(-480deg); }
+            }
+            @keyframes orbit3 {
+              0% { transform: rotate(240deg) translateY(-30px) rotate(-240deg); }
+              100% { transform: rotate(600deg) translateY(-30px) rotate(-600deg); }
+            }
+            .orbit-1 { animation: orbit1 4s linear infinite; position: absolute; }
+            .orbit-2 { animation: orbit2 6s linear infinite; position: absolute; }
+            .orbit-3 { animation: orbit3 5s linear infinite; position: absolute; }
           `}
         </style>
 
@@ -171,9 +193,30 @@ const SignUpPage: React.FC = () => {
         {/* Konten Promosi Interaktif */}
         <div className="relative z-10 text-center px-12 text-white max-w-xl">
           
+          {/* --- LOGO DENGAN BUTIRAN BERGERAK (Pengganti Rocket) --- */}
           <div className="flex justify-center mb-10">
             <div className="w-28 h-28 bg-white/10 backdrop-blur-xl rounded-3xl flex items-center justify-center shadow-2xl border border-white/20 transform rotate-12 transition-transform duration-500 animate-float">
-              <RocketIcon />
+              
+              <div className="relative w-20 h-20 flex items-center justify-center">
+                {/* Lingkaran Cahaya Lembut di Belakang Logo */}
+                <div className="absolute inset-0 bg-cyan-100 rounded-full blur-xl opacity-60 animate-pulse"></div>
+                
+                {/* Butiran Partikel Mengorbit */}
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="w-2 h-2 bg-cyan-500 rounded-full orbit-1 shadow-[0_0_8px_rgba(6,182,212,0.8)]"></div>
+                  <div className="w-1.5 h-1.5 bg-teal-500 rounded-full orbit-2 shadow-[0_0_6px_rgba(20,184,166,0.8)]"></div>
+                  <div className="w-2.5 h-2.5 bg-emerald-400 rounded-full orbit-3 shadow-[0_0_10px_rgba(52,211,153,0.8)]"></div>
+                </div>
+
+                {/* Logo HLE */}
+                <img 
+                  src="./images/HLE_Logo.png" 
+                  alt="Hennesey Logo" 
+                  className="relative z-10 w-16 h-16 object-contain drop-shadow-md animate-float"
+                  style={{ animationDuration: '4s' }}
+                />
+              </div>
+
             </div>
           </div>
           

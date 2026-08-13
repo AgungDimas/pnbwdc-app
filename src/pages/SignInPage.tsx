@@ -163,11 +163,25 @@ const SignInPage: React.FC = () => {
           {/* --- KOTAK LOGO BERGERAK (Kanan) --- */}
           <div className="flex justify-center mb-10">
             <div className="w-28 h-28 bg-white/10 backdrop-blur-xl rounded-3xl flex items-center justify-center shadow-2xl border border-white/20 transform rotate-12 transition-transform duration-500 animate-float">
-              <img 
-                src="./images/HLE_Logo.png" 
-                alt="Hennesey Learning Education" 
-                className="w-20 h-20 object-contain drop-shadow-lg" 
-              />
+              <div className="relative w-20 h-20 flex items-center justify-center">
+                {/* Lingkaran Cahaya Lembut di Belakang Logo */}
+                <div className="absolute inset-0 bg-cyan-100 rounded-full blur-xl opacity-60 animate-pulse"></div>
+                
+                {/* Butiran Partikel Mengorbit */}
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="w-2 h-2 bg-cyan-500 rounded-full orbit-1 shadow-[0_0_8px_rgba(6,182,212,0.8)]"></div>
+                  <div className="w-1.5 h-1.5 bg-teal-500 rounded-full orbit-2 shadow-[0_0_6px_rgba(20,184,166,0.8)]"></div>
+                  <div className="w-2.5 h-2.5 bg-emerald-400 rounded-full orbit-3 shadow-[0_0_10px_rgba(52,211,153,0.8)]"></div>
+                </div>
+
+                {/* Logo HLE */}
+                <img 
+                  src="./images/HLE_Logo.png" 
+                  alt="Hennesey Logo" 
+                  className="relative z-10 w-16 h-16 object-contain drop-shadow-md animate-float"
+                  style={{ animationDuration: '4s' }}
+                />
+              </div>
             </div>
           </div>
 

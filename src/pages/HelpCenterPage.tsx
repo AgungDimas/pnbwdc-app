@@ -166,7 +166,6 @@ const HelpCenterPage: React.FC = () => {
             </p>
             <Link 
               to="/contact" 
-              onClick={(e) => e.preventDefault()} // Mencegah pindah halaman untuk demo
               className="inline-flex items-center gap-2 bg-white text-[#007074] px-8 py-4 rounded-xl font-extrabold hover:bg-cyan-50 hover:scale-105 transition-all shadow-lg active:scale-95"
             >
               Hubungi Customer Service

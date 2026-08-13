@@ -49,7 +49,7 @@ const Footer: React.FC = () => {
 
               {/* WhatsApp */}
               <a 
-                href="https://wa.me/6281339866127" 
+                href="https://wa.me/6281339866127?text=Halo%20Admin%20Hennesey%20Learning%20Education,%20saya%20ingin%20bertanya%20tentang%20platform%20Hennesey%20Learning%20Education." 
                 target="_blank" 
                 rel="noopener noreferrer" 
                 className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white hover:bg-cyan-500 hover:border-cyan-400 transition-all shadow-lg hover:-translate-y-1"
@@ -96,8 +96,8 @@ const Footer: React.FC = () => {
             {/* Navigasi: Perusahaan */}
             <div className="flex flex-col gap-4">
               <h4 className="font-extrabold text-white text-sm tracking-wider uppercase mb-1">Perusahaan</h4>
-              <Link to="#" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">Tentang Kami</Link>
-              <Link to="#" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">Karir & Tutor</Link>
+              <Link to="/about" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">Tentang Kami</Link>
+              <Link to="/learning" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">Karir & Tutor</Link>
               <Link to="#" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">Pusat Bantuan</Link>
               <Link to="#" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">Hubungi Kami</Link>
             </div>

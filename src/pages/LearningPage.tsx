@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 
-// 1. Kita daftarkan fitur bawaan browser secara resmi ke TypeScript
 declare global {
   interface Window {
     SpeechRecognition: unknown;
@@ -8,7 +7,6 @@ declare global {
   }
 }
 
-// 2. Kita panggil tanpa menggunakan kata 'any'
 const SpeechRecognition = (window.SpeechRecognition || window.webkitSpeechRecognition) as any;
 
 const LearningPage: React.FC = () => {
@@ -64,7 +62,7 @@ const LearningPage: React.FC = () => {
     }
   }, []);
 
-  // --- LOGIKA RESPON AI (DUMMY DATA SUPER LENGKAP) ---
+  // --- LOGIKA RESPON AI ---
   const handleUserSpeak = (text: string) => {
     setMessages(prev => [...prev, { id: Date.now(), sender: 'user', text }]);
     setXp(prev => prev + 50);

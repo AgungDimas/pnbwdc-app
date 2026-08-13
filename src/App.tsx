@@ -12,7 +12,8 @@ import RankPage from "./pages/RankPage";
 import CoursesPage from "./pages/CoursesPage";
 import Footer from "./component/Footer";
 import ScrollToTop from "./component/ScrollToTop";
-import NotFoundPage from './pages/NotFoundPage'; 
+import NotFoundPage from './pages/NotFoundPage';
+import AboutPage from './pages/AboutPage';
 
 // =========================================
 // 1. LAYOUT UTAMA (Dengan Navbar & Footer)
@@ -59,20 +60,19 @@ function App() {
       <ScrollToTop /> 
       
       <Routes>
-        {/* RUTE DENGAN NAVBAR & FOOTER */}
         <Route element={<MainLayout />}>
           <Route path="/" element={<LandingPage />} />
           <Route path="/learning" element={<LearningPage />} />
           <Route path="/community" element={<CommunityPage />} />
           <Route path="/rank" element={<RankPage />} />
           <Route path="/courses" element={<CoursesPage />} />
+          <Route path="/about" element={<AboutPage />} />
         </Route>
 
-        {/* RUTE POLOS (HANYA UNTUK LOGIN / REGISTER) */}
         <Route element={<AuthLayout />}>
           <Route path="/signup" element={<SignUpPage />} />
           <Route path="/signin" element={<SignInPage />} />
-          <Route path="*" element={<NotFoundPage />} /> {/* Rute untuk halaman 404 */}
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
       

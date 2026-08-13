@@ -98,7 +98,7 @@ const Footer: React.FC = () => {
               <h4 className="font-extrabold text-white text-sm tracking-wider uppercase mb-1">Perusahaan</h4>
               <Link to="/about" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">Tentang Kami</Link>
               <Link to="/learning" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">Karir & Tutor</Link>
-              <Link to="#" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">Pusat Bantuan</Link>
+              <Link to="/help" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">Pusat Bantuan</Link>
               <Link to="#" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">Hubungi Kami</Link>
             </div>
             

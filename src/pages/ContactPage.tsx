@@ -77,7 +77,7 @@ const ContactPage: React.FC = () => {
               <div>
                 <h3 className="text-lg font-extrabold text-slate-800 mb-1">Telepon & WhatsApp</h3>
                 <p className="text-sm font-medium text-slate-500 mb-2">Tersedia pada hari kerja (Senin - Jumat, 09:00 - 17:00).</p>
-                <a href="#" className="text-[#007074] font-bold hover:underline">+62 812-3456-7890</a>
+                <a href="tel:+6281339866127" className="text-[#007074] font-bold hover:underline">+62 813-3986-6127</a>
               </div>
             </div>
 

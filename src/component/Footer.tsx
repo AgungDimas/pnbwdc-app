@@ -110,7 +110,7 @@ const Footer: React.FC = () => {
               <div className="mt-2 flex w-full max-w-xs">
                 <input 
                   type="email" 
-                  placeholder="agungdimas2714@gmail.com" 
+                  placeholder="nama@email.com" 
                   className="w-full bg-white/5 border border-white/10 rounded-l-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500 placeholder-teal-100/30"
                 />
                 <button className="bg-cyan-500 hover:bg-cyan-400 text-white px-4 py-2.5 rounded-r-xl text-sm font-bold transition-colors">

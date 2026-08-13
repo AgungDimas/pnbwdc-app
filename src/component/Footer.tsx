@@ -99,7 +99,7 @@ const Footer: React.FC = () => {
               <Link to="/about" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">Tentang Kami</Link>
               <Link to="/learning" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">Karir & Tutor</Link>
               <Link to="/help" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">Pusat Bantuan</Link>
-              <Link to="#" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">Hubungi Kami</Link>
+              <Link to="/contact" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">Hubungi Kami</Link>
             </div>
             
             {/* Navigasi: Berlangganan (Newsletter) */}

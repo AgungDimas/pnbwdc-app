@@ -152,7 +152,26 @@ const resources = {
         "rule_2_desc": "10 pemain teratas akan dipromosikan ke liga berikutnya. 5 pemain terbawah akan terdegradasi.",
         "rule_3_title": "3. Reset Musiman",
         "rule_3_desc": "Setiap musim berlangsung selama 7 hari. XP kompetisi akan di-reset, tapi total XP akun Anda tetap aman.",
-        "btn_understand": "Saya Mengerti"
+        "btn_understand": "Saya Mengerti",
+
+        //Footer
+        "brand_info": "Membentuk masa depan pendidikan bahasa dengan teknologi Kecerdasan Buatan dan kampus digital yang terhubung secara global.",
+        "academy_title": "Akademi",
+        "academy_courses": "Daftar Kursus",
+        "academy_ai_tutor": "Tutor AI (Beta)",
+        "academy_campus": "Kampus Global",
+        "academy_leaderboard": "Papan Peringkat",
+        "company_title": "Perusahaan",
+        "company_about": "Tentang Kami",
+        "company_careers": "Karir & Tutor",
+        "company_help": "Pusat Bantuan",
+        "company_contact": "Hubungi Kami",
+        "updates_title": "Pembaruan",
+        "updates_subscribe": "Dapatkan tips belajar dan fitur AI terbaru dari Hennesey.",
+        "email_placeholder": "nama@email.com",
+        "copyright": "© 2026 Hennesey Learning Education. Hak Cipta Dilindungi.",
+        "privacy_policy": "Kebijakan Privasi",
+        "terms_conditions": "Syarat & Ketentuan"
     }
   },
   // Kamus Bahasa Inggris
@@ -304,7 +323,26 @@ const resources = {
         "rule_2_desc": "The top 10 players will be promoted to the next league. The bottom 5 players will be demoted.",
         "rule_3_title": "3. Seasonal Reset",
         "rule_3_desc": "Each season lasts for 7 days. Competitive XP is reset, but your total account XP remains safe.",
-        "btn_understand": "I Understand"
+        "btn_understand": "I Understand",
+
+        //Footer
+        "brand_info": "Shaping the future of language education with Artificial Intelligence technology and a globally connected digital campus.",
+        "academy_title": "Academy",
+        "academy_courses": "Course List",
+        "academy_ai_tutor": "AI Tutor (Beta)",
+        "academy_campus": "Global Campus",
+        "academy_leaderboard": "Leaderboard",
+        "company_title": "Company",
+        "company_about": "About Us",
+        "company_careers": "Careers & Tutors",
+        "company_help": "Help Center",
+        "company_contact": "Contact Us",
+        "updates_title": "Updates",
+        "updates_subscribe": "Get the latest learning tips and AI features from Hennesey.",
+        "email_placeholder": "name@email.com",
+        "copyright": "© 2026 Hennesey Learning Education. All Rights Reserved.",
+        "privacy_policy": "Privacy Policy",
+        "terms_conditions": "Terms & Conditions"
     }
   }
 };

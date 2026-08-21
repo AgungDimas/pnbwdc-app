@@ -1,7 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next'; // Import useTranslation
 
 const Footer: React.FC = () => {
+  const { t } = useTranslation(); // Inisialisasi useTranslation
+
   return (
     <footer className="bg-gradient-to-br from-[#002b2f] to-[#004d52] pt-20 pb-28 md:pb-12 mt-auto relative overflow-hidden">
       
@@ -26,7 +29,7 @@ const Footer: React.FC = () => {
             </Link>
             
             <p className="text-teal-100/70 text-sm font-medium mb-8 leading-relaxed max-w-sm mt-2">
-              Membentuk masa depan pendidikan bahasa dengan teknologi Kecerdasan Buatan dan kampus digital yang terhubung secara global.
+              {t('brand_info')}
             </p>
 
             {/* Social Media Icons */}
@@ -60,7 +63,7 @@ const Footer: React.FC = () => {
                 </svg>
               </a>
 
-              {/* LinkedIn (Silakan ganti tanda # dengan link Anda nanti) */}
+              {/* LinkedIn */}
               <a 
                 href="https://www.linkedin.com/in/agung-dimas" 
                 target="_blank" 
@@ -81,36 +84,35 @@ const Footer: React.FC = () => {
           {/* =========================================
               KOLOM 2: NAVIGASI LINKS (3 Bagian)
               ========================================= */}
-          {/* PERUBAHAN: Ditambahkan md:pt-8 di sini untuk mendorong seluruh menu ke bawah agar sejajar dengan logo */}
           <div className="md:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-8 text-center sm:text-left md:pt-8">
             
             {/* Navigasi: Akademi */}
             <div className="flex flex-col gap-4">
-              <h4 className="font-extrabold text-white text-sm tracking-wider uppercase mb-1">Akademi</h4>
-              <Link to="/courses" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">Daftar Kursus</Link>
-              <Link to="/learning" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">Tutor AI (Beta)</Link>
-              <Link to="/community" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">Kampus Global</Link>
-              <Link to="/rank" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">Papan Peringkat</Link>
+              <h4 className="font-extrabold text-white text-sm tracking-wider uppercase mb-1">{t('academy_title')}</h4>
+              <Link to="/courses" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">{t('academy_courses')}</Link>
+              <Link to="/learning" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">{t('academy_ai_tutor')}</Link>
+              <Link to="/community" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">{t('academy_campus')}</Link>
+              <Link to="/rank" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">{t('academy_leaderboard')}</Link>
             </div>
             
             {/* Navigasi: Perusahaan */}
             <div className="flex flex-col gap-4">
-              <h4 className="font-extrabold text-white text-sm tracking-wider uppercase mb-1">Perusahaan</h4>
-              <Link to="/about" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">Tentang Kami</Link>
-              <Link to="/learning" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">Karir & Tutor</Link>
-              <Link to="/help" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">Pusat Bantuan</Link>
-              <Link to="/contact" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">Hubungi Kami</Link>
+              <h4 className="font-extrabold text-white text-sm tracking-wider uppercase mb-1">{t('company_title')}</h4>
+              <Link to="/about" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">{t('company_about')}</Link>
+              <Link to="/learning" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">{t('company_careers')}</Link>
+              <Link to="/help" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">{t('company_help')}</Link>
+              <Link to="/contact" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">{t('company_contact')}</Link>
             </div>
             
             {/* Navigasi: Berlangganan (Newsletter) */}
             <div className="col-span-2 sm:col-span-1 flex flex-col gap-4 items-center sm:items-start mt-4 sm:mt-0">
-              <h4 className="font-extrabold text-white text-sm tracking-wider uppercase mb-1">Pembaruan</h4>
-              <p className="text-sm font-medium text-teal-100/60 max-w-[200px]">Dapatkan tips belajar dan fitur AI terbaru dari Hennesey.</p>
+              <h4 className="font-extrabold text-white text-sm tracking-wider uppercase mb-1">{t('updates_title')}</h4>
+              <p className="text-sm font-medium text-teal-100/60 max-w-[200px]">{t('updates_subscribe')}</p>
               
               <div className="mt-2 flex w-full max-w-xs">
                 <input 
                   type="email" 
-                  placeholder="nama@email.com" 
+                  placeholder={t('email_placeholder')}
                   className="w-full bg-white/5 border border-white/10 rounded-l-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500 placeholder-teal-100/30"
                 />
                 <button className="bg-cyan-500 hover:bg-cyan-400 text-white px-4 py-2.5 rounded-r-xl text-sm font-bold transition-colors">
@@ -127,11 +129,11 @@ const Footer: React.FC = () => {
             ========================================= */}
         <div className="mt-16 pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-4 text-center">
           <p className="text-xs font-semibold text-teal-100/40">
-            © 2026 Hennesey Learning Education. Hak Cipta Dilindungi.
+            {t('copyright')}
           </p>
           <div className="flex gap-6">
-            <Link to="#" className="text-xs font-semibold text-teal-100/40 hover:text-cyan-400 transition-colors">Kebijakan Privasi</Link>
-            <Link to="#" className="text-xs font-semibold text-teal-100/40 hover:text-cyan-400 transition-colors">Syarat & Ketentuan</Link>
+            <Link to="#" className="text-xs font-semibold text-teal-100/40 hover:text-cyan-400 transition-colors">{t('privacy_policy')}</Link>
+            <Link to="#" className="text-xs font-semibold text-teal-100/40 hover:text-cyan-400 transition-colors">{t('terms_conditions')}</Link>
           </div>
         </div>
 

@@ -12,8 +12,10 @@
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
     "aos": "^2.3.4",
+    "i18next": "^26.4.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
+    "react-i18next": "^17.0.12",
     "react-router-dom": "^7.18.2"
   },
   "devDependencies": {

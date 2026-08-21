@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next'; // LOGIKA BARU: Import Hook
 
 declare global {
   interface Window {
@@ -10,6 +11,8 @@ declare global {
 const SpeechRecognition = (window.SpeechRecognition || window.webkitSpeechRecognition) as any;
 
 const LearningPage: React.FC = () => {
+  const { t, i18n } = useTranslation(); // LOGIKA BARU: Inisialisasi terjemahan
+  
   // State Utama
   const [xp, setXp] = useState(1250);
   const [streak] = useState(14);
@@ -18,9 +21,14 @@ const LearningPage: React.FC = () => {
   // State Percakapan
   const [isRecording, setIsRecording] = useState(false);
   const [messages, setMessages] = useState([
-    { id: 1, sender: 'ai', text: "Hello! I am Henny, your AI English Tutor. Let's practice! What would you like to talk about today?" }
+    { id: 1, sender: 'ai', text: i18n.language === 'id' ? "Halo! Saya Henny, Tutor AI Hennesey. Ketuk mikrofon dan tanyakan kosakata padaku!" : "Hello! I am Henny, your AI Tutor. Tap the mic and ask me for Indonesian vocabulary!" }
   ]);
   const [isAiTyping, setIsAiTyping] = useState(false);
+
+  // Perbarui pesan selamat datang jika bahasa berubah
+  useEffect(() => {
+    setMessages([{ id: 1, sender: 'ai', text: i18n.language === 'id' ? "Halo! Saya Henny, Tutor AI Hennesey. Ketuk mikrofon dan tanyakan kosakata padaku!" : "Hello! I am Henny, your AI Tutor. Tap the mic and ask me for Indonesian vocabulary!" }]);
+  }, [i18n.language]);
 
   // State Membaca & Mendengarkan (Interaktif)
   const [readingAnswer, setReadingAnswer] = useState<string | null>(null);
@@ -62,7 +70,7 @@ const LearningPage: React.FC = () => {
     }
   }, []);
 
-  // --- LOGIKA RESPON AI ---
+  // --- LOGIKA RESPON AI (DENGAN KEYWORDS DARI USER) ---
   const handleUserSpeak = (text: string) => {
     setMessages(prev => [...prev, { id: Date.now(), sender: 'user', text }]);
     setXp(prev => prev + 50);
@@ -73,50 +81,63 @@ const LearningPage: React.FC = () => {
       const lowerText = text.toLowerCase().trim();
       let aiResponse = "";
 
-      const randomPraises = [
-        "That's a great point! Your sentence structure is improving.",
-        "Awesome! Your English pronunciation is getting so much better.",
-        "I understand exactly what you mean. Keep going!",
-        "Very well said! Try to use more vocabulary like that.",
-        "Good job! The more you practice, the more fluent you will become."
-      ];
-
-      // Kategori Sapaan
-      if (lowerText.includes("hello") || lowerText.includes("hi") || lowerText.includes("hai") || lowerText.includes("morning")) {
-        aiResponse = "Hello there! I'm glad to hear your voice. Are we focusing on vocabulary, grammar, or just casual chat today?";
-      } 
-      // Kategori Hobi & Hiburan
-      else if (lowerText.includes("hobby") || lowerText.includes("game") || lowerText.includes("music") || lowerText.includes("movie")) {
-        aiResponse = "Talking about hobbies is always fun! What is your absolute favorite genre of music or movies?";
-      } 
-      // Kategori Makanan
-      else if (lowerText.includes("food") || lowerText.includes("eat") || lowerText.includes("hungry") || lowerText.includes("makan")) {
-        aiResponse = "Oh, food is a great topic! Do you prefer cooking at home or eating out at restaurants?";
-      } 
-      // Kategori Cuaca & Lingkungan
-      else if (lowerText.includes("weather") || lowerText.includes("rain") || lowerText.includes("hot") || lowerText.includes("hujan")) {
-        aiResponse = "The weather can really affect our mood. How is the weather in your city right now?";
-      } 
-      // Kategori Liburan
-      else if (lowerText.includes("travel") || lowerText.includes("trip") || lowerText.includes("holiday") || lowerText.includes("liburan")) {
-        aiResponse = "Traveling opens up the mind! If you could visit any country in the world, where would you go?";
-      } 
-      // Kategori Pekerjaan & Belajar
-      else if (lowerText.includes("work") || lowerText.includes("job") || lowerText.includes("study") || lowerText.includes("learn")) {
-        aiResponse = "That sounds like a productive day! Consistency in learning and working always pays off.";
-      } 
-      // Kategori Perasaan
-      else if (lowerText.includes("happy") || lowerText.includes("sad") || lowerText.includes("tired") || lowerText.includes("capek")) {
-        aiResponse = "I hear you. It's totally normal to feel that way. Remember to take a break if you need one!";
-      } 
-      // Kategori Pendek
-      else if (lowerText.length < 15) {
-        aiResponse = "That's interesting! Could you tell me a little bit more about that with a longer sentence?";
-      } 
-      // Fallback
-      else {
-        const randomIndex = Math.floor(Math.random() * randomPraises.length);
-        aiResponse = randomPraises[randomIndex];
+      // CEK BAHASA WEBSITE SAAT INI
+      if (i18n.language === 'id') {
+        // ==========================================
+        // MODE ID: Pengguna berbahasa Indonesia, mencari kata Inggris
+        // Keywords: halo, nama, belajar, makan, musik, liburan, senang, sedih, sekolah, kerja
+        // ==========================================
+        if (lowerText.includes("halo")) {
+          aiResponse = "Halo! Saya Tutor AI Henny. Kosakata bahasa Inggris apa yang ingin kamu pelajari hari ini?";
+        } else if (lowerText.includes("nama")) {
+          aiResponse = "Bahasa Inggris dari 'nama' adalah 'Name'. Contoh kalimat: My name is Dimas.";
+        } else if (lowerText.includes("belajar")) {
+          aiResponse = "Bahasa Inggris dari 'belajar' adalah 'Study' atau 'Learn'. Coba ucapkan: I want to study.";
+        } else if (lowerText.includes("makan")) {
+          aiResponse = "Bahasa Inggris untuk 'makan' adalah 'Eat', dan makanan adalah 'Food'.";
+        } else if (lowerText.includes("musik")) {
+          aiResponse = "Bahasa Inggrisnya 'musik' adalah 'Music'. Pelafalannya mirip, hanya berbeda penulisan!";
+        } else if (lowerText.includes("liburan")) {
+          aiResponse = "Liburan dalam bahasa Inggris bisa disebut 'Holiday' atau 'Vacation'.";
+        } else if (lowerText.includes("senang")) {
+          aiResponse = "Bahasa Inggris dari 'senang' adalah 'Happy'. Contoh: I am happy today!";
+        } else if (lowerText.includes("sedih")) {
+          aiResponse = "Bahasa Inggris dari 'sedih' adalah 'Sad'. Jangan sedih, mari terus belajar!";
+        } else if (lowerText.includes("sekolah")) {
+          aiResponse = "'Sekolah' dalam bahasa Inggris adalah 'School'. Coba ucapkan: S-k-u-l.";
+        } else if (lowerText.includes("kerja")) {
+          aiResponse = "Bahasa Inggrisnya 'kerja' adalah 'Work'. Contoh: I go to work.";
+        } else {
+          aiResponse = "Maaf, aku belum menangkap kata tersebut. Coba tanyakan kata dasar seperti 'makan', 'sekolah', atau 'senang'.";
+        }
+      } else {
+        // ==========================================
+        // MODE EN: Pengguna berbahasa Inggris, mencari kata Indonesia
+        // Keywords: hello, hi, name, study, food, music, travel, happy, sad, school, work
+        // ==========================================
+        if (lowerText.includes("hello") || lowerText.includes("hi")) {
+          aiResponse = "Hello! I am Henny, your AI Tutor. What Indonesian vocabulary would you like to learn today?";
+        } else if (lowerText.includes("name")) {
+          aiResponse = "The Indonesian word for 'name' is 'Nama'. Example: Nama saya Dimas.";
+        } else if (lowerText.includes("study")) {
+          aiResponse = "The Indonesian word for 'study' is 'Belajar'. Try saying: Saya ingin belajar.";
+        } else if (lowerText.includes("food")) {
+          aiResponse = "The Indonesian word for 'food' is 'Makanan', and to eat is 'Makan'.";
+        } else if (lowerText.includes("music")) {
+          aiResponse = "The Indonesian word for 'music' is 'Musik'. It sounds very similar!";
+        } else if (lowerText.includes("travel")) {
+          aiResponse = "To travel or go on a holiday in Indonesian is 'Liburan'.";
+        } else if (lowerText.includes("happy")) {
+          aiResponse = "The Indonesian word for 'happy' is 'Senang'. Example: Saya merasa senang!";
+        } else if (lowerText.includes("sad")) {
+          aiResponse = "The Indonesian word for 'sad' is 'Sedih'. Don't be sad, let's keep learning!";
+        } else if (lowerText.includes("school")) {
+          aiResponse = "The Indonesian word for 'school' is 'Sekolah'. Try saying: Se-ko-lah.";
+        } else if (lowerText.includes("work")) {
+          aiResponse = "The Indonesian word for 'work' is 'Kerja'. Example: Saya pergi kerja.";
+        } else {
+          aiResponse = "Sorry, I didn't quite catch that. Try asking for basic words like 'study', 'food', or 'happy'.";
+        }
       }
 
       setMessages(prev => [...prev, { id: Date.now() + 1, sender: 'ai', text: aiResponse }]);
@@ -138,7 +159,7 @@ const LearningPage: React.FC = () => {
     }
   };
 
-  // --- KOMPONEN IKON SVG (Pengganti Emoji) ---
+  // --- KOMPONEN IKON SVG ---
   const RobotIcon = () => (
     <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 md:w-6 md:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="8" width="16" height="12" rx="2"></rect><path d="M12 8V4H8"></path><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg>
   );
@@ -168,7 +189,7 @@ const LearningPage: React.FC = () => {
               ========================================= */}
           <aside className="hidden lg:block lg:col-span-1">
             <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-slate-100 sticky top-28">
-              <h3 className="font-extrabold text-slate-800 text-lg mb-4">Modul Belajar</h3>
+              <h3 className="font-extrabold text-slate-800 text-lg mb-4">{t('module_title')}</h3>
               
               <nav className="flex flex-col gap-2">
                 <button 
@@ -177,7 +198,7 @@ const LearningPage: React.FC = () => {
                     activeModule === 'percakapan' ? 'bg-cyan-50 text-[#007074] border-cyan-100 shadow-sm' : 'text-slate-500 hover:bg-slate-50 border-transparent'
                   }`}
                 >
-                  <MicIcon /> Percakapan
+                  <MicIcon /> {t('mod_conversation')}
                 </button>
                 <button 
                   onClick={() => setActiveModule('membaca')}
@@ -185,7 +206,7 @@ const LearningPage: React.FC = () => {
                     activeModule === 'membaca' ? 'bg-cyan-50 text-[#007074] border-cyan-100 shadow-sm' : 'text-slate-500 hover:bg-slate-50 border-transparent'
                   }`}
                 >
-                  <BookIcon /> Membaca
+                  <BookIcon /> {t('mod_reading')}
                 </button>
                 <button 
                   onClick={() => setActiveModule('mendengarkan')}
@@ -193,20 +214,20 @@ const LearningPage: React.FC = () => {
                     activeModule === 'mendengarkan' ? 'bg-cyan-50 text-[#007074] border-cyan-100 shadow-sm' : 'text-slate-500 hover:bg-slate-50 border-transparent'
                   }`}
                 >
-                  <HeadphoneIcon /> Mendengarkan 
+                  <HeadphoneIcon /> {t('mod_listening')} 
                 </button>
               </nav>
 
               <div className="mt-8 pt-6 border-t border-slate-100">
-                <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">Progres Anda</h4>
+                <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">{t('progress_title')}</h4>
                 
                 <div className="bg-gradient-to-r from-orange-400 to-rose-500 rounded-xl p-4 text-white shadow-md shadow-orange-500/20 flex items-center justify-between mb-3">
-                  <span className="font-bold text-sm flex items-center gap-2"><FireIcon /> Streak Harian</span>
+                  <span className="font-bold text-sm flex items-center gap-2"><FireIcon /> {t('streak_daily')}</span>
                   <span className="font-extrabold text-xl">{streak}</span>
                 </div>
                 
                 <div className="bg-gradient-to-r from-cyan-400 to-[#007074] rounded-xl p-4 text-white shadow-md shadow-teal-500/20 flex items-center justify-between">
-                  <span className="font-bold text-sm flex items-center gap-2"><LightningIcon /> Total XP</span>
+                  <span className="font-bold text-sm flex items-center gap-2"><LightningIcon /> {t('total_xp')}</span>
                   <span className="font-extrabold text-xl transition-all">{xp}</span>
                 </div>
               </div>
@@ -228,14 +249,14 @@ const LearningPage: React.FC = () => {
                 </div>
                 <div>
                   <h2 className="font-extrabold text-slate-800 text-lg leading-tight">
-                    {activeModule === 'percakapan' && 'Tutor Percakapan AI'}
-                    {activeModule === 'membaca' && 'Pemahaman Membaca'}
-                    {activeModule === 'mendengarkan' && 'Latihan Mendengarkan'}
+                    {activeModule === 'percakapan' && t('ai_tutor_header')}
+                    {activeModule === 'membaca' && t('reading_header')}
+                    {activeModule === 'mendengarkan' && t('listening_header')}
                   </h2>
                   <p className="text-xs font-bold text-slate-400 mt-0.5">
-                    {activeModule === 'percakapan' && <span className="text-emerald-500 flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Terhubung & Siap</span>}
-                    {activeModule === 'membaca' && 'Artikel: Kebiasaan Sukses'}
-                    {activeModule === 'mendengarkan' && 'Audio: Pesan di Stasiun'}
+                    {activeModule === 'percakapan' && <span className="text-emerald-500 flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> {t('status_ready')}</span>}
+                    {activeModule === 'membaca' && 'Article: The Morning Routine'}
+                    {activeModule === 'mendengarkan' && 'Audio: Station Announcement'}
                   </p>
                 </div>
               </div>
@@ -253,14 +274,14 @@ const LearningPage: React.FC = () => {
                 <button 
                   key={mod}
                   onClick={() => setActiveModule(mod as any)}
-                  className={`shrink-0 flex items-center gap-2 px-5 py-3.5 text-sm font-bold transition-all border-b-[3px] capitalize ${
+                  className={`shrink-0 flex items-center gap-2 px-5 py-3.5 text-sm font-bold transition-all border-b-[3px] ${
                     activeModule === mod ? 'border-[#007074] text-[#007074] bg-cyan-50/50' : 'border-transparent text-slate-400 hover:text-slate-600'
                   }`}
                 >
                   {mod === 'percakapan' && <MicIcon />}
                   {mod === 'membaca' && <BookIcon />}
                   {mod === 'mendengarkan' && <HeadphoneIcon />}
-                  {mod}
+                  {mod === 'percakapan' ? t('mod_conversation') : (mod === 'membaca' ? t('mod_reading') : t('mod_listening'))}
                 </button>
               ))}
             </div>
@@ -304,7 +325,7 @@ const LearningPage: React.FC = () => {
 
                 <div className="bg-white p-4 lg:p-6 border-t border-slate-100 flex flex-col items-center justify-center relative shrink-0">
                   <p className={`text-xs font-bold transition-colors absolute top-4 ${isRecording ? 'text-red-500 animate-pulse' : 'text-slate-400'}`}>
-                    {isRecording ? "Mendengarkan suara Anda..." : "Tekan mikrofon untuk berbicara."}
+                    {isRecording ? t('mic_listening') : t('mic_idle')}
                   </p>
                   
                   <div className="mt-8 mb-2 relative">
@@ -336,7 +357,7 @@ const LearningPage: React.FC = () => {
               <div className="flex-1 overflow-y-auto p-4 lg:p-8 bg-slate-50/50">
                 <div className="max-w-2xl mx-auto">
                   <div className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-200 mb-8">
-                    <span className="bg-cyan-100 text-[#007074] text-[10px] font-extrabold px-3 py-1 rounded-md uppercase tracking-wider mb-4 inline-block">Artikel Pemula</span>
+                    <span className="bg-cyan-100 text-[#007074] text-[10px] font-extrabold px-3 py-1 rounded-md uppercase tracking-wider mb-4 inline-block">{t('reading_tag')}</span>
                     <h3 className="text-2xl font-extrabold text-slate-800 mb-4">The Morning Routine</h3>
                     <p className="text-slate-600 leading-relaxed font-medium mb-4 text-sm md:text-base">
                       Every <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="pagi">morning</span>, John wakes up at 6 AM. He drinks a glass of <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="air">water</span> and goes for a short run. After his run, he takes a shower and prepares <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="sarapan">breakfast</span>. 
@@ -346,11 +367,10 @@ const LearningPage: React.FC = () => {
                     </p>
                   </div>
 
-                  {/* Kuis Membaca */}
                   <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
                     <h4 className="font-extrabold text-slate-800 mb-4 flex items-center gap-2">
                       <svg className="w-5 h-5 text-orange-500" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-                      Kuis Pemahaman
+                      {t('quiz_reading_title')}
                     </h4>
                     <p className="text-sm font-bold text-slate-600 mb-4">What does John do immediately after waking up?</p>
                     <div className="space-y-3">
@@ -373,7 +393,7 @@ const LearningPage: React.FC = () => {
                     </div>
                     {readingAnswer && (
                       <p className={`mt-4 text-sm font-bold ${readingAnswer === 'He drinks a glass of water.' ? 'text-green-600' : 'text-red-500'}`}>
-                        {readingAnswer === 'He drinks a glass of water.' ? 'Jawaban Benar! (+10 XP)' : 'Jawaban Kurang Tepat. Coba lagi!'}
+                        {readingAnswer === 'He drinks a glass of water.' ? t('quiz_reading_correct') : t('quiz_reading_wrong')}
                       </p>
                     )}
                   </div>
@@ -388,7 +408,6 @@ const LearningPage: React.FC = () => {
               <div className="flex-1 overflow-y-auto p-4 lg:p-8 bg-slate-50/50">
                 <div className="max-w-xl mx-auto">
                   
-                  {/* Audio Player UI */}
                   <div className="bg-[#003B40] rounded-[2rem] p-6 md:p-8 shadow-xl text-white mb-8 relative overflow-hidden">
                     <div className="absolute top-0 right-0 w-32 h-32 bg-cyan-500 rounded-full blur-[60px] opacity-20 pointer-events-none"></div>
                     <div className="flex flex-col items-center text-center">
@@ -396,9 +415,8 @@ const LearningPage: React.FC = () => {
                         <HeadphoneIcon />
                       </div>
                       <h3 className="text-xl font-extrabold mb-1">Announcement at the Station</h3>
-                      <p className="text-xs font-medium text-cyan-200 mb-8">Audio Duration: 0:45</p>
+                      <p className="text-xs font-medium text-cyan-200 mb-8">{t('audio_duration')}: 0:45</p>
                       
-                      {/* Play Button & Progress */}
                       <div className="w-full flex items-center gap-4">
                         <button 
                           onClick={() => setIsPlayingAudio(!isPlayingAudio)}
@@ -418,13 +436,12 @@ const LearningPage: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Transcript Toggle */}
                   <div className="mb-8">
                     <button 
                       onClick={() => setShowTranscript(!showTranscript)}
                       className="text-sm font-bold text-[#007074] hover:underline flex items-center gap-2 mx-auto"
                     >
-                      {showTranscript ? 'Sembunyikan Transkrip' : 'Tampilkan Transkrip'}
+                      {showTranscript ? t('btn_hide_transcript') : t('btn_show_transcript')}
                     </button>
                     
                     {showTranscript && (
@@ -436,11 +453,10 @@ const LearningPage: React.FC = () => {
                     )}
                   </div>
 
-                  {/* Kuis Mendengarkan */}
                   <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
                     <h4 className="font-extrabold text-slate-800 mb-4 flex items-center gap-2">
                       <svg className="w-5 h-5 text-orange-500" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-                      Kuis Pendengaran
+                      {t('quiz_listening_title')}
                     </h4>
                     <p className="text-sm font-bold text-slate-600 mb-4">At which platform is the train arriving?</p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -463,7 +479,7 @@ const LearningPage: React.FC = () => {
                     </div>
                     {listeningAnswer && (
                       <p className={`mt-4 text-center text-sm font-bold ${listeningAnswer === 'Platform 4' ? 'text-green-600' : 'text-red-500'}`}>
-                        {listeningAnswer === 'Platform 4' ? 'Tepat Sekali! (+15 XP)' : 'Kurang Tepat. Coba dengarkan lagi.'}
+                        {listeningAnswer === 'Platform 4' ? t('quiz_listening_correct') : t('quiz_listening_wrong')}
                       </p>
                     )}
                   </div>

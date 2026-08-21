@@ -1,58 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-
-// --- DATA DUMMY ---
-const forumPosts = [
-  {
-    id: 1,
-    title: "Tips Cepat Paham 16 Tenses Bahasa Inggris?",
-    tag: "Tips Belajar",
-    tagColor: "bg-cyan-100 text-[#007074]",
-    author: "Elena Putri",
-    time: "2 jam yang lalu",
-    content: "Halo semuanya! Saya sering tertukar antara Present Perfect dan Past Simple saat berbicara. Apakah ada yang punya jembatan keledai atau trik khusus untuk mengingatnya dengan cepat? Terima kasih!",
-    replies: 32,
-    views: "1.2k",
-    upvotes: 124,
-    isPinned: false
-  },
-  {
-    id: 2,
-    title: "Perkenalan Diri! Sambut Mahasiswa RPL Angkatan '24",
-    tag: "Perkenalan",
-    tagColor: "bg-amber-100 text-amber-700",
-    author: "Admin Sistem",
-    time: "1 hari yang lalu",
-    content: "Selamat datang di Kampus Global Hennesey! Yuk, balas thread ini dengan asal kota kalian, bahasa apa yang sedang dipelajari, dan apa makanan lokal favorit kalian. Mari bangun koneksi yang solid!",
-    replies: 450,
-    views: "5.2k",
-    upvotes: 890,
-    isPinned: true
-  },
-  {
-    id: 3,
-    title: "Mencari Partner Ngobrol: Indonesia - Inggris",
-    tag: "Tukar Bahasa",
-    tagColor: "bg-indigo-100 text-indigo-700",
-    author: "Kevin S.",
-    time: "4 jam yang lalu",
-    content: "Hai! Saya sedang mencari native speaker atau teman yang jago bahasa Inggris untuk berlatih speaking via voice note. Saya bisa bantu kalian belajar bahasa Indonesia baku atau bahasa gaul sehari-hari!",
-    replies: 15,
-    views: 850,
-    upvotes: 89,
-    isPinned: false
-  }
-];
-
-const topUsers = [
-  { id: 1, name: "Maria S.", sub: "Denpasar • Level 42", xp: "18.5k XP", rank: "1", rankColor: "text-amber-500 font-black" },
-  { id: 2, name: "Budi T.", sub: "Bandung • Level 40", xp: "14.8k XP", rank: "2", rankColor: "text-slate-400 font-black" },
-  { id: 3, name: "Chloe D.", sub: "Jakarta • Level 38", xp: "12.1k XP", rank: "3", rankColor: "text-orange-600 font-black" }
-];
-
-const categories = ["Semua Topik", "Tukar Bahasa", "Tips Belajar", "Perkenalan"];
-
-type Post = typeof forumPosts[0];
+import { useTranslation } from 'react-i18next'; // LOGIKA BARU: Import Hook
 
 // --- KOMPONEN IKON SVG ---
 const HomeIcon = () => <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>;
@@ -66,15 +14,82 @@ const VoiceIcon = () => <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h
 const PlusIcon = () => <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>;
 const TrophyIcon = () => <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>;
 
-
 const CommunityPage: React.FC = () => {
-  const [activeFilter, setActiveFilter] = useState("Semua Topik");
+  const { t, i18n } = useTranslation(); // LOGIKA BARU
+  const isEn = i18n.language === 'en'; // Cek jika bahasa saat ini adalah Inggris
+  
+  // Gunakan Index (Angka) untuk filter, bukan teks, agar terjemahan tidak merusak tab aktif
+  const [activeFilterIndex, setActiveFilterIndex] = useState(0); 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  
+  const categories = [
+    isEn ? "All Topics" : "Semua Topik",
+    isEn ? "Language Exchange" : "Tukar Bahasa",
+    isEn ? "Study Tips" : "Tips Belajar",
+    isEn ? "Introductions" : "Perkenalan"
+  ];
+
+  // Data Dummy Dinamis
+  const forumPosts = [
+    {
+      id: 1,
+      title: isEn ? "Quick Tips to Understand 16 English Tenses?" : "Tips Cepat Paham 16 Tenses Bahasa Inggris?",
+      categoryIndex: 2, // 2 = Tips Belajar
+      tagColor: "bg-cyan-100 text-[#007074]",
+      author: "Elena Putri",
+      time: isEn ? "2 hours ago" : "2 jam yang lalu",
+      content: isEn 
+        ? "Hello everyone! I often mix up Present Perfect and Past Simple when speaking. Does anyone have a mnemonic or a special trick to remember them quickly? Thank you!" 
+        : "Halo semuanya! Saya sering tertukar antara Present Perfect dan Past Simple saat berbicara. Apakah ada yang punya jembatan keledai atau trik khusus untuk mengingatnya dengan cepat? Terima kasih!",
+      replies: 32,
+      views: "1.2k",
+      upvotes: 124,
+      isPinned: false
+    },
+    {
+      id: 2,
+      title: isEn ? "Introductions! Welcome Class of '24" : "Perkenalan Diri! Sambut Mahasiswa RPL Angkatan '24",
+      categoryIndex: 3, // 3 = Perkenalan
+      tagColor: "bg-amber-100 text-amber-700",
+      author: "Admin Sistem",
+      time: isEn ? "1 day ago" : "1 hari yang lalu",
+      content: isEn 
+        ? "Welcome to the Hennesey Global Campus! Let's reply to this thread with your hometown, the language you are learning, and your favorite local food. Let's build solid connections!" 
+        : "Selamat datang di Kampus Global Hennesey! Yuk, balas thread ini dengan asal kota kalian, bahasa apa yang sedang dipelajari, dan apa makanan lokal favorit kalian. Mari bangun koneksi yang solid!",
+      replies: 450,
+      views: "5.2k",
+      upvotes: 890,
+      isPinned: true
+    },
+    {
+      id: 3,
+      title: isEn ? "Looking for a Speaking Partner: ID - EN" : "Mencari Partner Ngobrol: Indonesia - Inggris",
+      categoryIndex: 1, // 1 = Tukar Bahasa
+      tagColor: "bg-indigo-100 text-indigo-700",
+      author: "Kevin S.",
+      time: isEn ? "4 hours ago" : "4 jam yang lalu",
+      content: isEn 
+        ? "Hi! I am looking for a native speaker or someone good at English to practice speaking via voice notes. I can help you learn formal or slang Indonesian in return!" 
+        : "Hai! Saya sedang mencari native speaker atau teman yang jago bahasa Inggris untuk berlatih speaking via voice note. Saya bisa bantu kalian belajar bahasa Indonesia baku atau bahasa gaul sehari-hari!",
+      replies: 15,
+      views: 850,
+      upvotes: 89,
+      isPinned: false
+    }
+  ];
+
+  type Post = typeof forumPosts[0];
   const [selectedPost, setSelectedPost] = useState<Post | null>(null);
 
-  // LOGIKA SORTING & FILTER (Pin selalu di atas)
+  const topUsers = [
+    { id: 1, name: "Maria S.", sub: "Denpasar • Level 42", xp: "18.5k XP", rank: "1", rankColor: "text-amber-500 font-black" },
+    { id: 2, name: "Budi T.", sub: "Bandung • Level 40", xp: "14.8k XP", rank: "2", rankColor: "text-slate-400 font-black" },
+    { id: 3, name: "Chloe D.", sub: "Jakarta • Level 38", xp: "12.1k XP", rank: "3", rankColor: "text-orange-600 font-black" }
+  ];
+
+  // LOGIKA SORTING & FILTER Dinamis
   const filteredPosts = forumPosts
-    .filter(post => activeFilter === "Semua Topik" ? true : post.tag === activeFilter)
+    .filter(post => activeFilterIndex === 0 ? true : post.categoryIndex === activeFilterIndex)
     .sort((a, b) => Number(b.isPinned) - Number(a.isPinned));
 
   return (
@@ -83,11 +98,9 @@ const CommunityPage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           
           {/* =========================================
-              SIDEBAR KIRI (NAVIGASI & RUANG SUARA)
+              SIDEBAR KIRI
               ========================================= */}
           <aside className="hidden lg:flex lg:col-span-3 flex-col gap-6">
-            
-            {/* Profil & Navigasi Utama */}
             <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-slate-100 hover:shadow-md transition-shadow duration-300">
               <div className="flex items-center gap-4 mb-8">
                 <div className="relative shrink-0">
@@ -96,29 +109,28 @@ const CommunityPage: React.FC = () => {
                 </div>
                 <div>
                   <h3 className="font-extrabold text-slate-800 text-sm leading-tight">Agung Dimas</h3>
-                  <p className="text-[11px] text-slate-400 font-bold mt-0.5">Penjelajah Pemula</p>
+                  <p className="text-[11px] text-slate-400 font-bold mt-0.5">{isEn ? 'Beginner Explorer' : 'Penjelajah Pemula'}</p>
                 </div>
               </div>
               
               <nav className="w-full flex flex-col gap-2 mb-2">
                 <Link to="/" className="flex items-center gap-3 px-4 py-3 text-sm font-bold text-slate-500 hover:bg-slate-50 hover:text-[#007074] rounded-xl transition-all">
-                  <HomeIcon /> Beranda
+                  <HomeIcon /> {t('nav_home')}
                 </Link>
                 <Link to="/learning" className="flex items-center gap-3 px-4 py-3 text-sm font-bold text-slate-500 hover:bg-slate-50 hover:text-[#007074] rounded-xl transition-all">
-                  <BookIcon /> Ruang Belajar
+                  <BookIcon /> {t('nav_learning')}
                 </Link>
                 <div className="flex items-center gap-3 px-4 py-3 text-sm font-extrabold text-[#007074] bg-cyan-50 border border-cyan-100/50 rounded-xl transition-all shadow-sm">
-                  <UsersIcon /> Komunitas
+                  <UsersIcon /> {t('nav_community')}
                 </div>
               </nav>
             </div>
 
-            {/* Fitur Baru: Ruang Suara Aktif */}
             <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-slate-100 relative overflow-hidden">
               <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-400 to-teal-500"></div>
               <div className="flex items-center justify-between mb-5 mt-1">
                 <h3 className="font-extrabold text-slate-800 text-sm flex items-center gap-2">
-                  <VoiceIcon /> Ruang Suara
+                  <VoiceIcon /> {t('voice_room')}
                 </h3>
                 <span className="flex h-2.5 w-2.5">
                   <span className="animate-ping absolute inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 opacity-75"></span>
@@ -135,7 +147,7 @@ const CommunityPage: React.FC = () => {
                       <img className="w-6 h-6 rounded-full border-2 border-white" src="https://api.dicebear.com/7.x/avataaars/svg?seed=B" alt="user" />
                       <div className="w-6 h-6 rounded-full border-2 border-white bg-slate-100 flex items-center justify-center text-[8px] font-bold text-slate-500">+4</div>
                     </div>
-                    <span className="text-[10px] font-bold text-slate-400 ml-auto group-hover:text-[#007074]">Gabung</span>
+                    <span className="text-[10px] font-bold text-slate-400 ml-auto group-hover:text-[#007074]">{t('btn_join')}</span>
                   </div>
                 </div>
                 
@@ -146,7 +158,7 @@ const CommunityPage: React.FC = () => {
                       <img className="w-6 h-6 rounded-full border-2 border-white" src="https://api.dicebear.com/7.x/avataaars/svg?seed=C" alt="user" />
                       <img className="w-6 h-6 rounded-full border-2 border-white" src="https://api.dicebear.com/7.x/avataaars/svg?seed=D" alt="user" />
                     </div>
-                    <span className="text-[10px] font-bold text-slate-400 ml-auto group-hover:text-[#007074]">Gabung</span>
+                    <span className="text-[10px] font-bold text-slate-400 ml-auto group-hover:text-[#007074]">{t('btn_join')}</span>
                   </div>
                 </div>
               </div>
@@ -158,29 +170,26 @@ const CommunityPage: React.FC = () => {
               ========================================= */}
           <main className="col-span-1 lg:col-span-6 flex flex-col">
             
-            {/* Area Header & Tombol Topik */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-8 gap-4 bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100">
               <div>
-                <h1 className="text-2xl font-extrabold text-[#003B40] tracking-tight">Ruang Diskusi</h1>
-                <p className="text-slate-500 text-xs mt-1.5 font-medium">Terkoneksi dan belajar bersama pelajar global.</p>
+                <h1 className="text-2xl font-extrabold text-[#003B40] tracking-tight">{t('comm_title')}</h1>
+                <p className="text-slate-500 text-xs mt-1.5 font-medium">{t('comm_subtitle')}</p>
               </div>
-              
               <button 
                 onClick={() => setIsModalOpen(true)}
                 className="bg-[#007074] hover:bg-[#005C60] text-white font-extrabold px-5 py-3 rounded-xl text-sm shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all self-start sm:self-auto active:scale-95 flex items-center gap-2"
               >
-                <PlusIcon /> Topik Baru
+                <PlusIcon /> {t('btn_new_topic')}
               </button>
             </div>
 
-            {/* Filter Pills Dinamis */}
             <div className="flex flex-wrap gap-2.5 mb-8">
-              {categories.map((category) => (
+              {categories.map((category, index) => (
                 <button 
-                  key={category}
-                  onClick={() => setActiveFilter(category)}
+                  key={index}
+                  onClick={() => setActiveFilterIndex(index)}
                   className={`px-5 py-2 rounded-xl text-xs font-extrabold transition-all duration-300 shadow-sm ${
-                    activeFilter === category 
+                    activeFilterIndex === index 
                       ? "bg-[#003B40] text-white border-transparent" 
                       : "bg-white border border-slate-200 text-slate-500 hover:text-[#007074] hover:border-[#007074] hover:bg-cyan-50/30"
                   }`}
@@ -190,7 +199,6 @@ const CommunityPage: React.FC = () => {
               ))}
             </div>
 
-            {/* Area Kartu Forum */}
             <div className="flex flex-col gap-5">
               {filteredPosts.length > 0 ? (
                 filteredPosts.map((post) => (
@@ -199,27 +207,24 @@ const CommunityPage: React.FC = () => {
                     onClick={() => setSelectedPost(post)}
                     className="bg-white rounded-[1.5rem] p-6 shadow-sm border border-slate-100 hover:border-cyan-200 hover:shadow-lg transition-all duration-300 relative group cursor-pointer"
                   >
-                    {/* Pita Khusus Pinned Post */}
                     {post.isPinned && (
                       <div className="absolute top-0 right-6 bg-amber-400 text-white text-[9px] font-black px-2 py-1 rounded-b-md flex items-center gap-1 shadow-sm">
-                        <PinIcon /> DISEMATKAN
+                        <PinIcon /> {t('pinned')}
                       </div>
                     )}
 
                     <div className="flex items-start gap-4">
-                      {/* Tombol Upvote (Gaya Reddit/StackOverflow) */}
                       <div className="hidden sm:flex flex-col items-center bg-slate-50 group-hover:bg-cyan-50/50 rounded-xl p-2 border border-slate-100 min-w-[48px] shrink-0 transition-colors">
                         <span className="text-slate-400 group-hover:text-[#007074] transition-colors mb-1"><UpvoteIcon /></span>
                         <span className="font-extrabold text-slate-700 text-xs">{post.upvotes}</span>
                       </div>
 
-                      {/* Konten Postingan */}
                       <div className="flex-1">
                         <div className="flex flex-wrap items-center gap-2 mb-3">
                           <span className={`text-[9px] uppercase tracking-widest font-extrabold px-2.5 py-1 rounded-md ${post.tagColor}`}>
-                            {post.tag}
+                            {categories[post.categoryIndex]}
                           </span>
-                          <span className="text-[11px] text-slate-400 font-bold">Oleh <span className="text-slate-600">{post.author}</span> • {post.time}</span>
+                          <span className="text-[11px] text-slate-400 font-bold">{t('by')} <span className="text-slate-600">{post.author}</span> • {post.time}</span>
                         </div>
                         
                         <h3 className="font-extrabold text-slate-800 text-lg leading-snug mb-3 group-hover:text-[#007074] transition-colors pr-8">
@@ -230,13 +235,12 @@ const CommunityPage: React.FC = () => {
                           {post.content}
                         </p>
                         
-                        {/* Footer Kartu */}
                         <div className="flex items-center gap-6 text-slate-400 text-xs font-extrabold">
                           <div className="flex items-center gap-1.5 group-hover:text-[#007074] transition-colors">
-                            <MessageIcon /> {post.replies} Balasan
+                            <MessageIcon /> {post.replies} {t('replies')}
                           </div>
                           <div className="flex items-center gap-1.5">
-                            <EyeIcon /> {post.views} Dilihat
+                            <EyeIcon /> {post.views} {t('views')}
                           </div>
                         </div>
                       </div>
@@ -248,23 +252,21 @@ const CommunityPage: React.FC = () => {
                   <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center text-slate-300 mb-4">
                     <MessageIcon />
                   </div>
-                  <p className="text-slate-700 font-extrabold text-lg">Belum ada diskusi di sini</p>
-                  <p className="text-slate-400 text-sm mt-1 font-medium">Jadilah yang pertama memulai percakapan baru!</p>
+                  <p className="text-slate-700 font-extrabold text-lg">{t('no_discussion')}</p>
+                  <p className="text-slate-400 text-sm mt-1 font-medium">{t('be_the_first')}</p>
                 </div>
               )}
             </div>
           </main>
 
           {/* =========================================
-              SIDEBAR KANAN (LEADERBOARD & PROMO)
+              SIDEBAR KANAN (LEADERBOARD)
               ========================================= */}
           <aside className="col-span-1 lg:col-span-3 flex flex-col gap-6">
-            
-            {/* Peringkat Global */}
             <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-slate-100">
               <div className="flex justify-between items-center mb-6">
                 <h3 className="font-extrabold text-slate-800 text-sm flex items-center gap-2">
-                  <span className="text-amber-500"><TrophyIcon /></span> Top Kontributor
+                  <span className="text-amber-500"><TrophyIcon /></span> {t('top_contributors')}
                 </h3>
               </div>
               
@@ -277,7 +279,7 @@ const CommunityPage: React.FC = () => {
                       </div>
                       <div>
                         <h4 className="text-xs font-extrabold text-slate-800 leading-none mb-1 group-hover:text-[#007074] transition-colors">{user.name}</h4>
-                        <span className="text-[10px] font-bold text-slate-400">{user.sub}</span>
+                        <span className="text-[10px] font-bold text-slate-400">{isEn ? user.sub.replace('Level', 'Lvl') : user.sub}</span>
                       </div>
                     </div>
                     <div className="text-right flex flex-col items-end">
@@ -286,10 +288,9 @@ const CommunityPage: React.FC = () => {
                   </div>
                 ))}
               </div>
-              <Link to="/rank" className="block text-center mt-6 text-xs font-extrabold text-[#007074] hover:text-[#005C60] hover:underline transition-colors">Lihat Papan Peringkat</Link>
+              <Link to="/rank" className="block text-center mt-6 text-xs font-extrabold text-[#007074] hover:text-[#005C60] hover:underline transition-colors">{t('view_leaderboard')}</Link>
             </div>
 
-            {/* Kartu Promo Eksklusif bergaya Glassmorphism */}
             <div className="bg-gradient-to-br from-[#003B40] via-[#005C60] to-[#007074] rounded-[2rem] p-6 shadow-xl shadow-teal-900/20 text-white text-left relative overflow-hidden group cursor-pointer border border-cyan-800">
               <div className="absolute top-0 right-0 w-32 h-32 bg-cyan-400 opacity-20 blur-2xl rounded-full -mr-10 -mt-10 group-hover:scale-125 transition-transform duration-700"></div>
               
@@ -297,12 +298,12 @@ const CommunityPage: React.FC = () => {
                 <div className="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 flex items-center justify-center mb-4 text-cyan-300">
                   <VoiceIcon />
                 </div>
-                <h3 className="font-extrabold text-base mb-2 leading-snug">Jadwal Mabar Audio!</h3>
+                <h3 className="font-extrabold text-base mb-2 leading-snug">{t('promo_title')}</h3>
                 <p className="text-xs text-cyan-50/80 font-medium mb-6 leading-relaxed">
-                  Bergabung di sesi diskusi live dengan penutur asli setiap Sabtu pukul 19:00 WIB. Tingkatkan rasa percaya diri Anda sekarang.
+                  {t('promo_desc')}
                 </p>
                 <button className="w-full bg-white text-[#003B40] font-extrabold py-3 rounded-xl shadow-md hover:bg-cyan-50 active:scale-95 transition-all text-xs">
-                  Pasang Pengingat
+                  {t('btn_remind')}
                 </button>
               </div>
             </div>
@@ -317,7 +318,7 @@ const CommunityPage: React.FC = () => {
         <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[100] flex items-center justify-center p-4 transition-all opacity-100">
           <div className="bg-white w-full max-w-lg rounded-[2rem] p-8 shadow-2xl transform transition-all scale-100">
             <div className="flex justify-between items-center mb-6">
-              <h2 className="text-xl font-extrabold text-slate-800">Buat Topik Baru</h2>
+              <h2 className="text-xl font-extrabold text-slate-800">{t('modal_new_topic')}</h2>
               <button 
                 onClick={() => setIsModalOpen(false)}
                 className="w-8 h-8 flex items-center justify-center rounded-full bg-slate-100 hover:bg-rose-100 hover:text-rose-600 text-slate-500 transition-colors"
@@ -328,56 +329,39 @@ const CommunityPage: React.FC = () => {
             
             <div className="space-y-5">
               <div>
-                <label className="block text-xs font-extrabold text-slate-600 mb-2 uppercase tracking-wide">Judul Diskusi</label>
-                <input type="text" placeholder="Apa yang ingin Anda tanyakan atau bagikan?" className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-[#007074] focus:ring-2 focus:ring-cyan-100 outline-none transition-all placeholder:text-slate-300 font-medium text-slate-700 text-sm" />
+                <label className="block text-xs font-extrabold text-slate-600 mb-2 uppercase tracking-wide">{t('label_title')}</label>
+                <input type="text" placeholder={t('placeholder_title')} className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-[#007074] focus:ring-2 focus:ring-cyan-100 outline-none transition-all placeholder:text-slate-300 font-medium text-slate-700 text-sm" />
               </div>
               
-              {/* --- KATEGORI INPUT --- */}
               <div className="group relative">
                 <label className="block text-xs font-extrabold text-slate-500 mb-2 uppercase tracking-wide transition-colors duration-300 group-focus-within:text-[#007074]">
-                  Kategori
+                  {t('label_category')}
                 </label>
-                
                 <div className="relative">
-                  {/* Class 'appearance-none' akan menyembunyikan panah bawaan browser */}
                   <select 
                     defaultValue=""
                     className="w-full px-5 py-4 rounded-2xl border border-slate-200 hover:border-cyan-300 focus:border-[#007074] focus:ring-4 focus:ring-cyan-900/10 outline-none transition-all bg-slate-50 focus:bg-white font-medium text-slate-700 cursor-pointer text-sm appearance-none pr-12 shadow-sm"
                   >
-                    <option value="" disabled hidden>Pilih kategori diskusi...</option>
-                    <option value="Tukar Bahasa">Tukar Bahasa</option>
-                    <option value="Tips Belajar">Tips Belajar</option>
-                    <option value="Perkenalan">Perkenalan</option>
+                    <option value="" disabled hidden>{t('placeholder_category')}</option>
+                    <option value="1">{categories[1]}</option>
+                    <option value="2">{categories[2]}</option>
+                    <option value="3">{categories[3]}</option>
                   </select>
-                  
-                  {/* Ikon Panah (Caret) Kustom yang lebih elegan */}
                   <div className="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 group-focus-within:text-[#007074] group-hover:text-cyan-500 transition-colors duration-300">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                      <polyline points="6 9 12 15 18 9"></polyline>
-                    </svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                   </div>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-extrabold text-slate-600 mb-2 uppercase tracking-wide">Pesan Anda</label>
-                <textarea rows={4} placeholder="Ketik rincian pesan Anda di sini..." className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-[#007074] focus:ring-2 focus:ring-cyan-100 outline-none transition-all resize-none placeholder:text-slate-300 font-medium text-slate-700 text-sm"></textarea>
+                <label className="block text-xs font-extrabold text-slate-600 mb-2 uppercase tracking-wide">{t('label_message')}</label>
+                <textarea rows={4} placeholder={t('placeholder_message')} className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-[#007074] focus:ring-2 focus:ring-cyan-100 outline-none transition-all resize-none placeholder:text-slate-300 font-medium text-slate-700 text-sm"></textarea>
               </div>
             </div>
 
             <div className="mt-8 flex justify-end gap-3">
-              <button 
-                onClick={() => setIsModalOpen(false)}
-                className="px-6 py-3 font-extrabold text-slate-500 hover:bg-slate-100 hover:text-slate-700 rounded-xl transition-colors active:scale-95 text-sm"
-              >
-                Batal
-              </button>
-              <button 
-                onClick={() => setIsModalOpen(false)}
-                className="px-6 py-3 font-extrabold text-white bg-[#007074] hover:bg-[#005C60] rounded-xl transition-all shadow-md shadow-teal-900/20 active:scale-95 text-sm"
-              >
-                Kirim Topik
-              </button>
+              <button onClick={() => setIsModalOpen(false)} className="px-6 py-3 font-extrabold text-slate-500 hover:bg-slate-100 hover:text-slate-700 rounded-xl transition-colors active:scale-95 text-sm">{t('btn_cancel')}</button>
+              <button onClick={() => setIsModalOpen(false)} className="px-6 py-3 font-extrabold text-white bg-[#007074] hover:bg-[#005C60] rounded-xl transition-all shadow-md shadow-teal-900/20 active:scale-95 text-sm">{t('btn_submit')}</button>
             </div>
           </div>
         </div>
@@ -393,16 +377,11 @@ const CommunityPage: React.FC = () => {
             <div className="sticky top-0 bg-white/95 backdrop-blur-md border-b border-slate-100 p-6 z-10 flex justify-between items-start shrink-0">
               <div className="pr-8">
                 <span className={`text-[9px] uppercase tracking-widest font-extrabold px-2.5 py-1 rounded-md mb-3 inline-block ${selectedPost.tagColor}`}>
-                  {selectedPost.tag}
+                  {categories[selectedPost.categoryIndex]}
                 </span>
                 <h2 className="text-xl font-extrabold text-slate-800 leading-snug">{selectedPost.title}</h2>
               </div>
-              <button 
-                onClick={() => setSelectedPost(null)}
-                className="w-10 h-10 flex shrink-0 items-center justify-center rounded-full bg-slate-100 hover:bg-rose-100 hover:text-rose-600 text-slate-500 transition-colors"
-              >
-                ✕
-              </button>
+              <button onClick={() => setSelectedPost(null)} className="w-10 h-10 flex shrink-0 items-center justify-center rounded-full bg-slate-100 hover:bg-rose-100 hover:text-rose-600 text-slate-500 transition-colors">✕</button>
             </div>
             
             <div className="p-6 bg-white shrink-0">
@@ -415,21 +394,19 @@ const CommunityPage: React.FC = () => {
                   <span className="text-xs font-bold text-slate-400">{selectedPost.time}</span>
                 </div>
               </div>
-              <p className="text-slate-600 text-sm leading-relaxed whitespace-pre-wrap">
-                {selectedPost.content}
-              </p>
+              <p className="text-slate-600 text-sm leading-relaxed whitespace-pre-wrap">{selectedPost.content}</p>
               
               <div className="mt-8 flex gap-3 pt-6 border-t border-slate-50">
                 <button className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-50 hover:bg-cyan-50 hover:text-[#007074] hover:border-cyan-100 text-slate-500 font-extrabold text-xs transition-all border border-slate-100">
-                  <UpvoteIcon /> Dukung ({selectedPost.upvotes})
+                  <UpvoteIcon /> {t('btn_upvote')} ({selectedPost.upvotes})
                 </button>
               </div>
             </div>
 
             <div className="p-6 shrink-0">
               <h3 className="font-extrabold text-slate-800 text-sm mb-6 flex items-center gap-2">
-                <MessageIcon /> Balasan Terbaru 
-                <span className="text-[10px] font-bold text-[#007074] bg-cyan-100 px-2 py-0.5 rounded-full ml-1">3</span>
+                <MessageIcon /> {t('latest_replies')} 
+                <span className="text-[10px] font-bold text-[#007074] bg-cyan-100 px-2 py-0.5 rounded-full ml-1">2</span>
               </h3>
               
               <div className="flex flex-col gap-4">
@@ -440,10 +417,10 @@ const CommunityPage: React.FC = () => {
                   <div className="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm border border-slate-100 flex-1">
                     <div className="flex justify-between items-center mb-2">
                       <h5 className="font-extrabold text-xs text-slate-800">Ayu Pratiwi</h5>
-                      <span className="text-[10px] font-bold text-slate-400">1 jam lalu</span>
+                      <span className="text-[10px] font-bold text-slate-400">{isEn ? '1 hour ago' : '1 jam lalu'}</span>
                     </div>
                     <p className="text-sm text-slate-600 leading-relaxed font-medium">
-                      Coba biasakan menggunakan present perfect untuk pengalaman hidup (I have eaten) dan past simple untuk kejadian yang waktunya spesifik (I ate yesterday). Pasti lebih mudah!
+                      {isEn ? "Try to use the present perfect for life experiences (I have eaten) and the past simple for specific times (I ate yesterday). It's much easier!" : "Coba biasakan menggunakan present perfect untuk pengalaman hidup (I have eaten) dan past simple untuk kejadian yang waktunya spesifik (I ate yesterday). Pasti lebih mudah!"}
                     </p>
                   </div>
                 </div>
@@ -455,20 +432,19 @@ const CommunityPage: React.FC = () => {
                   <div className="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm border border-slate-100 flex-1">
                     <div className="flex justify-between items-center mb-2">
                       <h5 className="font-extrabold text-xs text-slate-800">Rama W.</h5>
-                      <span className="text-[10px] font-bold text-slate-400">45 menit lalu</span>
+                      <span className="text-[10px] font-bold text-slate-400">{isEn ? '45 minutes ago' : '45 menit lalu'}</span>
                     </div>
                     <p className="text-sm text-slate-600 leading-relaxed font-medium">
-                      Sama banget! Dulu aku juga bingung. Saran dari aku, mending latihan ngomong langsung sama Tutor AI Hennesey.
+                      {isEn ? "Totally agree! I used to be confused too. I recommend practicing directly with the Hennesey AI Tutor." : "Sama banget! Dulu aku juga bingung. Saran dari aku, mending latihan ngomong langsung sama Tutor AI Hennesey."}
                     </p>
                   </div>
                 </div>
               </div>
 
-              {/* Sticky Input di dalam Scroll */}
               <div className="mt-8 relative">
-                <input type="text" placeholder="Tulis balasan Anda..." className="w-full pl-5 pr-14 py-4 rounded-xl border border-slate-200 focus:border-[#007074] focus:ring-2 focus:ring-cyan-100 outline-none transition-all shadow-sm text-sm font-medium text-slate-700 bg-white" />
+                <input type="text" placeholder={t('placeholder_reply')} className="w-full pl-5 pr-14 py-4 rounded-xl border border-slate-200 focus:border-[#007074] focus:ring-2 focus:ring-cyan-100 outline-none transition-all shadow-sm text-sm font-medium text-slate-700 bg-white" />
                 <button className="absolute right-2 top-2 bottom-2 w-10 bg-[#007074] hover:bg-[#005C60] rounded-lg flex items-center justify-center text-white transition-colors shadow-sm">
-                  <UpvoteIcon /> {/* Digunakan sebagai panah kirim (dirotasi 90deg via CSS jika perlu, atau cukup begini) */}
+                  <UpvoteIcon /> 
                 </button>
               </div>
             </div>

@@ -89,14 +89,14 @@ const SignInPage: React.FC = () => {
               </div>
             </div>
             
-            <h2 className="text-3xl font-extrabold text-[#003B40] mb-2">Selamat Datang Kembali</h2>
-            <p className="text-slate-500 font-medium">Silakan masukkan detail Anda untuk masuk ke akun Hennesey.</p>
+            <h2 className="text-3xl font-extrabold text-[#003B40] mb-2">Welcome Back</h2>
+            <p className="text-slate-500 font-medium">Please enter your details to log in to your Hennessy account.</p>
           </div>
 
           {/* Form Input */}
           <form onSubmit={handleSignIn} className="space-y-6">
             <div>
-              <label className="block text-xs font-extrabold text-slate-700 mb-2 uppercase tracking-wide">Alamat Email</label>
+              <label className="block text-xs font-extrabold text-slate-700 mb-2 uppercase tracking-wide">Email Address</label>
               <input 
                 type="email" 
                 placeholder="nama@email.com" 
@@ -106,10 +106,10 @@ const SignInPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-extrabold text-slate-700 mb-2 uppercase tracking-wide">Kata Sandi</label>
+              <label className="block text-xs font-extrabold text-slate-700 mb-2 uppercase tracking-wide">Password</label>
               <input 
                 type="password" 
-                placeholder="Masukkan kata sandi Anda" 
+                placeholder="Enter your Password" 
                 className="w-full px-5 py-4 rounded-2xl border border-slate-200 focus:border-[#007074] focus:ring-4 focus:ring-cyan-900/10 outline-none transition-all bg-slate-50 focus:bg-white text-sm font-medium text-slate-800 placeholder:text-slate-400"
                 required
               />
@@ -119,10 +119,10 @@ const SignInPage: React.FC = () => {
             <div className="flex items-center justify-between mt-2">
               <label className="flex items-center gap-2 cursor-pointer group">
                 <input type="checkbox" className="w-4 h-4 rounded border-slate-300 text-[#007074] focus:ring-[#007074] cursor-pointer" />
-                <span className="text-xs font-bold text-slate-500 group-hover:text-slate-700 transition-colors select-none">Ingat saya</span>
+                <span className="text-xs font-bold text-slate-500 group-hover:text-slate-700 transition-colors select-none">Remember Me</span>
               </label>
               <a href="#" className="text-xs font-extrabold text-[#007074] hover:text-[#005C60] transition-colors underline underline-offset-4 decoration-transparent hover:decoration-[#007074]">
-                Lupa kata sandi?
+                Forgot Password?
               </a>
             </div>
 
@@ -131,16 +131,16 @@ const SignInPage: React.FC = () => {
               type="submit" 
               className="w-full bg-[#007074] hover:bg-[#005C60] text-white font-extrabold py-4 rounded-2xl transition-all shadow-lg shadow-teal-900/20 active:scale-[0.98] flex justify-center items-center gap-2 mt-6"
             >
-              Masuk Sekarang <span>→</span>
+              Sign In Now <span>→</span>
             </button>
           </form>
 
           {/* Link ke Halaman Sign Up */}
           <div className="mt-8 text-center pt-8 border-t border-slate-100">
             <p className="text-sm font-medium text-slate-500">
-              Belum memiliki akun?{' '}
+              Dont have account?{' '}
               <Link to="/signup" className="font-extrabold text-[#007074] hover:text-[#005C60] transition-colors underline underline-offset-4 decoration-cyan-200 hover:decoration-[#007074]">
-                Daftar gratis di sini
+                Register for free here
               </Link>
             </p>
           </div>
@@ -186,11 +186,11 @@ const SignInPage: React.FC = () => {
           </div>
 
           <h2 className="text-4xl lg:text-5xl font-extrabold mb-6 leading-tight drop-shadow-md">
-            Terhubung Dengan<br/>Dunia Lewat Bahasa.
+            Connecting With The<br/>World Through Language.
           </h2>
           
           <p className="text-teal-50/80 text-lg font-medium leading-relaxed mb-12">
-            Lanjutkan progres belajar Anda dan kumpulkan lebih banyak Poin Energi (⚡) untuk naik ke Liga Berlian minggu ini.
+            Continue your learning progress and collect more Energy Points (⚡) to advance to the Diamond League this week.
           </p>
           
           {/* Elemen Testimonial / Social Proof */}

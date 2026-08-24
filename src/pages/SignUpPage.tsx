@@ -75,39 +75,39 @@ const SignUpPage: React.FC = () => {
               </div>
             </div>
 
-            <h2 className="text-3xl font-extrabold text-[#003B40] mb-2">Buat Akun Baru</h2>
+            <h2 className="text-3xl font-extrabold text-[#003B40] mb-2">Create New Account</h2>
             <p className="text-slate-500 font-medium">
-              Daftar secara gratis dan mulai perjalanan bahasa Anda hari ini bersama komunitas global Hennesey.
+              Sign up for free and start your language journey today with the global Hennesey community.
             </p>
           </div>
 
           {/* Form Input */}
           <form onSubmit={handleSignUp} className="space-y-5">
             <div>
-              <label className="block text-xs font-extrabold text-slate-700 mb-2 uppercase tracking-wide">Nama Lengkap</label>
+              <label className="block text-xs font-extrabold text-slate-700 mb-2 uppercase tracking-wide">Full Name</label>
               <input 
                 type="text" 
-                placeholder="Masukkan nama lengkap Anda" 
+                placeholder="Enter your full name" 
                 className="w-full px-5 py-4 rounded-2xl border border-slate-200 focus:border-[#007074] focus:ring-4 focus:ring-cyan-900/10 outline-none transition-all bg-slate-50 focus:bg-white text-sm font-medium text-slate-800 placeholder:text-slate-400"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-xs font-extrabold text-slate-700 mb-2 uppercase tracking-wide">Alamat Email</label>
+              <label className="block text-xs font-extrabold text-slate-700 mb-2 uppercase tracking-wide">Email Address</label>
               <input 
                 type="email" 
-                placeholder="nama@email.com" 
+                placeholder="yourname@email.com" 
                 className="w-full px-5 py-4 rounded-2xl border border-slate-200 focus:border-[#007074] focus:ring-4 focus:ring-cyan-900/10 outline-none transition-all bg-slate-50 focus:bg-white text-sm font-medium text-slate-800 placeholder:text-slate-400"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-xs font-extrabold text-slate-700 mb-2 uppercase tracking-wide">Kata Sandi</label>
+              <label className="block text-xs font-extrabold text-slate-700 mb-2 uppercase tracking-wide">Password</label>
               <input 
                 type="password" 
-                placeholder="Buat kata sandi yang kuat" 
+                placeholder="Create a strong Password" 
                 className="w-full px-5 py-4 rounded-2xl border border-slate-200 focus:border-[#007074] focus:ring-4 focus:ring-cyan-900/10 outline-none transition-all bg-slate-50 focus:bg-white text-sm font-medium text-slate-800 placeholder:text-slate-400"
                 required
               />
@@ -122,7 +122,7 @@ const SignUpPage: React.FC = () => {
                 required 
               />
               <label htmlFor="terms" className="text-xs font-bold text-slate-500 leading-relaxed cursor-pointer select-none">
-                Saya menyetujui <a href="#" className="font-extrabold text-[#007074] hover:underline">Syarat & Ketentuan</a> serta <a href="#" className="font-extrabold text-[#007074] hover:underline">Kebijakan Privasi</a> Hennesey.
+                I agree to Hennesey's <a href="#" className="font-extrabold text-[#007074] hover:underline">Terms, Conditions</a> and <a href="#" className="font-extrabold text-[#007074] hover:underline">Privacy Policy.</a>
               </label>
             </div>
 
@@ -131,16 +131,16 @@ const SignUpPage: React.FC = () => {
               type="submit"  
               className="w-full bg-[#007074] hover:bg-[#005C60] text-white font-extrabold py-4 rounded-2xl transition-all shadow-lg shadow-teal-900/20 active:scale-[0.98] flex justify-center items-center gap-2 mt-6"
             >
-              Daftar Sekarang <span>→</span>
+              Register Now <span>→</span>
             </button>
           </form>
 
           {/* Link ke Halaman Sign In */}
           <div className="mt-8 text-center pt-8 border-t border-slate-100">
             <p className="text-sm font-medium text-slate-500">
-              Sudah memiliki akun?{' '}
+              Already have an account?{' '}
               <Link to="/signin" className="font-extrabold text-[#007074] hover:text-[#005C60] transition-colors underline underline-offset-4 decoration-cyan-200 hover:decoration-[#007074]">
-                Masuk di sini
+                Sign In here
               </Link>
             </p>
           </div>
@@ -221,37 +221,37 @@ const SignUpPage: React.FC = () => {
           </div>
           
           <h2 className="text-4xl lg:text-5xl font-extrabold mb-6 leading-tight drop-shadow-md">
-            Buka Potensi<br/>Global Anda.
+            Unlock Your<br/>Global Potential.
           </h2>
           
           <p className="text-teal-50/80 text-lg font-medium leading-relaxed mb-12 max-w-sm mx-auto">
-            Dapatkan akses ke instruktur asli, kursus terstruktur, dan bimbingan Tutor AI interaktif kami selama 24/7.
+            Get access to real instructors, structured courses, and our interactive AI Tutor guidance 24/7.
           </p>
           
           {/* Fitur Grid Bawah dengan Animasi Mengambang */}
           <div className="grid grid-cols-2 gap-5 text-left">
             <div className="bg-white/5 backdrop-blur-md border border-white/10 p-5 rounded-2xl shadow-lg transition-transform animate-float-delayed" style={{ animationDuration: '7s' }}>
               <RobotIcon />
-              <h4 className="font-extrabold text-sm text-white">Tutor AI Cerdas</h4>
-              <p className="text-[10px] text-cyan-100/70 mt-1">Latihan percakapan kapan saja.</p>
+              <h4 className="font-extrabold text-sm text-white">Smart AI Tutor</h4>
+              <p className="text-[10px] text-cyan-100/70 mt-1">Practice conversation anytime.</p>
             </div>
             
             <div className="bg-white/5 backdrop-blur-md border border-white/10 p-5 rounded-2xl shadow-lg transition-transform animate-float" style={{ animationDuration: '8s' }}>
               <TrophyIcon />
-              <h4 className="font-extrabold text-sm text-white">Gamifikasi Belajar</h4>
-              <p className="text-[10px] text-cyan-100/70 mt-1">Belajar layaknya bermain gim.</p>
+              <h4 className="font-extrabold text-sm text-white">Gamification of Learning</h4>
+              <p className="text-[10px] text-cyan-100/70 mt-1">Learning like playing a game.</p>
             </div>
             
             <div className="bg-white/5 backdrop-blur-md border border-white/10 p-5 rounded-2xl shadow-lg transition-transform animate-float" style={{ animationDuration: '6.5s' }}>
               <GlobeIcon />
-              <h4 className="font-extrabold text-sm text-white">Forum Global</h4>
-              <p className="text-[10px] text-cyan-100/70 mt-1">Praktik langsung bersama dunia.</p>
+              <h4 className="font-extrabold text-sm text-white">Global Forum</h4>
+              <p className="text-[10px] text-cyan-100/70 mt-1">Hands-on practice with the world.</p>
             </div>
             
             <div className="bg-white/5 backdrop-blur-md border border-white/10 p-5 rounded-2xl shadow-lg transition-transform animate-float-delayed" style={{ animationDuration: '7.5s' }}>
               <CertIcon />
-              <h4 className="font-extrabold text-sm text-white">Sertifikat Resmi</h4>
-              <p className="text-[10px] text-cyan-100/70 mt-1">Sertifikat untuk karir Anda.</p>
+              <h4 className="font-extrabold text-sm text-white">Official Ranking System</h4>
+              <p className="text-[10px] text-cyan-100/70 mt-1">Ranking system for your learning career.</p>
             </div>
           </div>
 

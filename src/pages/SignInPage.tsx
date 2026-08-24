@@ -99,7 +99,7 @@ const SignInPage: React.FC = () => {
               <label className="block text-xs font-extrabold text-slate-700 mb-2 uppercase tracking-wide">Email Address</label>
               <input 
                 type="email" 
-                placeholder="nama@email.com" 
+                placeholder="yourname@email.com" 
                 className="w-full px-5 py-4 rounded-2xl border border-slate-200 focus:border-[#007074] focus:ring-4 focus:ring-cyan-900/10 outline-none transition-all bg-slate-50 focus:bg-white text-sm font-medium text-slate-800 placeholder:text-slate-400"
                 required
               />
@@ -199,9 +199,9 @@ const SignInPage: React.FC = () => {
               <ChatIcon />
             </div>
             <div>
-              <h4 className="font-extrabold text-white mb-1">"Platform pembelajaran terbaik!"</h4>
+              <h4 className="font-extrabold text-white mb-1">"The best learning platform!"</h4>
               <p className="text-sm text-cyan-100/80 font-medium leading-relaxed">
-                Simulasi percakapan berbasis AI ini sangat membantu saya mempersiapkan wawancara kerja di perusahaan internasional.
+                This AI-based conversation simulation really helped me prepare for job interviews at international companies.
               </p>
             </div>
           </div>

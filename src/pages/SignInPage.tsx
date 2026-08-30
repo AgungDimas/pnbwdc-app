@@ -140,7 +140,7 @@ const SignInPage: React.FC = () => {
             <p className="text-sm font-medium text-slate-500">
               Dont have account?{' '}
               <Link to="/signup" className="font-extrabold text-[#007074] hover:text-[#005C60] transition-colors underline underline-offset-4 decoration-cyan-200 hover:decoration-[#007074]">
-                Register for free here
+                Sign Up here
               </Link>
             </p>
           </div>

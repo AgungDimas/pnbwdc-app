@@ -5,6 +5,14 @@ import { useTranslation } from 'react-i18next'; // LOGIKA BARU: Import Hook
 const LandingPage = () => {
   const { t } = useTranslation(); // LOGIKA BARU: Panggil fungsi translate
 
+  const handleRestrictedClick = (e: React.MouseEvent) => {
+    const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+    if (!isLoggedIn) {
+      e.preventDefault();
+      window.dispatchEvent(new Event('showLoginModal'));
+    }
+  };
+
   return (
     <div className="bg-[#EBF4F6] min-h-screen font-sans overflow-hidden selection:bg-cyan-200 selection:text-cyan-900">
       
@@ -193,7 +201,7 @@ const LandingPage = () => {
             </div>
             <h3 className="text-2xl font-extrabold text-slate-800 mb-3 group-hover:text-[#007074] transition-colors duration-300 relative z-10">{t('feat_comm_title')}</h3>
             <p className="text-slate-500 mb-8 leading-relaxed flex-1 relative z-10">{t('feat_comm_desc')}</p>
-            <Link to="/community" className="text-[#007074] font-extrabold flex items-center gap-2 group-hover:gap-4 transition-all mt-auto w-max bg-cyan-50 hover:bg-cyan-100 px-5 py-2.5 rounded-xl relative z-10">
+            <Link to="/community" onClick={handleRestrictedClick} className="text-[#007074] font-extrabold flex items-center gap-2 group-hover:gap-4 transition-all mt-auto w-max bg-cyan-50 hover:bg-cyan-100 px-5 py-2.5 rounded-xl relative z-10">
               {t('btn_explore_comm')} <span>→</span>
             </Link>
           </div>
@@ -208,7 +216,7 @@ const LandingPage = () => {
             <p className="text-slate-500 mb-8 leading-relaxed flex-1 relative z-10">
               {t('feat_rank_desc_1')} <b>Streak</b> {t('feat_rank_desc_2')}
             </p>
-            <Link to="/rank" className="text-[#007074] font-extrabold flex items-center gap-2 group-hover:gap-4 transition-all mt-auto w-max bg-cyan-50 hover:bg-cyan-100 px-5 py-2.5 rounded-xl relative z-10">
+            <Link to="/rank" onClick={handleRestrictedClick} className="text-[#007074] font-extrabold flex items-center gap-2 group-hover:gap-4 transition-all mt-auto w-max bg-cyan-50 hover:bg-cyan-100 px-5 py-2.5 rounded-xl relative z-10">
               {t('btn_see_rank')} <span>→</span>
             </Link>
           </div>
@@ -249,7 +257,7 @@ const LandingPage = () => {
               {t('about_desc_1')} <b>Artificial Intelligence</b> {t('about_desc_2')}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
-                <Link to="/community" className="bg-white text-[#003B40] hover:bg-cyan-50 px-8 py-3.5 rounded-xl font-extrabold transition-all shadow-lg hover:shadow-white/20 active:scale-95 text-center">
+                <Link to="/community" onClick={handleRestrictedClick} className="bg-white text-[#003B40] hover:bg-cyan-50 px-8 py-3.5 rounded-xl font-extrabold transition-all shadow-lg hover:shadow-white/20 active:scale-95 text-center">
                 {t('btn_join_now')}
               </Link>
             </div>

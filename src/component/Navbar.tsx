@@ -32,6 +32,7 @@ const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [isLoginRequiredModalOpen, setIsLoginRequiredModalOpen] = useState(false);
   
   // LOGIKA BARU: State untuk Dropdown Bahasa
   const [isLangOpen, setIsLangOpen] = useState(false);
@@ -59,6 +60,13 @@ const Navbar = () => {
     return () => window.removeEventListener('authChange', handleAuthChange);
   }, []);
 
+  // LOGIKA BARU: Dengarkan event untuk menampilkan popup login dari halaman lain
+  useEffect(() => {
+    const handleShowModal = () => setIsLoginRequiredModalOpen(true);
+    window.addEventListener('showLoginModal', handleShowModal);
+    return () => window.removeEventListener('showLoginModal', handleShowModal);
+  }, []);
+
   const handleLogout = () => {
     localStorage.setItem('isLoggedIn', 'false');
     window.dispatchEvent(new Event('authChange')); 
@@ -74,6 +82,18 @@ const Navbar = () => {
       e.preventDefault();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+  };
+
+  const handleRestrictedNavClick = (e: React.MouseEvent, path: string) => {
+    if (!isLoggedIn) {
+      e.preventDefault();
+      setIsMobileMenuOpen(false);
+      setIsProfileOpen(false);
+      setIsLangOpen(false);
+      setIsLoginRequiredModalOpen(true);
+      return;
+    }
+    handleNavClick(e, path);
   };
 
   const handleOpenProfileModal = () => {
@@ -135,8 +155,8 @@ const Navbar = () => {
             <div className="hidden md:flex space-x-8">
               <Link to="/" onClick={(e) => handleNavClick(e, '/')} className={getLinkClass('/')}>{t('nav_home')} <span className={getUnderlineClass('/')}></span></Link>
               <Link to="/learning" onClick={(e) => handleNavClick(e, '/learning')} className={getLinkClass('/learning')}>{t('nav_learning')} <span className={getUnderlineClass('/learning')}></span></Link>
-              <Link to="/community" onClick={(e) => handleNavClick(e, '/community')} className={getLinkClass('/community')}>{t('nav_community')} <span className={getUnderlineClass('/community')}></span></Link>
-              <Link to="/rank" onClick={(e) => handleNavClick(e, '/rank')} className={getLinkClass('/rank')}>{t('nav_rank')} <span className={getUnderlineClass('/rank')}></span></Link>
+              <Link to="/community" onClick={(e) => handleRestrictedNavClick(e, '/community')} className={getLinkClass('/community')}>{t('nav_community')} <span className={getUnderlineClass('/community')}></span></Link>
+              <Link to="/rank" onClick={(e) => handleRestrictedNavClick(e, '/rank')} className={getLinkClass('/rank')}>{t('nav_rank')} <span className={getUnderlineClass('/rank')}></span></Link>
             </div>
 
             <div className="flex items-center space-x-2 sm:space-x-4 z-50">
@@ -254,8 +274,8 @@ const Navbar = () => {
           <div className="px-4 pt-4 pb-6 space-y-2 flex flex-col">
             <Link to="/" onClick={(e) => handleNavClick(e, '/')} className={getMobileLinkClass('/')}>{t('nav_home')}</Link>
             <Link to="/learning" onClick={(e) => handleNavClick(e, '/learning')} className={getMobileLinkClass('/learning')}>{t('nav_learning')}</Link>
-            <Link to="/community" onClick={(e) => handleNavClick(e, '/community')} className={getMobileLinkClass('/community')}>{t('nav_community')}</Link>
-            <Link to="/rank" onClick={(e) => handleNavClick(e, '/rank')} className={getMobileLinkClass('/rank')}>{t('nav_rank')}</Link>
+            <Link to="/community" onClick={(e) => handleRestrictedNavClick(e, '/community')} className={getMobileLinkClass('/community')}>{t('nav_community')}</Link>
+            <Link to="/rank" onClick={(e) => handleRestrictedNavClick(e, '/rank')} className={getMobileLinkClass('/rank')}>{t('nav_rank')}</Link>
           </div>
         </div>
       </nav>
@@ -270,6 +290,24 @@ const Navbar = () => {
               <h2 className="text-2xl font-extrabold text-slate-800 mb-2">{t('h2p_akun')}</h2>
               <p className="text-slate-500 font-medium text-sm leading-relaxed mb-8">{t('h2p_akun2')}</p>
               <button onClick={() => setIsProfileModalOpen(false)} className="w-full px-6 py-3.5 font-bold text-white bg-[#007074] hover:bg-teal-700 rounded-xl transition-all shadow-lg shadow-teal-900/20 active:scale-95">{t('h2p_akun3')}</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isLoginRequiredModalOpen && (
+        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[100] flex items-center justify-center p-4 transition-all opacity-100">
+          <div className="bg-white w-full max-w-sm rounded-[2rem] p-8 shadow-2xl transform transition-all scale-100 text-center relative overflow-hidden">
+            <div className="absolute -top-10 -right-10 w-32 h-32 bg-rose-100 rounded-full blur-2xl opacity-50"></div>
+            <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-orange-100 rounded-full blur-2xl opacity-50"></div>
+            <div className="relative z-10">
+              <div className="w-20 h-20 bg-rose-50 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner border border-rose-100"><span className="text-4xl">🔒</span></div>
+              <h2 className="text-2xl font-extrabold text-slate-800 mb-2">Login Diperlukan</h2>
+              <p className="text-slate-500 font-medium text-sm leading-relaxed mb-8">Anda harus masuk (login) terlebih dahulu untuk dapat mengakses fitur Peringkat dan Komunitas.</p>
+              <div className="flex flex-col gap-3">
+                <button onClick={() => { setIsLoginRequiredModalOpen(false); navigate('/signin'); }} className="w-full px-6 py-3.5 font-bold text-white bg-[#007074] hover:bg-teal-700 rounded-xl transition-all shadow-lg shadow-teal-900/20 active:scale-95">Masuk Sekarang</button>
+                <button onClick={() => setIsLoginRequiredModalOpen(false)} className="w-full px-6 py-3.5 font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-all active:scale-95">Nanti Saja</button>
+              </div>
             </div>
           </div>
         </div>

@@ -28,6 +28,90 @@ declare global {
     <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 md:w-5 md:h-5" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
   );
 
+// --- DATA MEMBACA (READING) ---
+const readingArticles = [
+  {
+    title: "The Morning Routine",
+    tag: "Beginner Article",
+    content: (
+      <>
+        <p className="text-slate-600 leading-relaxed font-medium mb-4 text-sm md:text-base">
+          Every <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="pagi">morning</span>, John wakes up at 6 AM. He drinks a glass of <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="air">water</span> and goes for a short run. After his run, he takes a shower and prepares <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="sarapan">breakfast</span>. 
+        </p>
+        <p className="text-slate-600 leading-relaxed font-medium text-sm md:text-base">
+          He usually eats eggs and toast. At 8 AM, he takes the <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="kereta">train</span> to work. He likes his routine because it makes him feel <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="segar/berenergi">energized</span> for the rest of the day.
+        </p>
+      </>
+    ),
+    question: "What does John do immediately after waking up?",
+    options: ['He takes a shower.', 'He drinks a glass of water.', 'He eats eggs and toast.'],
+    correctAnswerIndex: 1,
+  },
+  {
+    title: "A Trip to the Beach",
+    tag: "Intermediate Article",
+    content: (
+      <>
+        <p className="text-slate-600 leading-relaxed font-medium mb-4 text-sm md:text-base">
+          Last <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="akhir pekan">weekend</span>, Maria and her friends went to the <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="pantai">beach</span>. The <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="cuaca">weather</span> was perfect, sunny with a gentle breeze. They brought a picnic basket full of <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="makanan lezat">delicious food</span>.
+        </p>
+        <p className="text-slate-600 leading-relaxed font-medium text-sm md:text-base">
+          They spent the whole day <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="berenang">swimming</span> in the ocean and building sandcastles. In the evening, they watched the <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="matahari terbenam">sunset</span> before heading back home.
+        </p>
+      </>
+    ),
+    question: "What did Maria and her friends do in the evening?",
+    options: ['They swam in the ocean.', 'They ate their picnic food.', 'They watched the sunset.'],
+    correctAnswerIndex: 2,
+  },
+  {
+    title: "My Favorite Hobby",
+    tag: "Beginner Article",
+    content: (
+      <>
+        <p className="text-slate-600 leading-relaxed font-medium mb-4 text-sm md:text-base">
+          My name is David, and my favorite <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="hobi">hobby</span> is <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="fotografi">photography</span>. I like taking pictures of <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="alam">nature</span>, especially birds and flowers.
+        </p>
+        <p className="text-slate-600 leading-relaxed font-medium text-sm md:text-base">
+          I got my first <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="kamera">camera</span> when I was ten years old. Now, I try to go to the <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="taman">park</span> every Sunday to practice taking photos. It helps me to relax and <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="menikmati">enjoy</span> the outdoors.
+        </p>
+      </>
+    ),
+    question: "When does David usually go to the park to practice photography?",
+    options: ['Every Saturday', 'Every Sunday', 'Every evening'],
+    correctAnswerIndex: 1,
+  }
+];
+
+// --- DATA MENDENGARKAN (LISTENING) ---
+const listeningExercises = [
+  {
+    title: "Announcement at the Station",
+    duration: "0:45",
+    transcript: "Attention all passengers. The train arriving at Platform 4 is the 10:15 service to London Kings Cross. Please mind the gap between the train and the platform. Have your tickets ready for inspection.",
+    question: "At which platform is the train arriving?",
+    options: ['Platform 2', 'Platform 3', 'Platform 4', 'Platform 5'],
+    correctAnswerIndex: 2,
+  },
+  {
+    title: "Weather Forecast",
+    duration: "0:30",
+    transcript: "Good morning! Here is the weather forecast for today. Expect a sunny morning with a high of 25 degrees. However, there is a chance of thunderstorms in the late afternoon, so don't forget to bring an umbrella.",
+    question: "What should people bring for the late afternoon?",
+    options: ['A jacket', 'An umbrella', 'Sunglasses', 'A hat'],
+    correctAnswerIndex: 1,
+  },
+  {
+    title: "Restaurant Order",
+    duration: "0:50",
+    transcript: "Hi, are you ready to order? Yes, I'd like the grilled salmon with a side salad, please. And for my drink, I'll have an iced tea. Would you like any dessert with that? Not today, thank you.",
+    question: "What did the customer order to drink?",
+    options: ['Water', 'Hot tea', 'Iced tea', 'Coffee'],
+    correctAnswerIndex: 2,
+  }
+];
+
+
 const SpeechRecognition = (window.SpeechRecognition || window.webkitSpeechRecognition) as any;
 
 const LearningPage: React.FC = () => {
@@ -51,8 +135,11 @@ const LearningPage: React.FC = () => {
   }, [i18n.language]);
 
   // State Membaca & Mendengarkan (Interaktif)
-  const [readingAnswer, setReadingAnswer] = useState<string | null>(null);
-  const [listeningAnswer, setListeningAnswer] = useState<string | null>(null);
+  const [currentReadingIndex, setCurrentReadingIndex] = useState(0);
+  const [readingAnswer, setReadingAnswer] = useState<number | null>(null);
+  
+  const [currentListeningIndex, setCurrentListeningIndex] = useState(0);
+  const [listeningAnswer, setListeningAnswer] = useState<number | null>(null);
   const [showTranscript, setShowTranscript] = useState(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
 
@@ -101,11 +188,9 @@ const LearningPage: React.FC = () => {
       const lowerText = text.toLowerCase().trim();
       let aiResponse = "";
 
-      // CEK BAHASA WEBSITE SAAT INI
       if (i18n.language === 'id') {
         // ==========================================
         // MODE ID: Pengguna berbahasa Indonesia, mencari kata Inggris
-        // Keywords: halo, nama, belajar, makan, musik, liburan, senang, sedih, sekolah, kerja
         // ==========================================
         if (lowerText.includes("halo")) {
           aiResponse = "Halo! Saya Tutor AI Henny. Kosakata bahasa Inggris apa yang ingin kamu pelajari hari ini?";
@@ -127,13 +212,32 @@ const LearningPage: React.FC = () => {
           aiResponse = "'Sekolah' dalam bahasa Inggris adalah 'School'. Coba ucapkan: S-k-u-l.";
         } else if (lowerText.includes("kerja")) {
           aiResponse = "Bahasa Inggrisnya 'kerja' adalah 'Work'. Contoh: I go to work.";
+        } else if (lowerText.includes("keluarga")) {
+          aiResponse = "Bahasa Inggris dari 'keluarga' adalah 'Family'. Contoh: I love my family.";
+        } else if (lowerText.includes("waktu")) {
+          aiResponse = "Bahasa Inggris dari 'waktu' adalah 'Time'. Contoh: What time is it?";
+        } else if (lowerText.includes("hari")) {
+          aiResponse = "Bahasa Inggris dari 'hari' adalah 'Day'. Contoh: Have a good day!";
+        } else if (lowerText.includes("cuaca")) {
+          aiResponse = "Bahasa Inggris dari 'cuaca' adalah 'Weather'. Contoh: The weather is nice.";
+        } else if (lowerText.includes("warna")) {
+          aiResponse = "Bahasa Inggris dari 'warna' adalah 'Color'. Contoh: My favorite color is blue.";
+        } else if (lowerText.includes("hewan") || lowerText.includes("binatang")) {
+          aiResponse = "Bahasa Inggris dari 'hewan' adalah 'Animal'. Kucing adalah 'Cat' dan anjing adalah 'Dog'.";
+        } else if (lowerText.includes("tidur")) {
+          aiResponse = "Bahasa Inggris dari 'tidur' adalah 'Sleep'. Contoh: I want to sleep.";
+        } else if (lowerText.includes("buku")) {
+          aiResponse = "Bahasa Inggris dari 'buku' adalah 'Book'. Contoh: I am reading a book.";
+        } else if (lowerText.includes("air")) {
+          aiResponse = "Bahasa Inggris dari 'air' adalah 'Water'. Contoh: I drink water.";
+        } else if (lowerText.includes("jalan")) {
+          aiResponse = "Bahasa Inggris dari 'jalan' adalah 'Walk' (berjalan) atau 'Street' (nama jalan).";
         } else {
-          aiResponse = "Maaf, aku belum menangkap kata tersebut. Coba tanyakan kata dasar seperti 'makan', 'sekolah', atau 'senang'.";
+          aiResponse = "Maaf, aku belum menangkap kata tersebut. Coba tanyakan kata dasar seperti 'makan', 'keluarga', 'cuaca', atau 'hewan'.";
         }
       } else {
         // ==========================================
         // MODE EN: Pengguna berbahasa Inggris, mencari kata Indonesia
-        // Keywords: hello, hi, name, study, food, music, travel, happy, sad, school, work
         // ==========================================
         if (lowerText.includes("hello") || lowerText.includes("hi")) {
           aiResponse = "Hello! I am Henny, your AI Tutor. What Indonesian vocabulary would you like to learn today?";
@@ -155,8 +259,28 @@ const LearningPage: React.FC = () => {
           aiResponse = "The Indonesian word for 'school' is 'Sekolah'. Try saying: Se-ko-lah.";
         } else if (lowerText.includes("work")) {
           aiResponse = "The Indonesian word for 'work' is 'Kerja'. Example: Saya pergi kerja.";
+        } else if (lowerText.includes("family")) {
+          aiResponse = "The Indonesian word for 'family' is 'Keluarga'. Example: Saya sayang keluarga saya.";
+        } else if (lowerText.includes("time")) {
+          aiResponse = "The Indonesian word for 'time' is 'Waktu'. Example: Jam berapa sekarang? (What time is it?)";
+        } else if (lowerText.includes("day")) {
+          aiResponse = "The Indonesian word for 'day' is 'Hari'. Example: Semoga harimu menyenangkan! (Have a good day!)";
+        } else if (lowerText.includes("weather")) {
+          aiResponse = "The Indonesian word for 'weather' is 'Cuaca'. Example: Cuacanya cerah. (The weather is clear.)";
+        } else if (lowerText.includes("color")) {
+          aiResponse = "The Indonesian word for 'color' is 'Warna'. Example: Warna kesukaan saya biru. (My favorite color is blue.)";
+        } else if (lowerText.includes("animal")) {
+          aiResponse = "The Indonesian word for 'animal' is 'Hewan' or 'Binatang'. Cat is 'Kucing' and dog is 'Anjing'.";
+        } else if (lowerText.includes("sleep")) {
+          aiResponse = "The Indonesian word for 'sleep' is 'Tidur'. Example: Saya ingin tidur. (I want to sleep.)";
+        } else if (lowerText.includes("book")) {
+          aiResponse = "The Indonesian word for 'book' is 'Buku'. Example: Saya membaca buku. (I read a book.)";
+        } else if (lowerText.includes("water")) {
+          aiResponse = "The Indonesian word for 'water' is 'Air'. Example: Saya minum air. (I drink water.)";
+        } else if (lowerText.includes("walk")) {
+          aiResponse = "The Indonesian word for 'walk' is 'Jalan'. Example: Saya jalan kaki. (I am walking.)";
         } else {
-          aiResponse = "Sorry, I didn't quite catch that. Try asking for basic words like 'study', 'food', or 'happy'.";
+          aiResponse = "Sorry, I didn't quite catch that. Try asking for basic words like 'study', 'family', 'weather', or 'sleep'.";
         }
       }
 
@@ -255,8 +379,8 @@ const LearningPage: React.FC = () => {
                   </h2>
                   <p className="text-xs font-bold text-slate-400 mt-0.5">
                     {activeModule === 'percakapan' && <span className="text-emerald-500 flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> {t('status_ready')}</span>}
-                    {activeModule === 'membaca' && 'Article: The Morning Routine'}
-                    {activeModule === 'mendengarkan' && 'Audio: Station Announcement'}
+                    {activeModule === 'membaca' && `Article: ${readingArticles[currentReadingIndex].title}`}
+                    {activeModule === 'mendengarkan' && `Audio: ${listeningExercises[currentListeningIndex].title}`}
                   </p>
                 </div>
               </div>
@@ -357,14 +481,9 @@ const LearningPage: React.FC = () => {
               <div className="flex-1 overflow-y-auto p-4 lg:p-8 bg-slate-50/50">
                 <div className="max-w-2xl mx-auto">
                   <div className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-200 mb-8">
-                    <span className="bg-cyan-100 text-[#007074] text-[10px] font-extrabold px-3 py-1 rounded-md uppercase tracking-wider mb-4 inline-block">{t('reading_tag')}</span>
-                    <h3 className="text-2xl font-extrabold text-slate-800 mb-4">The Morning Routine</h3>
-                    <p className="text-slate-600 leading-relaxed font-medium mb-4 text-sm md:text-base">
-                      Every <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="pagi">morning</span>, John wakes up at 6 AM. He drinks a glass of <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="air">water</span> and goes for a short run. After his run, he takes a shower and prepares <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="sarapan">breakfast</span>. 
-                    </p>
-                    <p className="text-slate-600 leading-relaxed font-medium text-sm md:text-base">
-                      He usually eats eggs and toast. At 8 AM, he takes the <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="kereta">train</span> to work. He likes his routine because it makes him feel <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="segar/berenergi">energized</span> for the rest of the day.
-                    </p>
+                    <span className="bg-cyan-100 text-[#007074] text-[10px] font-extrabold px-3 py-1 rounded-md uppercase tracking-wider mb-4 inline-block">{readingArticles[currentReadingIndex].tag}</span>
+                    <h3 className="text-2xl font-extrabold text-slate-800 mb-4">{readingArticles[currentReadingIndex].title}</h3>
+                    {readingArticles[currentReadingIndex].content}
                   </div>
 
                   <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
@@ -372,18 +491,22 @@ const LearningPage: React.FC = () => {
                       <svg className="w-5 h-5 text-orange-500" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
                       {t('quiz_reading_title')}
                     </h4>
-                    <p className="text-sm font-bold text-slate-600 mb-4">What does John do immediately after waking up?</p>
+                    <p className="text-sm font-bold text-slate-600 mb-4">{readingArticles[currentReadingIndex].question}</p>
                     <div className="space-y-3">
-                      {['He takes a shower.', 'He drinks a glass of water.', 'He eats eggs and toast.'].map((option, idx) => (
+                      {readingArticles[currentReadingIndex].options.map((option, idx) => (
                         <button 
                           key={idx}
                           onClick={() => {
-                            setReadingAnswer(option);
-                            if(idx === 1) setXp(prev => prev + 10);
+                            if (readingAnswer === null) {
+                              setReadingAnswer(idx);
+                              if(idx === readingArticles[currentReadingIndex].correctAnswerIndex) setXp(prev => prev + 10);
+                            }
                           }}
                           className={`w-full text-left px-5 py-3 rounded-xl border-2 font-bold transition-all text-sm ${
-                            readingAnswer === option 
-                              ? (idx === 1 ? 'border-green-500 bg-green-50 text-green-700' : 'border-red-500 bg-red-50 text-red-700')
+                            readingAnswer !== null
+                              ? (idx === readingArticles[currentReadingIndex].correctAnswerIndex 
+                                  ? 'border-green-500 bg-green-50 text-green-700' 
+                                  : (readingAnswer === idx ? 'border-red-500 bg-red-50 text-red-700' : 'border-slate-100 text-slate-400'))
                               : 'border-slate-100 hover:border-cyan-300 text-slate-600'
                           }`}
                         >
@@ -391,10 +514,23 @@ const LearningPage: React.FC = () => {
                         </button>
                       ))}
                     </div>
-                    {readingAnswer && (
-                      <p className={`mt-4 text-sm font-bold ${readingAnswer === 'He drinks a glass of water.' ? 'text-green-600' : 'text-red-500'}`}>
-                        {readingAnswer === 'He drinks a glass of water.' ? t('quiz_reading_correct') : t('quiz_reading_wrong')}
-                      </p>
+                    {readingAnswer !== null && (
+                      <div className="mt-6 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <p className={`text-sm font-bold ${readingAnswer === readingArticles[currentReadingIndex].correctAnswerIndex ? 'text-green-600' : 'text-red-500'}`}>
+                          {readingAnswer === readingArticles[currentReadingIndex].correctAnswerIndex ? t('quiz_reading_correct') : t('quiz_reading_wrong')}
+                        </p>
+                        <button 
+                          onClick={() => {
+                            setReadingAnswer(null);
+                            setCurrentReadingIndex((prev) => (prev + 1) % readingArticles.length);
+                            const container = scrollContainerRef.current;
+                            if(container) container.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className="px-6 py-2 bg-[#007074] hover:bg-teal-700 text-white font-bold rounded-lg text-sm transition-colors shadow-sm w-full sm:w-auto"
+                        >
+                          {currentReadingIndex === readingArticles.length - 1 ? 'Ulangi' : 'Selanjutnya'}
+                        </button>
+                      </div>
                     )}
                   </div>
                 </div>
@@ -414,8 +550,8 @@ const LearningPage: React.FC = () => {
                       <div className="w-16 h-16 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center mb-6 border border-white/20">
                         <HeadphoneIcon />
                       </div>
-                      <h3 className="text-xl font-extrabold mb-1">Announcement at the Station</h3>
-                      <p className="text-xs font-medium text-cyan-200 mb-8">{t('audio_duration')}: 0:45</p>
+                      <h3 className="text-xl font-extrabold mb-1">{listeningExercises[currentListeningIndex].title}</h3>
+                      <p className="text-xs font-medium text-cyan-200 mb-8">{t('audio_duration')}: {listeningExercises[currentListeningIndex].duration}</p>
                       
                       <div className="w-full flex items-center gap-4">
                         <button 
@@ -431,7 +567,9 @@ const LearningPage: React.FC = () => {
                         <div className="flex-1 h-2 bg-white/20 rounded-full overflow-hidden relative">
                           <div className={`absolute top-0 left-0 h-full bg-cyan-400 rounded-full transition-all duration-1000 ${isPlayingAudio ? 'w-[40%]' : 'w-[0%]'}`}></div>
                         </div>
-                        <span className="text-xs font-bold text-white/70">0:18</span>
+                        <span className="text-xs font-bold text-white/70">
+                          {isPlayingAudio ? "0:18" : "0:00"}
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -447,7 +585,7 @@ const LearningPage: React.FC = () => {
                     {showTranscript && (
                       <div className="mt-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
                         <p className="text-sm text-slate-600 font-medium leading-relaxed italic">
-                          "Attention all passengers. The train arriving at Platform 4 is the 10:15 service to London Kings Cross. Please mind the gap between the train and the platform. Have your tickets ready for inspection."
+                          "{listeningExercises[currentListeningIndex].transcript}"
                         </p>
                       </div>
                     )}
@@ -458,18 +596,22 @@ const LearningPage: React.FC = () => {
                       <svg className="w-5 h-5 text-orange-500" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
                       {t('quiz_listening_title')}
                     </h4>
-                    <p className="text-sm font-bold text-slate-600 mb-4">At which platform is the train arriving?</p>
+                    <p className="text-sm font-bold text-slate-600 mb-4">{listeningExercises[currentListeningIndex].question}</p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {['Platform 2', 'Platform 3', 'Platform 4', 'Platform 5'].map((option, idx) => (
+                      {listeningExercises[currentListeningIndex].options.map((option, idx) => (
                         <button 
                           key={idx}
                           onClick={() => {
-                            setListeningAnswer(option);
-                            if(idx === 2) setXp(prev => prev + 15);
+                            if (listeningAnswer === null) {
+                              setListeningAnswer(idx);
+                              if(idx === listeningExercises[currentListeningIndex].correctAnswerIndex) setXp(prev => prev + 15);
+                            }
                           }}
                           className={`w-full text-center px-4 py-3 rounded-xl border-2 font-bold transition-all text-sm ${
-                            listeningAnswer === option 
-                              ? (idx === 2 ? 'border-green-500 bg-green-50 text-green-700' : 'border-red-500 bg-red-50 text-red-700')
+                            listeningAnswer !== null 
+                              ? (idx === listeningExercises[currentListeningIndex].correctAnswerIndex 
+                                  ? 'border-green-500 bg-green-50 text-green-700' 
+                                  : (listeningAnswer === idx ? 'border-red-500 bg-red-50 text-red-700' : 'border-slate-100 text-slate-400'))
                               : 'border-slate-100 hover:border-cyan-300 text-slate-600'
                           }`}
                         >
@@ -477,10 +619,25 @@ const LearningPage: React.FC = () => {
                         </button>
                       ))}
                     </div>
-                    {listeningAnswer && (
-                      <p className={`mt-4 text-center text-sm font-bold ${listeningAnswer === 'Platform 4' ? 'text-green-600' : 'text-red-500'}`}>
-                        {listeningAnswer === 'Platform 4' ? t('quiz_listening_correct') : t('quiz_listening_wrong')}
-                      </p>
+                    {listeningAnswer !== null && (
+                      <div className="mt-6 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <p className={`text-center text-sm font-bold ${listeningAnswer === listeningExercises[currentListeningIndex].correctAnswerIndex ? 'text-green-600' : 'text-red-500'}`}>
+                          {listeningAnswer === listeningExercises[currentListeningIndex].correctAnswerIndex ? t('quiz_listening_correct') : t('quiz_listening_wrong')}
+                        </p>
+                        <button 
+                          onClick={() => {
+                            setListeningAnswer(null);
+                            setCurrentListeningIndex((prev) => (prev + 1) % listeningExercises.length);
+                            setShowTranscript(false);
+                            setIsPlayingAudio(false);
+                            const container = scrollContainerRef.current;
+                            if(container) container.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className="px-6 py-2 bg-[#007074] hover:bg-teal-700 text-white font-bold rounded-lg text-sm transition-colors shadow-sm w-full sm:w-auto"
+                        >
+                          {currentListeningIndex === listeningExercises.length - 1 ? 'Ulangi' : 'Selanjutnya'}
+                        </button>
+                      </div>
                     )}
                   </div>
 

@@ -1,7 +1,7 @@
 import AOS from 'aos';
 import 'aos/dist/aos.css';
 import { useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Outlet, Navigate } from "react-router-dom"; // Jangan lupa import Outlet dan Navigate
+import { BrowserRouter as Router, Routes, Route, Outlet, Navigate, useNavigate } from "react-router-dom"; // Jangan lupa import Outlet dan Navigate
 import LandingPage from "./pages/LandingPage";
 import SignUpPage from "./pages/SignUpPage";
 import SignInPage from "./pages/SignInPage";
@@ -50,7 +50,6 @@ const MainLayout = () => {
     <main className="min-h-screen bg-background flex flex-col">
       <Navbar />
       <div className="flex-grow">
-        {/* <Outlet /> adalah tempat komponen halaman (seperti LandingPage) akan dirender */}
         <Outlet /> 
       </div>
       <Footer />

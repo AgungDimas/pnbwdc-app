@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useTranslation } from 'react-i18next'; // LOGIKA BARU: Import Hook
+import { useTranslation } from 'react-i18next';
 
 declare global {
   interface Window {
@@ -9,24 +9,24 @@ declare global {
 }
 
 // --- KOMPONEN IKON SVG ---
-  const RobotIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 md:w-6 md:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="8" width="16" height="12" rx="2"></rect><path d="M12 8V4H8"></path><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg>
-  );
-  const MicIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 md:w-6 md:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
-  );
-  const BookIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 md:w-6 md:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-  );
-  const HeadphoneIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 md:w-6 md:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
-  );
-  const FireIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 md:w-5 md:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0011 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 11-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 002.5 2.5z"></path></svg>
-  );
-  const LightningIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 md:w-5 md:h-5" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-  );
+const RobotIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 md:w-6 md:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="8" width="16" height="12" rx="2"></rect><path d="M12 8V4H8"></path><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg>
+);
+const MicIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 md:w-6 md:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
+);
+const BookIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 md:w-6 md:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+);
+const HeadphoneIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 md:w-6 md:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+);
+const FireIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 md:w-5 md:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0011 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 11-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 002.5 2.5z"></path></svg>
+);
+const LightningIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 md:w-5 md:h-5" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+);
 
 // --- DATA MEMBACA (READING) ---
 const readingArticles = [
@@ -111,30 +111,26 @@ const listeningExercises = [
   }
 ];
 
-
 const SpeechRecognition = (window.SpeechRecognition || window.webkitSpeechRecognition) as any;
 
 const LearningPage: React.FC = () => {
-  const { t, i18n } = useTranslation(); // LOGIKA BARU: Inisialisasi terjemahan
+  const { t, i18n } = useTranslation(); 
   
-  // State Utama
-  const [xp, setXp] = useState(1250);
-  const [streak] = useState(14);
+  const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+  const [xp, setXp] = useState(isLoggedIn ? 18500 : 0);
+  const [streak] = useState(isLoggedIn ? 14 : 0);
   const [activeModule, setActiveModule] = useState<'percakapan' | 'membaca' | 'mendengarkan'>('percakapan');
 
-  // State Percakapan
   const [isRecording, setIsRecording] = useState(false);
   const [messages, setMessages] = useState([
-    { id: 1, sender: 'ai', text: i18n.language === 'id' ? "Halo! Saya Henny, Tutor AI Hennesey. Ketuk mikrofon dan tanyakan kosakata padaku!" : "Hello! I am Henny, your AI Tutor. Tap the mic and ask me for Indonesian vocabulary!" }
+    { id: 1, sender: 'ai', text: i18n.language === 'id' ? "Halo! Saya Henny, Tutor AI Hennesey. Ketuk mikrofon dan mari kita ngobrol!" : "Hi there! I am Henny, your AI Tutor. Tap the mic and let's have a conversation!" }
   ]);
   const [isAiTyping, setIsAiTyping] = useState(false);
 
-  // Perbarui pesan selamat datang jika bahasa berubah
   useEffect(() => {
-    setMessages([{ id: 1, sender: 'ai', text: i18n.language === 'id' ? "Halo! Saya Henny, Tutor AI Hennesey. Ketuk mikrofon dan tanyakan kosakata padaku!" : "Hello! I am Henny, your AI Tutor. Tap the mic and ask me for Indonesian vocabulary!" }]);
+    setMessages([{ id: 1, sender: 'ai', text: i18n.language === 'id' ? "Halo! Saya Henny, Tutor AI Hennesey. Ketuk mikrofon dan mari kita ngobrol!" : "Hi there! I am Henny, your AI Tutor. Tap the mic and let's have a conversation!" }]);
   }, [i18n.language]);
 
-  // State Membaca & Mendengarkan (Interaktif)
   const [currentReadingIndex, setCurrentReadingIndex] = useState(0);
   const [readingAnswer, setReadingAnswer] = useState<number | null>(null);
   
@@ -146,7 +142,6 @@ const LearningPage: React.FC = () => {
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  // --- EFEK SCROLL OTOMATIS (PERCAKAPAN) ---
   useEffect(() => {
     if (activeModule === 'percakapan' && scrollContainerRef.current) {
       const container = scrollContainerRef.current;
@@ -154,13 +149,12 @@ const LearningPage: React.FC = () => {
     }
   }, [messages, isAiTyping, activeModule]);
 
-  // --- INISIALISASI WEB SPEECH API ---
   useEffect(() => {
     if (SpeechRecognition) {
       recognitionRef.current = new SpeechRecognition();
       recognitionRef.current.continuous = false; 
       recognitionRef.current.interimResults = false; 
-      // Mendukung input bilingual agar AI bisa mengerti terjemahan
+      // Karena Anda mencampur ucapan indo/inggris, setelan ini aman untuk menangkap keduanya
       recognitionRef.current.lang = 'en-US, id-ID'; 
 
       recognitionRef.current.onresult = (event: any) => {
@@ -177,7 +171,7 @@ const LearningPage: React.FC = () => {
     }
   }, []);
 
-  // --- LOGIKA RESPON AI (DENGAN KEYWORDS DARI USER) ---
+  // --- LOGIKA RESPON AI (CONVERSATION MODE) ---
   const handleUserSpeak = (text: string) => {
     setMessages(prev => [...prev, { id: Date.now(), sender: 'user', text }]);
     setXp(prev => prev + 50);
@@ -188,103 +182,62 @@ const LearningPage: React.FC = () => {
       const lowerText = text.toLowerCase().trim();
       let aiResponse = "";
 
-      if (i18n.language === 'id') {
-        // ==========================================
-        // MODE ID: Pengguna berbahasa Indonesia, mencari kata Inggris
-        // ==========================================
-        if (lowerText.includes("halo")) {
-          aiResponse = "Halo! Saya Tutor AI Henny. Kosakata bahasa Inggris apa yang ingin kamu pelajari hari ini?";
-        } else if (lowerText.includes("nama")) {
-          aiResponse = "Bahasa Inggris dari 'nama' adalah 'Name'. Contoh kalimat: My name is Dimas.";
-        } else if (lowerText.includes("belajar")) {
-          aiResponse = "Bahasa Inggris dari 'belajar' adalah 'Study' atau 'Learn'. Coba ucapkan: I want to study.";
-        } else if (lowerText.includes("makan")) {
-          aiResponse = "Bahasa Inggris untuk 'makan' adalah 'Eat', dan makanan adalah 'Food'.";
-        } else if (lowerText.includes("musik")) {
-          aiResponse = "Bahasa Inggrisnya 'musik' adalah 'Music'. Pelafalannya mirip, hanya berbeda penulisan!";
-        } else if (lowerText.includes("liburan")) {
-          aiResponse = "Liburan dalam bahasa Inggris bisa disebut 'Holiday' atau 'Vacation'.";
-        } else if (lowerText.includes("senang")) {
-          aiResponse = "Bahasa Inggris dari 'senang' adalah 'Happy'. Contoh: I am happy today!";
-        } else if (lowerText.includes("sedih")) {
-          aiResponse = "Bahasa Inggris dari 'sedih' adalah 'Sad'. Jangan sedih, mari terus belajar!";
-        } else if (lowerText.includes("sekolah")) {
-          aiResponse = "'Sekolah' dalam bahasa Inggris adalah 'School'. Coba ucapkan: S-k-u-l.";
-        } else if (lowerText.includes("kerja")) {
-          aiResponse = "Bahasa Inggrisnya 'kerja' adalah 'Work'. Contoh: I go to work.";
-        } else if (lowerText.includes("keluarga")) {
-          aiResponse = "Bahasa Inggris dari 'keluarga' adalah 'Family'. Contoh: I love my family.";
-        } else if (lowerText.includes("waktu")) {
-          aiResponse = "Bahasa Inggris dari 'waktu' adalah 'Time'. Contoh: What time is it?";
-        } else if (lowerText.includes("hari")) {
-          aiResponse = "Bahasa Inggris dari 'hari' adalah 'Day'. Contoh: Have a good day!";
-        } else if (lowerText.includes("cuaca")) {
-          aiResponse = "Bahasa Inggris dari 'cuaca' adalah 'Weather'. Contoh: The weather is nice.";
-        } else if (lowerText.includes("warna")) {
-          aiResponse = "Bahasa Inggris dari 'warna' adalah 'Color'. Contoh: My favorite color is blue.";
-        } else if (lowerText.includes("hewan") || lowerText.includes("binatang")) {
-          aiResponse = "Bahasa Inggris dari 'hewan' adalah 'Animal'. Kucing adalah 'Cat' dan anjing adalah 'Dog'.";
-        } else if (lowerText.includes("tidur")) {
-          aiResponse = "Bahasa Inggris dari 'tidur' adalah 'Sleep'. Contoh: I want to sleep.";
-        } else if (lowerText.includes("buku")) {
-          aiResponse = "Bahasa Inggris dari 'buku' adalah 'Book'. Contoh: I am reading a book.";
-        } else if (lowerText.includes("air")) {
-          aiResponse = "Bahasa Inggris dari 'air' adalah 'Water'. Contoh: I drink water.";
-        } else if (lowerText.includes("jalan")) {
-          aiResponse = "Bahasa Inggris dari 'jalan' adalah 'Walk' (berjalan) atau 'Street' (nama jalan).";
-        } else {
-          aiResponse = "Maaf, aku belum menangkap kata tersebut. Coba tanyakan kata dasar seperti 'makan', 'keluarga', 'cuaca', atau 'hewan'.";
-        }
-      } else {
-        // ==========================================
-        // MODE EN: Pengguna berbahasa Inggris, mencari kata Indonesia
-        // ==========================================
-        if (lowerText.includes("hello") || lowerText.includes("hi")) {
-          aiResponse = "Hello! I am Henny, your AI Tutor. What Indonesian vocabulary would you like to learn today?";
-        } else if (lowerText.includes("name")) {
-          aiResponse = "The Indonesian word for 'name' is 'Nama'. Example: Nama saya Dimas.";
-        } else if (lowerText.includes("study")) {
-          aiResponse = "The Indonesian word for 'study' is 'Belajar'. Try saying: Saya ingin belajar.";
-        } else if (lowerText.includes("food")) {
-          aiResponse = "The Indonesian word for 'food' is 'Makanan', and to eat is 'Makan'.";
-        } else if (lowerText.includes("music")) {
-          aiResponse = "The Indonesian word for 'music' is 'Musik'. It sounds very similar!";
-        } else if (lowerText.includes("travel")) {
-          aiResponse = "To travel or go on a holiday in Indonesian is 'Liburan'.";
-        } else if (lowerText.includes("happy")) {
-          aiResponse = "The Indonesian word for 'happy' is 'Senang'. Example: Saya merasa senang!";
-        } else if (lowerText.includes("sad")) {
-          aiResponse = "The Indonesian word for 'sad' is 'Sedih'. Don't be sad, let's keep learning!";
-        } else if (lowerText.includes("school")) {
-          aiResponse = "The Indonesian word for 'school' is 'Sekolah'. Try saying: Se-ko-lah.";
-        } else if (lowerText.includes("work")) {
-          aiResponse = "The Indonesian word for 'work' is 'Kerja'. Example: Saya pergi kerja.";
-        } else if (lowerText.includes("family")) {
-          aiResponse = "The Indonesian word for 'family' is 'Keluarga'. Example: Saya sayang keluarga saya.";
-        } else if (lowerText.includes("time")) {
-          aiResponse = "The Indonesian word for 'time' is 'Waktu'. Example: Jam berapa sekarang? (What time is it?)";
-        } else if (lowerText.includes("day")) {
-          aiResponse = "The Indonesian word for 'day' is 'Hari'. Example: Semoga harimu menyenangkan! (Have a good day!)";
-        } else if (lowerText.includes("weather")) {
-          aiResponse = "The Indonesian word for 'weather' is 'Cuaca'. Example: Cuacanya cerah. (The weather is clear.)";
-        } else if (lowerText.includes("color")) {
-          aiResponse = "The Indonesian word for 'color' is 'Warna'. Example: Warna kesukaan saya biru. (My favorite color is blue.)";
-        } else if (lowerText.includes("animal")) {
-          aiResponse = "The Indonesian word for 'animal' is 'Hewan' or 'Binatang'. Cat is 'Kucing' and dog is 'Anjing'.";
-        } else if (lowerText.includes("sleep")) {
-          aiResponse = "The Indonesian word for 'sleep' is 'Tidur'. Example: Saya ingin tidur. (I want to sleep.)";
-        } else if (lowerText.includes("book")) {
-          aiResponse = "The Indonesian word for 'book' is 'Buku'. Example: Saya membaca buku. (I read a book.)";
-        } else if (lowerText.includes("water")) {
-          aiResponse = "The Indonesian word for 'water' is 'Air'. Example: Saya minum air. (I drink water.)";
-        } else if (lowerText.includes("walk")) {
-          aiResponse = "The Indonesian word for 'walk' is 'Jalan'. Example: Saya jalan kaki. (I am walking.)";
-        } else {
-          aiResponse = "Sorry, I didn't quite catch that. Try asking for basic words like 'study', 'family', 'weather', or 'sleep'.";
-        }
+      const randomPraises = [
+        "That's a great point! Your sentence structure is improving.",
+        "Awesome! Your English pronunciation is getting so much better.",
+        "I understand exactly what you mean. Keep going!",
+        "Very well said! Try to use more vocabulary like that.",
+        "Good job! The more you practice, the more fluent you will become."
+      ];
+
+      // Kategori Sapaan
+      if (lowerText.includes("hello") || lowerText.includes("hi") || lowerText.includes("hai") || lowerText.includes("morning")) {
+        aiResponse = "Hello there! I'm glad to hear your voice. Are we focusing on vocabulary, grammar, or just casual chat today?";
+      } 
+      // Kategori Hobi & Hiburan
+      else if (lowerText.includes("hobby") || lowerText.includes("game") || lowerText.includes("music") || lowerText.includes("movie")) {
+        aiResponse = "Talking about hobbies is always fun! What is your absolute favorite genre of music or movies?";
+      } 
+      // Kategori Makanan
+      else if (lowerText.includes("food") || lowerText.includes("eat") || lowerText.includes("hungry") || lowerText.includes("makan")) {
+        aiResponse = "Oh, food is a great topic! Do you prefer cooking at home or eating out at restaurants?";
+      } 
+      // Kategori Cuaca & Lingkungan
+      else if (lowerText.includes("weather") || lowerText.includes("rain") || lowerText.includes("hot") || lowerText.includes("hujan")) {
+        aiResponse = "The weather can really affect our mood. How is the weather in your city right now?";
+      } 
+      // Kategori Liburan
+      else if (lowerText.includes("travel") || lowerText.includes("trip") || lowerText.includes("holiday") || lowerText.includes("liburan")) {
+        aiResponse = "Traveling opens up the mind! If you could visit any country in the world, where would you go?";
+      } 
+      // Kategori Pekerjaan & Belajar
+      else if (lowerText.includes("work") || lowerText.includes("job") || lowerText.includes("study") || lowerText.includes("learn")) {
+        aiResponse = "That sounds like a productive day! Consistency in learning and working always pays off.";
+      } 
+      // Kategori Perasaan
+      else if (lowerText.includes("happy") || lowerText.includes("sad") || lowerText.includes("tired") || lowerText.includes("capek")) {
+        aiResponse = "I hear you. It's totally normal to feel that way. Remember to take a break if you need one!";
+      } 
+      // Kategori Pendek
+      else if (lowerText.length < 15) {
+        aiResponse = "That's interesting! Could you tell me a little bit more about that with a longer sentence?";
+      } 
+      // Fallback
+      else {
+        const randomIndex = Math.floor(Math.random() * randomPraises.length);
+        aiResponse = randomPraises[randomIndex];
       }
 
       setMessages(prev => [...prev, { id: Date.now() + 1, sender: 'ai', text: aiResponse }]);
+
+      // --- TEXT TO SPEECH (SUARA AI) ---
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel(); 
+        const utterance = new SpeechSynthesisUtterance(aiResponse);
+        utterance.lang = 'en-US'; 
+        utterance.rate = 0.95; 
+        window.speechSynthesis.speak(utterance);
+      }
     }, 1500);
   };
 
@@ -308,9 +261,6 @@ const LearningPage: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           
-          {/* =========================================
-              SIDEBAR DESKTOP ICON & PROGRESS
-              ========================================= */}
           <aside className="hidden lg:block lg:col-span-1">
             <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-slate-100 sticky top-28">
               <h3 className="font-extrabold text-slate-800 text-lg mb-4">{t('module_title')}</h3>
@@ -358,12 +308,8 @@ const LearningPage: React.FC = () => {
             </div>
           </aside>
 
-          {/* =========================================
-              MAIN CONTENT AREA
-              ========================================= */}
           <main className="col-span-1 lg:col-span-3 flex flex-col h-[calc(100vh-8rem)] lg:h-[calc(100vh-9rem)] bg-white rounded-[2rem] shadow-sm border border-slate-100 overflow-hidden relative">
             
-            {/* Header Main Content */}
             <div className="bg-white p-4 lg:p-6 flex justify-between items-center z-10 shrink-0 border-b border-slate-50">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 bg-gradient-to-br from-cyan-50 to-cyan-100 border border-cyan-200 text-[#007074] rounded-full flex items-center justify-center">
@@ -385,14 +331,12 @@ const LearningPage: React.FC = () => {
                 </div>
               </div>
               
-              {/* Stats Mobile View */}
               <div className="lg:hidden flex flex-col items-end gap-1">
                 <span className="font-extrabold text-orange-500 text-[10px] bg-orange-50 px-2 py-1 rounded flex items-center gap-1"><FireIcon /> {streak}</span>
                 <span className="font-extrabold text-[#007074] text-[10px] bg-cyan-50 px-2 py-1 rounded flex items-center gap-1"><LightningIcon /> {xp}</span>
               </div>
             </div>
 
-            {/* Mobile Tabs */}
             <div className="lg:hidden bg-white flex overflow-x-auto border-b border-slate-100 shrink-0 shadow-sm z-10 custom-scrollbar">
               {['percakapan', 'membaca', 'mendengarkan'].map((mod) => (
                 <button 
@@ -410,9 +354,6 @@ const LearningPage: React.FC = () => {
               ))}
             </div>
 
-            {/* ==================================================== */}
-            {/* 1. MODULE: PERCAKAPAN (AI CHAT)                      */}
-            {/* ==================================================== */}
             {activeModule === 'percakapan' && (
               <>
                 <div ref={scrollContainerRef} className="flex-1 overflow-y-auto p-4 lg:p-6 space-y-4 lg:space-y-6 bg-slate-50/50">
@@ -474,9 +415,6 @@ const LearningPage: React.FC = () => {
               </>
             )}
 
-            {/* ==================================================== */}
-            {/* 2. MODULE: MEMBACA (READING)                         */}
-            {/* ==================================================== */}
             {activeModule === 'membaca' && (
               <div className="flex-1 overflow-y-auto p-4 lg:p-8 bg-slate-50/50">
                 <div className="max-w-2xl mx-auto">
@@ -537,9 +475,6 @@ const LearningPage: React.FC = () => {
               </div>
             )}
 
-            {/* ==================================================== */}
-            {/* 3. MODULE: MENDENGARKAN (LISTENING)                  */}
-            {/* ==================================================== */}
             {activeModule === 'mendengarkan' && (
               <div className="flex-1 overflow-y-auto p-4 lg:p-8 bg-slate-50/50">
                 <div className="max-w-xl mx-auto">

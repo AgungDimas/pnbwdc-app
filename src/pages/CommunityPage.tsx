@@ -82,9 +82,9 @@ const CommunityPage: React.FC = () => {
   const [selectedPost, setSelectedPost] = useState<Post | null>(null);
 
   const topUsers = [
-    { id: 1, name: "Maria S.", sub: "Denpasar • Level 42", xp: "18.5k XP", rank: "1", rankColor: "text-amber-500 font-black" },
-    { id: 2, name: "Budi T.", sub: "Bandung • Level 40", xp: "14.8k XP", rank: "2", rankColor: "text-slate-400 font-black" },
-    { id: 3, name: "Chloe D.", sub: "Jakarta • Level 38", xp: "12.1k XP", rank: "3", rankColor: "text-orange-600 font-black" }
+    { id: 1, name: "Agung Dimas", sub: "Denpasar • Level 42", xp: "18.5k XP", rank: "1", rankColor: "text-amber-500 font-black" },
+    { id: 2, name: "Hiroshi Sato", sub: "Tokyo • Level 40", xp: "14.8k XP", rank: "2", rankColor: "text-slate-400 font-black" },
+    { id: 3, name: "Chloe Dupont", sub: "Paris • Level 38", xp: "12.1k XP", rank: "3", rankColor: "text-orange-600 font-black" }
   ];
 
   // LOGIKA SORTING & FILTER Dinamis

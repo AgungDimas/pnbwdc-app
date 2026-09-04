@@ -1,26 +1,21 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { useTranslation } from 'react-i18next'; // Import useTranslation
+import { useTranslation } from 'react-i18next'; 
 
 const Footer: React.FC = () => {
-  const { t } = useTranslation(); // Inisialisasi useTranslation
+  const { t } = useTranslation(); 
 
   return (
     <footer className="bg-gradient-to-br from-[#002b2f] to-[#004d52] pt-20 pb-28 md:pb-12 mt-auto relative overflow-hidden">
       
-      {/* Efek Cahaya Abstrak di Latar Belakang */}
       <div className="absolute top-0 right-0 w-96 h-96 bg-cyan-500 rounded-full blur-[120px] opacity-10 pointer-events-none"></div>
       <div className="absolute bottom-0 left-0 w-72 h-72 bg-teal-500 rounded-full blur-[100px] opacity-10 pointer-events-none"></div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12 lg:gap-8">
           
-          {/* =========================================
-              KOLOM 1: BRAND INFO & LOGO
-              ========================================= */}
           <div className="md:col-span-4 flex flex-col items-center md:items-start text-center md:text-left">
             <Link to="/" className="inline-block hover:opacity-80 transition-opacity mb-2">
-              {/* Logo Hennesey */}
               <img 
                 src="./images/HLE_Logos-removebg-preview2.png" 
                 alt="Hennesey Learning Education" 
@@ -81,12 +76,9 @@ const Footer: React.FC = () => {
             </div>
           </div>
 
-          {/* =========================================
-              KOLOM 2: NAVIGASI LINKS (3 Bagian)
-              ========================================= */}
           <div className="md:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-8 text-center sm:text-left md:pt-8">
             
-            {/* Navigasi: Akademi */}
+            
             <div className="flex flex-col gap-4">
               <h4 className="font-extrabold text-white text-sm tracking-wider uppercase mb-1">{t('academy_title')}</h4>
               <Link to="/courses" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">{t('academy_courses')}</Link>
@@ -95,7 +87,6 @@ const Footer: React.FC = () => {
               <Link to="/rank" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">{t('academy_leaderboard')}</Link>
             </div>
             
-            {/* Navigasi: Perusahaan */}
             <div className="flex flex-col gap-4">
               <h4 className="font-extrabold text-white text-sm tracking-wider uppercase mb-1">{t('company_title')}</h4>
               <Link to="/about" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">{t('company_about')}</Link>
@@ -104,7 +95,6 @@ const Footer: React.FC = () => {
               <Link to="/contact" className="text-sm font-medium text-teal-100/60 hover:text-cyan-400 transition-colors">{t('company_contact')}</Link>
             </div>
             
-            {/* Navigasi: Berlangganan (Newsletter) */}
             <div className="col-span-2 sm:col-span-1 flex flex-col gap-4 items-center sm:items-start mt-4 sm:mt-0">
               <h4 className="font-extrabold text-white text-sm tracking-wider uppercase mb-1">{t('updates_title')}</h4>
               <p className="text-sm font-medium text-teal-100/60 max-w-[200px]">{t('updates_subscribe')}</p>
@@ -124,9 +114,6 @@ const Footer: React.FC = () => {
           </div>
         </div>
 
-        {/* =========================================
-            BAGIAN PALING BAWAH: COPYRIGHT
-            ========================================= */}
         <div className="mt-16 pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-4 text-center">
           <p className="text-xs font-semibold text-teal-100/40">
             {t('copyright')}

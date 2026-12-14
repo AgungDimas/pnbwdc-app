@@ -171,7 +171,14 @@ const resources = {
         "email_placeholder": "nama@email.com",
         "copyright": "© 2026 Hennesey Learning Education. Hak Cipta Dilindungi.",
         "privacy_policy": "Kebijakan Privasi",
-        "terms_conditions": "Syarat & Ketentuan"
+        "terms_conditions": "Syarat & Ketentuan",
+        "login_required_title": "Login Diperlukan",
+        "login_required_desc": "Anda harus masuk (login) terlebih dahulu untuk dapat mengakses fitur Peringkat dan Komunitas.",
+        "login_now": "Masuk Sekarang",
+        "later_btn": "Nanti Saja",
+        "daily_goal": "Target Harian",
+        "mod_flashcards": "Kartu Kata",
+        "flashcards_header": "Pelatih Kosakata (Flashcards)"
     }
   },
   // Kamus Bahasa Inggris
@@ -342,7 +349,14 @@ const resources = {
         "email_placeholder": "name@email.com",
         "copyright": "© 2026 Hennesey Learning Education. All Rights Reserved.",
         "privacy_policy": "Privacy Policy",
-        "terms_conditions": "Terms & Conditions"
+        "terms_conditions": "Terms & Conditions",
+        "login_required_title": "Sign In Required",
+        "login_required_desc": "You need to sign in first to unlock the Leaderboard Arena and Global Community.",
+        "login_now": "Sign In Now",
+        "later_btn": "Maybe Later",
+        "daily_goal": "Daily Goal",
+        "mod_flashcards": "Flashcards",
+        "flashcards_header": "Vocabulary Flashcard Trainer"
     }
   }
 };

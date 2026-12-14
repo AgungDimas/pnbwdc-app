@@ -1,12 +1,14 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import { useTranslation } from 'react-i18next'; // LOGIKA BARU: Import Hook
+import { useTranslation } from 'react-i18next';
+import { useHLE } from '../context/hleContextDef';
 
 const LandingPage = () => {
-  const { t } = useTranslation(); // LOGIKA BARU: Panggil fungsi translate
+  const { t, i18n } = useTranslation();
+  const isEn = i18n.language === 'en';
+  const { isLoggedIn, user, xp, streak, currentLeague } = useHLE();
 
   const handleRestrictedClick = (e: React.MouseEvent) => {
-    const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
     if (!isLoggedIn) {
       e.preventDefault();
       window.dispatchEvent(new Event('showLoginModal'));
@@ -26,6 +28,14 @@ const LandingPage = () => {
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center relative z-10">
           
           <div data-aos="fade-right" data-aos-duration="1000">
+            {isLoggedIn && (
+              <div className="inline-flex flex-wrap items-center gap-2.5 bg-white/10 backdrop-blur-md border border-white/20 rounded-full px-4 py-2 mb-6 text-xs font-extrabold text-cyan-100">
+                <span>👋 {isEn ? 'Welcome back,' : 'Halo kembali,'} {user.name}</span>
+                <span className="opacity-40">•</span>
+                <span className="text-amber-300">🔥 {streak}d</span>
+                <span className="text-cyan-200">⚡ {xp.toLocaleString()} XP ({currentLeague})</span>
+              </div>
+            )}
             <h1 className="text-5xl lg:text-[4rem] font-extrabold text-white leading-[1.1] mb-6 tracking-tight drop-shadow-md">
               {t('hero_title_1')} <br /> 
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-teal-100">
@@ -51,7 +61,7 @@ const LandingPage = () => {
             
             <div className="relative rounded-[2.5rem] h-[400px] md:h-[500px] w-full flex items-center justify-center overflow-hidden shadow-2xl border-4 border-white/10">
               <img 
-                src="./images/globenew.jpg" 
+                src="/images/globenew.jpg" 
                 alt="Hennesey AI" 
                 className="absolute inset-0 w-full h-full object-cover hover:scale-110 transition-transform duration-1000" 
               />
@@ -145,19 +155,19 @@ const LandingPage = () => {
               {[...Array(2)].map((_, i) => (
                 <div key={i} className="flex items-center gap-14 md:gap-24 px-7 md:px-12 shrink-0">
                   <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300">
-                    <img src="./images/brand/duolingo-logo-brand-2.png" alt="Duolingo" className="h-12 md:h-14 w-auto max-w-none object-contain" />
+                    <img src="/images/brand/duolingo-logo-brand-2.png" alt="Duolingo" className="h-12 md:h-14 w-auto max-w-none object-contain" />
                   </div>
                   <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300">
-                    <img src="./images/brand/busuu-brand-logo-removebg-preview2.png" alt="Busuu" className="h-8 md:h-10 w-auto max-w-none object-contain transform scale-125" />
+                    <img src="/images/brand/busuu-brand-logo-removebg-preview2.png" alt="Busuu" className="h-8 md:h-10 w-auto max-w-none object-contain transform scale-125" />
                   </div>
                   <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300">
-                    <img src="./images/brand/loecsen-brand-logo-removebg-preview.png" alt="Loecsen" className="h-8 md:h-10 w-auto max-w-none object-contain transform scale-125" />
+                    <img src="/images/brand/loecsen-brand-logo-removebg-preview.png" alt="Loecsen" className="h-8 md:h-10 w-auto max-w-none object-contain transform scale-125" />
                   </div>
                   <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300">
-                    <img src="./images/brand/britishcouncillogo.png" alt="British Council" className="h-8 md:h-10 w-auto max-w-none object-contain transform scale-125" />
+                    <img src="/images/brand/britishcouncillogo.png" alt="British Council" className="h-8 md:h-10 w-auto max-w-none object-contain transform scale-125" />
                   </div>
                   <div className="flex items-center justify-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-300">
-                    <img src="./images/brand/open-culture.png" alt="Open Culture" className="h-8 md:h-10 w-auto max-w-none object-contain transform scale-125" />
+                    <img src="/images/brand/open-culture.png" alt="Open Culture" className="h-8 md:h-10 w-auto max-w-none object-contain transform scale-125" />
                   </div>
                 </div>
               ))}
@@ -236,7 +246,7 @@ const LandingPage = () => {
           <div className="w-full md:w-1/2 relative z-10" data-aos="fade-right" data-aos-delay="200">
             <div className="aspect-square max-w-md mx-auto relative">
               <img 
-                src="./images/HLE_Logos-removebg-preview.png" 
+                src="/images/HLE_Logos-removebg-preview.png" 
                 alt="Tentang Hennesey" 
                 className="w-full h-full object-contain brightness-0 invert opacity-90 drop-shadow-[0_0_30px_rgba(6,182,212,0.5)]" 
               />

@@ -1,146 +1,270 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useHLE } from '../context/hleContextDef';
+import {
+  readingArticles,
+  listeningExercises,
+  type ArticleVocabWord,
+} from '../data/learningData';
+import { generateTutorReply } from '../services/aiTutor';
+import type { TargetLanguage, TutorMessage, TutorScenario } from '../types/hle';
 
-declare global {
-  interface Window {
-    SpeechRecognition: unknown;
-    webkitSpeechRecognition: unknown;
+interface BrowserSpeechResultEvent {
+  results: {
+    [index: number]: {
+      [index: number]: {
+        transcript: string;
+      };
+    };
+  };
+}
+
+interface BrowserSpeechErrorEvent {
+  error: string;
+}
+
+interface BrowserSpeechRecognition {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  onresult: ((event: BrowserSpeechResultEvent) => void) | null;
+  onerror: ((event: BrowserSpeechErrorEvent) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+
+type SpeechRecognitionConstructor = new () => BrowserSpeechRecognition;
+
+function getSpeechRecognitionCtor(): SpeechRecognitionConstructor | null {
+  const win = window as unknown as {
+    SpeechRecognition?: SpeechRecognitionConstructor;
+    webkitSpeechRecognition?: SpeechRecognitionConstructor;
+  };
+  return win.SpeechRecognition ?? win.webkitSpeechRecognition ?? null;
+}
+
+function getSpeechLocale(lang: TargetLanguage): string {
+  switch (lang) {
+    case 'id':
+      return 'id-ID';
+    case 'ja':
+      return 'ja-JP';
+    case 'ko':
+      return 'ko-KR';
+    default:
+      return 'en-US';
   }
 }
 
-// --- KOMPONEN IKON SVG ---
+function speakText(text: string, lang: TargetLanguage = 'en', rate = 0.95): SpeechSynthesisUtterance | null {
+  if (!('speechSynthesis' in window)) return null;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = getSpeechLocale(lang);
+  utterance.rate = rate;
+  window.speechSynthesis.speak(utterance);
+  return utterance;
+}
+
+// --- SVG ICONS ---
 const RobotIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 md:w-6 md:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="8" width="16" height="12" rx="2"></rect><path d="M12 8V4H8"></path><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 md:w-6 md:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="4" y="8" width="16" height="12" rx="2" />
+    <path d="M12 8V4H8" />
+    <path d="M2 14h2" />
+    <path d="M20 14h2" />
+    <path d="M15 13v2" />
+    <path d="M9 13v2" />
+  </svg>
 );
+
 const MicIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 md:w-6 md:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z" />
+    <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+    <line x1="12" y1="19" x2="12" y2="22" />
+  </svg>
 );
+
 const BookIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 md:w-6 md:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+  </svg>
 );
+
 const HeadphoneIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 md:w-6 md:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+    <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
+  </svg>
 );
+
+const CardsIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3" y="5" width="14" height="16" rx="2" />
+    <path d="M7 3h12a2 2 0 0 1 2 2v14" />
+  </svg>
+);
+
 const FireIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 md:w-5 md:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0011 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 11-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 002.5 2.5z"></path></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 md:w-5 md:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M8.5 14.5A2.5 2.5 0 0011 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 11-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 002.5 2.5z" />
+  </svg>
 );
+
 const LightningIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 md:w-5 md:h-5" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 md:w-5 md:h-5" viewBox="0 0 24 24" fill="currentColor">
+    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+  </svg>
 );
 
-// --- DATA MEMBACA (READING) ---
-const readingArticles = [
-  {
-    title: "The Morning Routine",
-    tag: "Beginner Article",
-    content: (
-      <>
-        <p className="text-slate-600 leading-relaxed font-medium mb-4 text-sm md:text-base">
-          Every <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="pagi">morning</span>, John wakes up at 6 AM. He drinks a glass of <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="air">water</span> and goes for a short run. After his run, he takes a shower and prepares <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="sarapan">breakfast</span>. 
-        </p>
-        <p className="text-slate-600 leading-relaxed font-medium text-sm md:text-base">
-          He usually eats eggs and toast. At 8 AM, he takes the <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="kereta">train</span> to work. He likes his routine because it makes him feel <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="segar/berenergi">energized</span> for the rest of the day.
-        </p>
-      </>
-    ),
-    question: "What does John do immediately after waking up?",
-    options: ['He takes a shower.', 'He drinks a glass of water.', 'He eats eggs and toast.'],
-    correctAnswerIndex: 1,
-  },
-  {
-    title: "A Trip to the Beach",
-    tag: "Intermediate Article",
-    content: (
-      <>
-        <p className="text-slate-600 leading-relaxed font-medium mb-4 text-sm md:text-base">
-          Last <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="akhir pekan">weekend</span>, Maria and her friends went to the <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="pantai">beach</span>. The <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="cuaca">weather</span> was perfect, sunny with a gentle breeze. They brought a picnic basket full of <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="makanan lezat">delicious food</span>.
-        </p>
-        <p className="text-slate-600 leading-relaxed font-medium text-sm md:text-base">
-          They spent the whole day <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="berenang">swimming</span> in the ocean and building sandcastles. In the evening, they watched the <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="matahari terbenam">sunset</span> before heading back home.
-        </p>
-      </>
-    ),
-    question: "What did Maria and her friends do in the evening?",
-    options: ['They swam in the ocean.', 'They ate their picnic food.', 'They watched the sunset.'],
-    correctAnswerIndex: 2,
-  },
-  {
-    title: "My Favorite Hobby",
-    tag: "Beginner Article",
-    content: (
-      <>
-        <p className="text-slate-600 leading-relaxed font-medium mb-4 text-sm md:text-base">
-          My name is David, and my favorite <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="hobi">hobby</span> is <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="fotografi">photography</span>. I like taking pictures of <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="alam">nature</span>, especially birds and flowers.
-        </p>
-        <p className="text-slate-600 leading-relaxed font-medium text-sm md:text-base">
-          I got my first <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="kamera">camera</span> when I was ten years old. Now, I try to go to the <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="taman">park</span> every Sunday to practice taking photos. It helps me to relax and <span className="font-bold text-[#007074] cursor-pointer hover:underline" title="menikmati">enjoy</span> the outdoors.
-        </p>
-      </>
-    ),
-    question: "When does David usually go to the park to practice photography?",
-    options: ['Every Saturday', 'Every Sunday', 'Every evening'],
-    correctAnswerIndex: 1,
-  }
+const VolumeIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+  </svg>
+);
+
+const SCENARIOS: { id: TutorScenario; labelId: string; labelEn: string; icon: string }[] = [
+  { id: 'free', labelId: 'Obrolan Bebas', labelEn: 'Free Chat', icon: '💬' },
+  { id: 'interview', labelId: 'Wawancara Kerja', labelEn: 'Job Interview', icon: '💼' },
+  { id: 'travel', labelId: 'Travel & Kafe', labelEn: 'Travel & Café', icon: '☕' },
+  { id: 'ielts', labelId: 'Simulasi IELTS', labelEn: 'IELTS Speaking', icon: '🎓' },
 ];
 
-// --- DATA MENDENGARKAN (LISTENING) ---
-const listeningExercises = [
-  {
-    title: "Announcement at the Station",
-    duration: "0:45",
-    transcript: "Attention all passengers. The train arriving at Platform 4 is the 10:15 service to London Kings Cross. Please mind the gap between the train and the platform. Have your tickets ready for inspection.",
-    question: "At which platform is the train arriving?",
-    options: ['Platform 2', 'Platform 3', 'Platform 4', 'Platform 5'],
-    correctAnswerIndex: 2,
-  },
-  {
-    title: "Weather Forecast",
-    duration: "0:30",
-    transcript: "Good morning! Here is the weather forecast for today. Expect a sunny morning with a high of 25 degrees. However, there is a chance of thunderstorms in the late afternoon, so don't forget to bring an umbrella.",
-    question: "What should people bring for the late afternoon?",
-    options: ['A jacket', 'An umbrella', 'Sunglasses', 'A hat'],
-    correctAnswerIndex: 1,
-  },
-  {
-    title: "Restaurant Order",
-    duration: "0:50",
-    transcript: "Hi, are you ready to order? Yes, I'd like the grilled salmon with a side salad, please. And for my drink, I'll have an iced tea. Would you like any dessert with that? Not today, thank you.",
-    question: "What did the customer order to drink?",
-    options: ['Water', 'Hot tea', 'Iced tea', 'Coffee'],
-    correctAnswerIndex: 2,
-  }
+const TARGET_LANGUAGES: { id: TargetLanguage; label: string; flag: string }[] = [
+  { id: 'en', label: 'English', flag: '🇬🇧' },
+  { id: 'id', label: 'Indonesia', flag: '🇮🇩' },
+  { id: 'ja', label: 'Japanese', flag: '🇯🇵' },
+  { id: 'ko', label: 'Korean', flag: '🇰🇷' },
 ];
 
-const SpeechRecognition = (window.SpeechRecognition || window.webkitSpeechRecognition) as any;
+const QUICK_PROMPTS: Record<TutorScenario, string[]> = {
+  free: [
+    'Hi Henny! I am practicing my English fluency today.',
+    'Yesterday I go to the beach with my friends and eat seafood.',
+    'My hobby is building web apps and learning new languages.',
+  ],
+  interview: [
+    'Hello! I am a software engineering student passionate about UI/UX and React.',
+    'In my last team project, I led the frontend architecture and API integration.',
+    'I handle tight deadlines by prioritizing core tasks early.',
+  ],
+  travel: [
+    'Hi, could I order an iced latte and a blueberry muffin please?',
+    'Excuse me, how do I get to the nearest train station from here?',
+    'Could you recommend a good local restaurant around this area?',
+  ],
+  ielts: [
+    'I believe AI tutors are helpful because learners can practice anytime without anxiety.',
+    'In my opinion, living in a big city offers better career opportunities.',
+    'My favorite book taught me to stay resilient when facing difficult challenges.',
+  ],
+};
+
+function formatSeconds(sec: number): string {
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${s.toString().padStart(2, '0')}`;
+}
+
+type ModuleTab = 'percakapan' | 'membaca' | 'mendengarkan' | 'kartu_kata';
 
 const LearningPage: React.FC = () => {
-  const { t, i18n } = useTranslation(); 
-  
-  const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
-  const [xp, setXp] = useState(isLoggedIn ? 18500 : 0);
-  const [streak] = useState(isLoggedIn ? 14 : 0);
-  const [activeModule, setActiveModule] = useState<'percakapan' | 'membaca' | 'mendengarkan'>('percakapan');
+  const { t, i18n } = useTranslation();
+  const [searchParams] = useSearchParams();
+  const isEn = i18n.language === 'en';
 
-  const [isRecording, setIsRecording] = useState(false);
-  const [messages, setMessages] = useState([
-    { id: 1, sender: 'ai', text: i18n.language === 'id' ? "Halo! Saya Henny, Tutor AI Hennesey. Ketuk mikrofon dan mari kita ngobrol!" : "Hi there! I am Henny, your AI Tutor. Tap the mic and let's have a conversation!" }
+  const {
+    xp,
+    dailyXpEarned,
+    user,
+    streak,
+    level,
+    completedReadingIds,
+    completedListeningIds,
+    savedVocab,
+    awardXp,
+    markReadingCompleted,
+    markListeningCompleted,
+    saveVocabCard,
+    toggleVocabMastered,
+    removeVocabCard,
+    showToast,
+  } = useHLE();
+
+  const initialLangParam = searchParams.get('lang') as TargetLanguage | null;
+  const courseContextName = searchParams.get('course');
+
+  const [activeModule, setActiveModule] = useState<ModuleTab>('percakapan');
+  const [scenario, setScenario] = useState<TutorScenario>('free');
+  const [practiceLang, setPracticeLang] = useState<TargetLanguage>(
+    initialLangParam && ['en', 'id', 'ja', 'ko'].includes(initialLangParam)
+      ? initialLangParam
+      : user.targetLanguage
+  );
+
+  // Conversation State
+  const [messages, setMessages] = useState<TutorMessage[]>(() => [
+    {
+      id: 1,
+      sender: 'ai',
+      text: courseContextName
+        ? isEn
+          ? `Welcome! Ready to practice for "${courseContextName}"? Type below or tap the mic to start!`
+          : `Selamat datang! Siap berlatih untuk kursus "${courseContextName}"? Ketik pesan atau ketuk mikrofon untuk mulai!`
+        : isEn
+          ? "Hi! I'm Henny, your Hennesey AI Coach. Pick a roleplay scenario above, then speak or type a message—I'll reply and check your grammar!"
+          : 'Halo! Saya Henny, Tutor AI Hennesey. Pilih skenario di atas, lalu bicara atau ketik kalimat—saya akan membalas sekaligus memberi koreksi grammar!',
+    },
   ]);
+  const [chatInput, setChatInput] = useState('');
+  const [isRecording, setIsRecording] = useState(false);
   const [isAiTyping, setIsAiTyping] = useState(false);
+  const [autoSpeakAi, setAutoSpeakAi] = useState(true);
 
-  useEffect(() => {
-    setMessages([{ id: 1, sender: 'ai', text: i18n.language === 'id' ? "Halo! Saya Henny, Tutor AI Hennesey. Ketuk mikrofon dan mari kita ngobrol!" : "Hi there! I am Henny, your AI Tutor. Tap the mic and let's have a conversation!" }]);
-  }, [i18n.language]);
-
+  // Reading State
   const [currentReadingIndex, setCurrentReadingIndex] = useState(0);
   const [readingAnswer, setReadingAnswer] = useState<number | null>(null);
-  
+  const [selectedVocab, setSelectedVocab] = useState<ArticleVocabWord | null>(null);
+
+  // Listening State (Real TTS Audio)
   const [currentListeningIndex, setCurrentListeningIndex] = useState(0);
   const [listeningAnswer, setListeningAnswer] = useState<number | null>(null);
   const [showTranscript, setShowTranscript] = useState(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+  const [playbackSpeed, setPlaybackSpeed] = useState<0.8 | 1 | 1.2>(1);
+  const [audioElapsed, setAudioElapsed] = useState(0);
 
-  const recognitionRef = useRef<SpeechRecognition | null>(null);
+  // Flashcards State
+  const [flashcardIdx, setFlashcardIdx] = useState(0);
+  const [isCardFlipped, setIsCardFlipped] = useState(false);
+
+  const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const audioTimerRef = useRef<number | null>(null);
+
+  const speechSupported = Boolean(getSpeechRecognitionCtor());
+
+  const stopAudioPlayback = useCallback(() => {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    if (audioTimerRef.current !== null) {
+      window.clearInterval(audioTimerRef.current);
+      audioTimerRef.current = null;
+    }
+    setIsPlayingAudio(false);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      stopAudioPlayback();
+    };
+  }, [stopAudioPlayback]);
 
   useEffect(() => {
     if (activeModule === 'percakapan' && scrollContainerRef.current) {
@@ -149,227 +273,533 @@ const LearningPage: React.FC = () => {
     }
   }, [messages, isAiTyping, activeModule]);
 
-  useEffect(() => {
-    if (SpeechRecognition) {
-      recognitionRef.current = new SpeechRecognition();
-      recognitionRef.current.continuous = false; 
-      recognitionRef.current.interimResults = false; 
-      // Karena Anda mencampur ucapan indo/inggris, setelan ini aman untuk menangkap keduanya
-      recognitionRef.current.lang = 'en-US, id-ID'; 
+  const handleUserSpeak = useCallback(
+    async (rawText: string) => {
+      const cleanText = rawText.trim();
+      if (!cleanText || isAiTyping) return;
 
-      recognitionRef.current.onresult = (event: any) => {
-        const transcript = event.results[0][0].transcript;
-        handleUserSpeak(transcript);
+      const userMsg: TutorMessage = {
+        id: Date.now(),
+        sender: 'user',
+        text: cleanText,
       };
 
-      recognitionRef.current.onerror = (event: any) => {
-        console.error("Speech recognition error", event.error);
-        setIsRecording(false);
+      const nextHistory = [...messages, userMsg];
+      setMessages(nextHistory);
+      setChatInput('');
+      setIsAiTyping(true);
+
+      const evaluation = await generateTutorReply({
+        userMessage: cleanText,
+        history: nextHistory,
+        scenario,
+        targetLanguage: practiceLang,
+        uiLanguage: isEn ? 'en' : 'id',
+      });
+
+      const aiMsg: TutorMessage = {
+        id: Date.now() + 1,
+        sender: 'ai',
+        text: evaluation.reply,
+        grammarTip: evaluation.grammarTip,
+        grammarStatus: evaluation.grammarStatus,
+        betterWay: evaluation.betterWay,
+        vocabSuggestion: evaluation.vocabSuggestion,
+        xpAwarded: evaluation.xpAwarded,
+        source: evaluation.source,
       };
 
-      recognitionRef.current.onend = () => setIsRecording(false);
-    }
-  }, []);
-
-  // --- LOGIKA RESPON AI (CONVERSATION MODE) ---
-  const handleUserSpeak = (text: string) => {
-    setMessages(prev => [...prev, { id: Date.now(), sender: 'user', text }]);
-    setXp(prev => prev + 50);
-    setIsAiTyping(true);
-
-    setTimeout(() => {
       setIsAiTyping(false);
-      const lowerText = text.toLowerCase().trim();
-      let aiResponse = "";
+      setMessages((prev) => [...prev, aiMsg]);
+      awardXp(evaluation.xpAwarded, isEn ? 'AI Conversation Turn' : 'Sesi Tutor AI');
 
-      const randomPraises = [
-        "That's a great point! Your sentence structure is improving.",
-        "Awesome! Your English pronunciation is getting so much better.",
-        "I understand exactly what you mean. Keep going!",
-        "Very well said! Try to use more vocabulary like that.",
-        "Good job! The more you practice, the more fluent you will become."
-      ];
-
-      // Kategori Sapaan
-      if (lowerText.includes("hello") || lowerText.includes("hi") || lowerText.includes("hai") || lowerText.includes("morning")) {
-        aiResponse = "Hello there! I'm glad to hear your voice. Are we focusing on vocabulary, grammar, or just casual chat today?";
-      } 
-      // Kategori Hobi & Hiburan
-      else if (lowerText.includes("hobby") || lowerText.includes("game") || lowerText.includes("music") || lowerText.includes("movie")) {
-        aiResponse = "Talking about hobbies is always fun! What is your absolute favorite genre of music or movies?";
-      } 
-      // Kategori Makanan
-      else if (lowerText.includes("food") || lowerText.includes("eat") || lowerText.includes("hungry") || lowerText.includes("makan")) {
-        aiResponse = "Oh, food is a great topic! Do you prefer cooking at home or eating out at restaurants?";
-      } 
-      // Kategori Cuaca & Lingkungan
-      else if (lowerText.includes("weather") || lowerText.includes("rain") || lowerText.includes("hot") || lowerText.includes("hujan")) {
-        aiResponse = "The weather can really affect our mood. How is the weather in your city right now?";
-      } 
-      // Kategori Liburan
-      else if (lowerText.includes("travel") || lowerText.includes("trip") || lowerText.includes("holiday") || lowerText.includes("liburan")) {
-        aiResponse = "Traveling opens up the mind! If you could visit any country in the world, where would you go?";
-      } 
-      // Kategori Pekerjaan & Belajar
-      else if (lowerText.includes("work") || lowerText.includes("job") || lowerText.includes("study") || lowerText.includes("learn")) {
-        aiResponse = "That sounds like a productive day! Consistency in learning and working always pays off.";
-      } 
-      // Kategori Perasaan
-      else if (lowerText.includes("happy") || lowerText.includes("sad") || lowerText.includes("tired") || lowerText.includes("capek")) {
-        aiResponse = "I hear you. It's totally normal to feel that way. Remember to take a break if you need one!";
-      } 
-      // Kategori Pendek
-      else if (lowerText.length < 15) {
-        aiResponse = "That's interesting! Could you tell me a little bit more about that with a longer sentence?";
-      } 
-      // Fallback
-      else {
-        const randomIndex = Math.floor(Math.random() * randomPraises.length);
-        aiResponse = randomPraises[randomIndex];
+      if (autoSpeakAi) {
+        speakText(evaluation.reply, practiceLang === 'id' ? 'id' : 'en', 0.96);
       }
+    },
+    [isAiTyping, messages, scenario, practiceLang, isEn, awardXp, autoSpeakAi]
+  );
 
-      setMessages(prev => [...prev, { id: Date.now() + 1, sender: 'ai', text: aiResponse }]);
+  const handleUserSpeakRef = useRef(handleUserSpeak);
+  useEffect(() => {
+    handleUserSpeakRef.current = handleUserSpeak;
+  }, [handleUserSpeak]);
 
-      // --- TEXT TO SPEECH (SUARA AI) ---
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel(); 
-        const utterance = new SpeechSynthesisUtterance(aiResponse);
-        utterance.lang = 'en-US'; 
-        utterance.rate = 0.95; 
-        window.speechSynthesis.speak(utterance);
+  useEffect(() => {
+    const Ctor = getSpeechRecognitionCtor();
+    if (!Ctor) return;
+    const recognition = new Ctor();
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.lang = getSpeechLocale(practiceLang);
+
+    recognition.onresult = (event) => {
+      const transcript = event.results[0]?.[0]?.transcript;
+      if (transcript) {
+        void handleUserSpeakRef.current(transcript);
       }
-    }, 1500);
-  };
+    };
+
+    recognition.onerror = () => {
+      setIsRecording(false);
+      showToast(
+        isEn ? 'Could not capture audio. Try typing or check mic permissions.' : 'Suara tidak tertangkap. Coba ketik pesan atau cek izin mikrofon.',
+        'warning'
+      );
+    };
+
+    recognition.onend = () => {
+      setIsRecording(false);
+    };
+
+    recognitionRef.current = recognition;
+
+    return () => {
+      recognition.onresult = null;
+      recognition.onerror = null;
+      recognition.onend = null;
+    };
+  }, [practiceLang, isEn, showToast]);
 
   const toggleRecording = () => {
-    if (!SpeechRecognition) return alert("Browser tidak mendukung. Gunakan Chrome terbaru.");
+    if (!recognitionRef.current) {
+      showToast(
+        isEn ? 'Voice input works best in Chrome/Edge. You can still type below!' : 'Input suara optimal di Chrome/Edge. Anda tetap bisa mengetik di bawah!',
+        'info'
+      );
+      return;
+    }
     if (isRecording) {
-      recognitionRef.current?.stop();
+      recognitionRef.current.stop();
       setIsRecording(false);
     } else {
       try {
-        recognitionRef.current?.start();
+        recognitionRef.current.lang = getSpeechLocale(practiceLang);
+        recognitionRef.current.start();
         setIsRecording(true);
-      } catch (error) {
-        console.error("Gagal memulai Mikrofon", error);
+      } catch {
+        setIsRecording(false);
+        showToast(isEn ? 'Microphone busy. Please try again.' : 'Mikrofon sedang sibuk. Coba lagi.', 'warning');
       }
     }
   };
+
+  const handleChatSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    void handleUserSpeak(chatInput);
+  };
+
+  const handleResetChat = () => {
+    stopAudioPlayback();
+    setMessages([
+      {
+        id: Date.now(),
+        sender: 'ai',
+        text: isEn
+          ? `New ${SCENARIOS.find((s) => s.id === scenario)?.labelEn} session started! Go ahead and say your first line.`
+          : `Sesi ${SCENARIOS.find((s) => s.id === scenario)?.labelId} baru dimulai! Silakan ucapkan atau ketik kalimat pertamamu.`,
+      },
+    ]);
+  };
+
+  // --- LISTENING AUDIO CONTROLS ---
+  const currentListening = listeningExercises[currentListeningIndex];
+  const adjustedDuration = Math.max(8, Math.round(currentListening.estimatedSeconds / playbackSpeed));
+
+  const toggleListeningAudio = () => {
+    if (isPlayingAudio) {
+      stopAudioPlayback();
+      return;
+    }
+
+    setAudioElapsed(0);
+    setIsPlayingAudio(true);
+
+    const startTime = Date.now();
+    audioTimerRef.current = window.setInterval(() => {
+      const secs = (Date.now() - startTime) / 1000;
+      if (secs >= adjustedDuration) {
+        stopAudioPlayback();
+        setAudioElapsed(adjustedDuration);
+      } else {
+        setAudioElapsed(secs);
+      }
+    }, 250);
+
+    const utterance = speakText(currentListening.transcript, 'en', playbackSpeed);
+    if (utterance) {
+      utterance.onend = () => {
+        stopAudioPlayback();
+        setAudioElapsed(adjustedDuration);
+      };
+      utterance.onerror = () => {
+        stopAudioPlayback();
+      };
+    }
+  };
+
+  const handleSelectReadingArticle = (index: number) => {
+    setCurrentReadingIndex(index);
+    setReadingAnswer(null);
+    setSelectedVocab(null);
+  };
+
+  const handleSelectListeningExercise = (index: number) => {
+    stopAudioPlayback();
+    setAudioElapsed(0);
+    setCurrentListeningIndex(index);
+    setListeningAnswer(null);
+    setShowTranscript(false);
+  };
+
+  const handleModuleSwitch = (nextMod: ModuleTab) => {
+    stopAudioPlayback();
+    setActiveModule(nextMod);
+  };
+
+  const currentReading = readingArticles[currentReadingIndex];
+  const dailyGoalPercent = Math.min(100, Math.round((dailyXpEarned / Math.max(1, user.dailyGoalXp)) * 100));
+  const safeFlashcardIndex = savedVocab.length > 0 ? flashcardIdx % savedVocab.length : 0;
+  const activeCard = savedVocab[safeFlashcardIndex] ?? null;
+  const masteredCount = savedVocab.filter((c) => c.mastered).length;
 
   return (
     <div className="bg-[#F8FAFC] min-h-screen pt-24 pb-24 lg:pb-12 font-sans selection:bg-cyan-200 selection:text-cyan-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-          
+          {/* SIDEBAR KIRI */}
           <aside className="hidden lg:block lg:col-span-1">
             <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-slate-100 sticky top-28">
               <h3 className="font-extrabold text-slate-800 text-lg mb-4">{t('module_title')}</h3>
-              
+
               <nav className="flex flex-col gap-2">
-                <button 
-                  onClick={() => setActiveModule('percakapan')}
-                  className={`flex items-center gap-3 px-4 py-3.5 font-bold rounded-xl transition-all text-left border ${
-                    activeModule === 'percakapan' ? 'bg-cyan-50 text-[#007074] border-cyan-100 shadow-sm' : 'text-slate-500 hover:bg-slate-50 border-transparent'
+                <button
+                  onClick={() => handleModuleSwitch('percakapan')}
+                  className={`flex items-center justify-between px-4 py-3.5 font-bold rounded-xl transition-all text-left border ${
+                    activeModule === 'percakapan'
+                      ? 'bg-cyan-50 text-[#007074] border-cyan-100 shadow-sm'
+                      : 'text-slate-500 hover:bg-slate-50 border-transparent'
                   }`}
                 >
-                  <MicIcon /> {t('mod_conversation')}
+                  <span className="flex items-center gap-3">
+                    <MicIcon /> {t('mod_conversation')}
+                  </span>
+                  <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">AI</span>
                 </button>
-                <button 
-                  onClick={() => setActiveModule('membaca')}
-                  className={`flex items-center gap-3 px-4 py-3.5 font-bold rounded-xl transition-all text-left border ${
-                    activeModule === 'membaca' ? 'bg-cyan-50 text-[#007074] border-cyan-100 shadow-sm' : 'text-slate-500 hover:bg-slate-50 border-transparent'
+
+                <button
+                  onClick={() => handleModuleSwitch('membaca')}
+                  className={`flex items-center justify-between px-4 py-3.5 font-bold rounded-xl transition-all text-left border ${
+                    activeModule === 'membaca'
+                      ? 'bg-cyan-50 text-[#007074] border-cyan-100 shadow-sm'
+                      : 'text-slate-500 hover:bg-slate-50 border-transparent'
                   }`}
                 >
-                  <BookIcon /> {t('mod_reading')}
+                  <span className="flex items-center gap-3">
+                    <BookIcon /> {t('mod_reading')}
+                  </span>
+                  <span className="text-[11px] font-extrabold text-slate-400">
+                    {completedReadingIds.length}/{readingArticles.length}
+                  </span>
                 </button>
-                <button 
-                  onClick={() => setActiveModule('mendengarkan')}
-                  className={`flex items-center gap-3 px-4 py-3.5 font-bold rounded-xl transition-all text-left border ${
-                    activeModule === 'mendengarkan' ? 'bg-cyan-50 text-[#007074] border-cyan-100 shadow-sm' : 'text-slate-500 hover:bg-slate-50 border-transparent'
+
+                <button
+                  onClick={() => handleModuleSwitch('mendengarkan')}
+                  className={`flex items-center justify-between px-4 py-3.5 font-bold rounded-xl transition-all text-left border ${
+                    activeModule === 'mendengarkan'
+                      ? 'bg-cyan-50 text-[#007074] border-cyan-100 shadow-sm'
+                      : 'text-slate-500 hover:bg-slate-50 border-transparent'
                   }`}
                 >
-                  <HeadphoneIcon /> {t('mod_listening')} 
+                  <span className="flex items-center gap-3">
+                    <HeadphoneIcon /> {t('mod_listening')}
+                  </span>
+                  <span className="text-[11px] font-extrabold text-slate-400">
+                    {completedListeningIds.length}/{listeningExercises.length}
+                  </span>
+                </button>
+
+                <button
+                  onClick={() => handleModuleSwitch('kartu_kata')}
+                  className={`flex items-center justify-between px-4 py-3.5 font-bold rounded-xl transition-all text-left border ${
+                    activeModule === 'kartu_kata'
+                      ? 'bg-cyan-50 text-[#007074] border-cyan-100 shadow-sm'
+                      : 'text-slate-500 hover:bg-slate-50 border-transparent'
+                  }`}
+                >
+                  <span className="flex items-center gap-3">
+                    <CardsIcon /> {t('mod_flashcards')}
+                  </span>
+                  <span className="text-[11px] font-extrabold text-cyan-700 bg-cyan-100 px-2 py-0.5 rounded-full">
+                    {savedVocab.length}
+                  </span>
                 </button>
               </nav>
 
               <div className="mt-8 pt-6 border-t border-slate-100">
-                <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">{t('progress_title')}</h4>
-                
+                <div className="flex items-center justify-between mb-3">
+                  <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">{t('progress_title')}</h4>
+                  <span className="text-[11px] font-black text-[#007074] bg-cyan-50 px-2.5 py-0.5 rounded-full">
+                    Lvl {level} • {user.cefrLevel}
+                  </span>
+                </div>
+
                 <div className="bg-gradient-to-r from-orange-400 to-rose-500 rounded-xl p-4 text-white shadow-md shadow-orange-500/20 flex items-center justify-between mb-3">
-                  <span className="font-bold text-sm flex items-center gap-2"><FireIcon /> {t('streak_daily')}</span>
+                  <span className="font-bold text-sm flex items-center gap-2">
+                    <FireIcon /> {t('streak_daily')}
+                  </span>
                   <span className="font-extrabold text-xl">{streak}</span>
                 </div>
-                
-                <div className="bg-gradient-to-r from-cyan-400 to-[#007074] rounded-xl p-4 text-white shadow-md shadow-teal-500/20 flex items-center justify-between">
-                  <span className="font-bold text-sm flex items-center gap-2"><LightningIcon /> {t('total_xp')}</span>
-                  <span className="font-extrabold text-xl transition-all">{xp}</span>
+
+                <div className="bg-gradient-to-r from-cyan-500 to-[#007074] rounded-xl p-4 text-white shadow-md shadow-teal-500/20 flex items-center justify-between mb-4">
+                  <span className="font-bold text-sm flex items-center gap-2">
+                    <LightningIcon /> {t('total_xp')}
+                  </span>
+                  <span className="font-extrabold text-xl transition-all">{xp.toLocaleString()}</span>
+                </div>
+
+                {/* Daily Goal Tracker */}
+                <div className="bg-slate-50 rounded-xl p-3.5 border border-slate-100">
+                  <div className="flex justify-between items-center text-[11px] font-extrabold text-slate-600 mb-2">
+                    <span>{t('daily_goal')}</span>
+                    <span className="text-[#007074]">
+                      {dailyXpEarned} / {user.dailyGoalXp} XP
+                    </span>
+                  </div>
+                  <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-gradient-to-r from-emerald-400 to-cyan-500 rounded-full transition-all duration-500"
+                      style={{ width: `${dailyGoalPercent}%` }}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
           </aside>
 
-          <main className="col-span-1 lg:col-span-3 flex flex-col h-[calc(100vh-8rem)] lg:h-[calc(100vh-9rem)] bg-white rounded-[2rem] shadow-sm border border-slate-100 overflow-hidden relative">
-            
-            <div className="bg-white p-4 lg:p-6 flex justify-between items-center z-10 shrink-0 border-b border-slate-50">
+          {/* MAIN LEARNING PANEL */}
+          <main className="col-span-1 lg:col-span-3 flex flex-col min-h-[calc(100vh-8rem)] lg:h-[calc(100vh-8.5rem)] bg-white rounded-[2rem] shadow-sm border border-slate-100 overflow-hidden relative">
+            {/* TOP HEADER */}
+            <div className="bg-white p-4 lg:p-6 flex flex-wrap justify-between items-center gap-3 z-10 shrink-0 border-b border-slate-100">
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-gradient-to-br from-cyan-50 to-cyan-100 border border-cyan-200 text-[#007074] rounded-full flex items-center justify-center">
+                <div className="w-12 h-12 bg-gradient-to-br from-cyan-50 to-cyan-100 border border-cyan-200 text-[#007074] rounded-full flex items-center justify-center shrink-0">
                   {activeModule === 'percakapan' && <RobotIcon />}
                   {activeModule === 'membaca' && <BookIcon />}
                   {activeModule === 'mendengarkan' && <HeadphoneIcon />}
+                  {activeModule === 'kartu_kata' && <CardsIcon />}
                 </div>
                 <div>
                   <h2 className="font-extrabold text-slate-800 text-lg leading-tight">
                     {activeModule === 'percakapan' && t('ai_tutor_header')}
                     {activeModule === 'membaca' && t('reading_header')}
                     {activeModule === 'mendengarkan' && t('listening_header')}
+                    {activeModule === 'kartu_kata' && t('flashcards_header')}
                   </h2>
                   <p className="text-xs font-bold text-slate-400 mt-0.5">
-                    {activeModule === 'percakapan' && <span className="text-emerald-500 flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> {t('status_ready')}</span>}
-                    {activeModule === 'membaca' && `Article: ${readingArticles[currentReadingIndex].title}`}
-                    {activeModule === 'mendengarkan' && `Audio: ${listeningExercises[currentListeningIndex].title}`}
+                    {activeModule === 'percakapan' && (
+                      <span className="text-emerald-600 flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                        {t('status_ready')}
+                      </span>
+                    )}
+                    {activeModule === 'membaca' && `${currentReading.level} • ${currentReading.title}`}
+                    {activeModule === 'mendengarkan' && `${currentListening.level} • ${currentListening.title}`}
+                    {activeModule === 'kartu_kata' &&
+                      (isEn ? `${masteredCount} of ${savedVocab.length} mastered` : `${masteredCount} dari ${savedVocab.length} kata dikuasai`)}
                   </p>
                 </div>
               </div>
-              
-              <div className="lg:hidden flex flex-col items-end gap-1">
-                <span className="font-extrabold text-orange-500 text-[10px] bg-orange-50 px-2 py-1 rounded flex items-center gap-1"><FireIcon /> {streak}</span>
-                <span className="font-extrabold text-[#007074] text-[10px] bg-cyan-50 px-2 py-1 rounded flex items-center gap-1"><LightningIcon /> {xp}</span>
+
+              <div className="flex items-center gap-2">
+                {activeModule === 'percakapan' && (
+                  <>
+                    <button
+                      onClick={() => setAutoSpeakAi((v) => !v)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all flex items-center gap-1.5 ${
+                        autoSpeakAi
+                          ? 'bg-cyan-50 text-[#007074] border-cyan-200'
+                          : 'bg-slate-50 text-slate-500 border-slate-200'
+                      }`}
+                      title={isEn ? 'Toggle AI Voice' : 'Suara AI Otomatis'}
+                    >
+                      <VolumeIcon />
+                      <span className="hidden sm:inline">{autoSpeakAi ? 'Voice ON' : 'Muted'}</span>
+                    </button>
+                    <button
+                      onClick={handleResetChat}
+                      className="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200 transition-colors"
+                    >
+                      {isEn ? 'New Chat' : 'Reset'}
+                    </button>
+                  </>
+                )}
+
+                <div className="lg:hidden flex items-center gap-1.5">
+                  <span className="font-extrabold text-orange-500 text-[11px] bg-orange-50 px-2.5 py-1 rounded-lg flex items-center gap-1">
+                    <FireIcon /> {streak}
+                  </span>
+                  <span className="font-extrabold text-[#007074] text-[11px] bg-cyan-50 px-2.5 py-1 rounded-lg flex items-center gap-1">
+                    <LightningIcon /> {xp.toLocaleString()}
+                  </span>
+                </div>
               </div>
             </div>
 
-            <div className="lg:hidden bg-white flex overflow-x-auto border-b border-slate-100 shrink-0 shadow-sm z-10 custom-scrollbar">
-              {['percakapan', 'membaca', 'mendengarkan'].map((mod) => (
-                <button 
-                  key={mod}
-                  onClick={() => setActiveModule(mod as any)}
-                  className={`shrink-0 flex items-center gap-2 px-5 py-3.5 text-sm font-bold transition-all border-b-[3px] ${
-                    activeModule === mod ? 'border-[#007074] text-[#007074] bg-cyan-50/50' : 'border-transparent text-slate-400 hover:text-slate-600'
+            {/* MOBILE MODULE TABS */}
+            <div className="lg:hidden bg-white flex overflow-x-auto border-b border-slate-100 shrink-0 shadow-sm z-10">
+              {(
+                [
+                  { id: 'percakapan', label: t('mod_conversation'), icon: <MicIcon /> },
+                  { id: 'membaca', label: t('mod_reading'), icon: <BookIcon /> },
+                  { id: 'mendengarkan', label: t('mod_listening'), icon: <HeadphoneIcon /> },
+                  { id: 'kartu_kata', label: t('mod_flashcards'), icon: <CardsIcon /> },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => handleModuleSwitch(tab.id)}
+                  className={`shrink-0 flex items-center gap-2 px-4 py-3 text-xs font-extrabold transition-all border-b-[3px] ${
+                    activeModule === tab.id
+                      ? 'border-[#007074] text-[#007074] bg-cyan-50/50'
+                      : 'border-transparent text-slate-400 hover:text-slate-600'
                   }`}
                 >
-                  {mod === 'percakapan' && <MicIcon />}
-                  {mod === 'membaca' && <BookIcon />}
-                  {mod === 'mendengarkan' && <HeadphoneIcon />}
-                  {mod === 'percakapan' ? t('mod_conversation') : (mod === 'membaca' ? t('mod_reading') : t('mod_listening'))}
+                  {tab.icon}
+                  {tab.label}
                 </button>
               ))}
             </div>
 
+            {/* ==================================================== */}
+            {/* 1. MODULE: AI CONVERSATION TUTOR                     */}
+            {/* ==================================================== */}
             {activeModule === 'percakapan' && (
               <>
-                <div ref={scrollContainerRef} className="flex-1 overflow-y-auto p-4 lg:p-6 space-y-4 lg:space-y-6 bg-slate-50/50">
+                {/* Scenario & Target Language Control Strip */}
+                <div className="bg-slate-50/90 border-b border-slate-100 px-4 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                  <div className="flex flex-wrap gap-1.5">
+                    {SCENARIOS.map((sc) => (
+                      <button
+                        key={sc.id}
+                        onClick={() => setScenario(sc.id)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5 ${
+                          scenario === sc.id
+                            ? 'bg-[#003B40] text-white shadow-sm'
+                            : 'bg-white text-slate-600 border border-slate-200 hover:border-cyan-300'
+                        }`}
+                      >
+                        <span>{sc.icon}</span>
+                        <span>{isEn ? sc.labelEn : sc.labelId}</span>
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl p-1">
+                    {TARGET_LANGUAGES.map((lang) => (
+                      <button
+                        key={lang.id}
+                        onClick={() => setPracticeLang(lang.id)}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all ${
+                          practiceLang === lang.id
+                            ? 'bg-cyan-50 text-[#007074]'
+                            : 'text-slate-500 hover:text-slate-700'
+                        }`}
+                      >
+                        {lang.flag} {lang.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Chat Stream */}
+                <div ref={scrollContainerRef} className="flex-1 overflow-y-auto p-4 lg:p-6 space-y-5 bg-slate-50/50">
                   {messages.map((msg) => (
-                    <div key={msg.id} className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
-                      {msg.sender === 'ai' && (
-                        <div className="w-8 h-8 rounded-full bg-cyan-100 flex items-center justify-center text-[#007074] shrink-0 mr-3 mt-1">
-                          <RobotIcon />
+                    <div key={msg.id} className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}>
+                      <div className={`flex items-start max-w-[90%] md:max-w-[78%] ${msg.sender === 'user' ? 'flex-row-reverse' : ''}`}>
+                        {msg.sender === 'ai' && (
+                          <div className="w-8 h-8 rounded-full bg-cyan-100 flex items-center justify-center text-[#007074] shrink-0 mr-3 mt-1">
+                            <RobotIcon />
+                          </div>
+                        )}
+                        <div
+                          className={`p-4 rounded-2xl ${
+                            msg.sender === 'user'
+                              ? 'bg-[#007074] text-white rounded-tr-sm shadow-md'
+                              : 'bg-white border border-slate-200 text-slate-700 rounded-tl-sm shadow-sm'
+                          }`}
+                        >
+                          <p className="text-sm lg:text-base leading-relaxed font-medium">{msg.text}</p>
+
+                          {/* AI Tools & Grammar Coach */}
+                          {msg.sender === 'ai' && (msg.grammarTip || msg.vocabSuggestion || msg.id !== 1) && (
+                            <div className="mt-3 pt-3 border-t border-slate-100 space-y-2.5">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <button
+                                  onClick={() => speakText(msg.text, practiceLang === 'id' ? 'id' : 'en', 0.95)}
+                                  className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#007074] hover:bg-cyan-50 px-2.5 py-1 rounded-lg transition-colors"
+                                >
+                                  <VolumeIcon /> {isEn ? 'Listen' : 'Dengarkan'}
+                                </button>
+                                {msg.source && (
+                                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">
+                                    {msg.source === 'gemini' ? '✨ Gemini AI' : '⚡ Smart Coach'}
+                                    {msg.xpAwarded ? ` • +${msg.xpAwarded} XP` : ''}
+                                  </span>
+                                )}
+                              </div>
+
+                              {msg.grammarTip && (
+                                <div
+                                  className={`p-2.5 rounded-xl text-xs font-medium border ${
+                                    msg.grammarStatus === 'improved'
+                                      ? 'bg-amber-50/80 border-amber-200 text-amber-900'
+                                      : 'bg-emerald-50/80 border-emerald-200 text-emerald-900'
+                                  }`}
+                                >
+                                  <span className="font-extrabold">
+                                    {msg.grammarStatus === 'improved'
+                                      ? isEn
+                                        ? '💡 Grammar Tip: '
+                                        : '💡 Saran Grammar: '
+                                      : isEn
+                                        ? '✓ Great Job: '
+                                        : '✓ Keren: '}
+                                  </span>
+                                  {msg.grammarTip}
+                                  {msg.betterWay && (
+                                    <p className="mt-1 font-bold text-[#003B40]">
+                                      {isEn ? 'More natural:' : 'Lebih natural:'} &ldquo;{msg.betterWay}&rdquo;
+                                    </p>
+                                  )}
+                                </div>
+                              )}
+
+                              {msg.vocabSuggestion && (
+                                <div className="flex items-center justify-between gap-2 bg-cyan-50/60 border border-cyan-100 rounded-xl px-3 py-2">
+                                  <div className="text-xs">
+                                    <span className="font-extrabold text-[#007074]">{msg.vocabSuggestion.word}</span>
+                                    <span className="text-slate-400 mx-1.5">•</span>
+                                    <span className="text-slate-600 font-medium">
+                                      {isEn ? msg.vocabSuggestion.meaningEn : msg.vocabSuggestion.meaningId}
+                                    </span>
+                                  </div>
+                                  <button
+                                    onClick={() =>
+                                      msg.vocabSuggestion &&
+                                      saveVocabCard({
+                                        ...msg.vocabSuggestion,
+                                        language: practiceLang,
+                                      })
+                                    }
+                                    className="shrink-0 text-[11px] font-extrabold bg-[#007074] hover:bg-[#005C60] text-white px-2.5 py-1 rounded-lg transition-colors"
+                                  >
+                                    + {isEn ? 'Save' : 'Simpan'}
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          )}
                         </div>
-                      )}
-                      <div className={`max-w-[85%] md:max-w-[70%] p-4 rounded-2xl ${
-                        msg.sender === 'user' 
-                          ? 'bg-[#007074] text-white rounded-tr-sm shadow-md' 
-                          : 'bg-white border border-slate-200 text-slate-700 rounded-tl-sm shadow-sm'
-                      }`}>
-                        <p className="text-sm lg:text-base leading-relaxed font-medium">{msg.text}</p>
                       </div>
                     </div>
                   ))}
@@ -380,71 +810,230 @@ const LearningPage: React.FC = () => {
                         <RobotIcon />
                       </div>
                       <div className="bg-white border border-slate-200 p-4 rounded-2xl rounded-tl-sm shadow-sm flex gap-1.5 items-center">
-                        <div className="w-2 h-2 bg-slate-300 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
-                        <div className="w-2 h-2 bg-slate-300 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
-                        <div className="w-2 h-2 bg-slate-300 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+                        <div className="w-2 h-2 bg-cyan-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                        <div className="w-2 h-2 bg-cyan-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                        <div className="w-2 h-2 bg-cyan-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
                       </div>
                     </div>
                   )}
                 </div>
 
-                <div className="bg-white p-4 lg:p-6 border-t border-slate-100 flex flex-col items-center justify-center relative shrink-0">
-                  <p className={`text-xs font-bold transition-colors absolute top-4 ${isRecording ? 'text-red-500 animate-pulse' : 'text-slate-400'}`}>
-                    {isRecording ? t('mic_listening') : t('mic_idle')}
-                  </p>
-                  
-                  <div className="mt-8 mb-2 relative">
-                    {isRecording && <div className="absolute inset-0 bg-red-400 rounded-full animate-ping opacity-60"></div>}
-                    <button 
+                {/* Quick Suggestions + Input & Mic Composer */}
+                <div className="bg-white p-3 lg:p-4 border-t border-slate-100 shrink-0 space-y-3">
+                  <div className="flex gap-2 overflow-x-auto pb-1">
+                    {QUICK_PROMPTS[scenario].map((sample, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        disabled={isAiTyping}
+                        onClick={() => void handleUserSpeak(sample)}
+                        className="shrink-0 text-xs font-bold bg-slate-50 hover:bg-cyan-50 text-slate-600 hover:text-[#007074] border border-slate-200 hover:border-cyan-200 px-3 py-1.5 rounded-full transition-colors disabled:opacity-50"
+                      >
+                        ✨ &ldquo;{sample.slice(0, 42)}...&rdquo;
+                      </button>
+                    ))}
+                  </div>
+
+                  <form onSubmit={handleChatSubmit} className="flex items-center gap-2.5">
+                    <button
+                      type="button"
                       onClick={toggleRecording}
                       disabled={isAiTyping}
-                      className={`relative z-10 w-16 h-16 lg:w-20 lg:h-20 rounded-full flex items-center justify-center transition-all shadow-xl active:scale-95 ${
-                        isRecording 
-                          ? 'bg-red-500 hover:bg-red-600 text-white shadow-red-500/40' 
-                          : 'bg-gradient-to-b from-cyan-400 to-[#007074] text-white shadow-teal-900/30 hover:shadow-teal-900/50 hover:-translate-y-1'
+                      title={speechSupported ? (isRecording ? t('mic_listening') : t('mic_idle')) : 'Voice mic'}
+                      className={`relative w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 transition-all shadow-md active:scale-95 ${
+                        isRecording
+                          ? 'bg-red-500 text-white animate-pulse shadow-red-500/30'
+                          : 'bg-gradient-to-b from-cyan-400 to-[#007074] text-white shadow-teal-900/20'
                       } ${isAiTyping ? 'opacity-50 cursor-not-allowed' : ''}`}
                     >
                       {isRecording ? (
-                        <svg className="w-6 h-6 lg:w-8 lg:h-8" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>
+                        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                          <rect x="6" y="6" width="12" height="12" rx="2" />
+                        </svg>
                       ) : (
-                        <svg className="w-6 h-6 lg:w-8 lg:h-8" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
+                        <MicIcon />
                       )}
                     </button>
-                  </div>
+
+                    <input
+                      type="text"
+                      value={chatInput}
+                      onChange={(e) => setChatInput(e.target.value)}
+                      disabled={isAiTyping}
+                      placeholder={
+                        isRecording
+                          ? t('mic_listening')
+                          : isEn
+                            ? 'Type a sentence or tap the mic to speak...'
+                            : 'Ketik kalimatmu atau ketuk mikrofon untuk berbicara...'
+                      }
+                      className="flex-1 bg-slate-50 border border-slate-200 focus:border-[#007074] focus:bg-white rounded-2xl px-4 py-3 text-sm font-medium text-slate-700 outline-none transition-all"
+                    />
+
+                    <button
+                      type="submit"
+                      disabled={isAiTyping || !chatInput.trim()}
+                      className="px-5 h-12 rounded-2xl bg-[#007074] hover:bg-[#005C60] disabled:bg-slate-200 disabled:text-slate-400 text-white font-extrabold text-sm transition-all shadow-sm active:scale-95 shrink-0"
+                    >
+                      {isEn ? 'Send' : 'Kirim'}
+                    </button>
+                  </form>
                 </div>
               </>
             )}
 
+            {/* ==================================================== */}
+            {/* 2. MODULE: READING COMPREHENSION                     */}
+            {/* ==================================================== */}
             {activeModule === 'membaca' && (
               <div className="flex-1 overflow-y-auto p-4 lg:p-8 bg-slate-50/50">
                 <div className="max-w-2xl mx-auto">
-                  <div className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-200 mb-8">
-                    <span className="bg-cyan-100 text-[#007074] text-[10px] font-extrabold px-3 py-1 rounded-md uppercase tracking-wider mb-4 inline-block">{readingArticles[currentReadingIndex].tag}</span>
-                    <h3 className="text-2xl font-extrabold text-slate-800 mb-4">{readingArticles[currentReadingIndex].title}</h3>
-                    {readingArticles[currentReadingIndex].content}
+                  {/* Article Switcher */}
+                  <div className="flex flex-wrap gap-2 mb-6">
+                    {readingArticles.map((art, idx) => {
+                      const done = completedReadingIds.includes(art.id);
+                      return (
+                        <button
+                          key={art.id}
+                          onClick={() => handleSelectReadingArticle(idx)}
+                          className={`px-3.5 py-2 rounded-xl text-xs font-extrabold border transition-all flex items-center gap-1.5 ${
+                            currentReadingIndex === idx
+                              ? 'bg-[#007074] text-white border-[#007074] shadow-sm'
+                              : 'bg-white text-slate-600 border-slate-200 hover:border-cyan-300'
+                          }`}
+                        >
+                          <span>{art.level}</span>
+                          <span>• {art.title}</span>
+                          {done && <span className="text-emerald-300">✓</span>}
+                        </button>
+                      );
+                    })}
                   </div>
 
+                  {/* Article Card */}
+                  <div className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-200 mb-6">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                      <span className="bg-cyan-100 text-[#007074] text-[10px] font-extrabold px-3 py-1 rounded-md uppercase tracking-wider">
+                        {isEn ? currentReading.tagEn : currentReading.tagId}
+                      </span>
+                      <button
+                        onClick={() =>
+                          speakText(
+                            currentReading.paragraphs.map((p) => p.map((s) => s.text).join('')).join(' '),
+                            'en',
+                            0.95
+                          )
+                        }
+                        className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#007074] bg-cyan-50 hover:bg-cyan-100 px-3 py-1.5 rounded-xl transition-colors"
+                      >
+                        <VolumeIcon /> {isEn ? 'Read Aloud' : 'Bacakan Teks'}
+                      </button>
+                    </div>
+
+                    <h3 className="text-2xl font-extrabold text-slate-800 mb-2">{currentReading.title}</h3>
+                    <p className="text-xs font-bold text-slate-400 mb-5">
+                      {isEn
+                        ? 'Tip: Click any highlighted teal word to inspect meaning & save to flashcards.'
+                        : 'Tips: Klik kata berwarna teal untuk melihat arti, pelafalan, dan simpan ke Kartu Kata.'}
+                    </p>
+
+                    <div className="space-y-4">
+                      {currentReading.paragraphs.map((para, pIdx) => (
+                        <p key={pIdx} className="text-slate-600 leading-relaxed font-medium text-sm md:text-base">
+                          {para.map((segment, sIdx) =>
+                            segment.vocab ? (
+                              <button
+                                key={sIdx}
+                                type="button"
+                                onClick={() => {
+                                  setSelectedVocab(segment.vocab ?? null);
+                                  speakText(segment.vocab?.word ?? '', 'en', 0.9);
+                                }}
+                                className={`font-extrabold px-1 rounded-md transition-colors cursor-pointer ${
+                                  selectedVocab?.word === segment.vocab.word
+                                    ? 'bg-[#007074] text-white'
+                                    : 'text-[#007074] bg-cyan-50 hover:bg-cyan-100 underline decoration-cyan-300'
+                                }`}
+                              >
+                                {segment.text}
+                              </button>
+                            ) : (
+                              <React.Fragment key={sIdx}>{segment.text}</React.Fragment>
+                            )
+                          )}
+                        </p>
+                      ))}
+                    </div>
+
+                    {/* Interactive Vocabulary Inspector */}
+                    {selectedVocab && (
+                      <div className="mt-6 p-4 rounded-2xl bg-gradient-to-r from-cyan-50 to-teal-50 border border-cyan-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-in fade-in duration-200">
+                        <div>
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="text-lg font-extrabold text-[#003B40]">{selectedVocab.word}</span>
+                            <span className="text-xs font-bold text-slate-500">{selectedVocab.phonetic}</span>
+                            <span className="text-[10px] font-black uppercase bg-white text-[#007074] px-2 py-0.5 rounded-md border border-cyan-100">
+                              {selectedVocab.partOfSpeech}
+                            </span>
+                          </div>
+                          <p className="text-sm font-bold text-slate-700">
+                            {isEn ? selectedVocab.meaningEn : selectedVocab.meaningId}
+                          </p>
+                          <p className="text-xs text-slate-500 italic mt-1">&ldquo;{selectedVocab.example}&rdquo;</p>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            onClick={() => speakText(selectedVocab.word, 'en', 0.85)}
+                            className="p-2.5 rounded-xl bg-white border border-cyan-200 text-[#007074] hover:bg-cyan-100 transition-colors"
+                            title="Pronounce"
+                          >
+                            <VolumeIcon />
+                          </button>
+                          <button
+                            onClick={() =>
+                              saveVocabCard({
+                                word: selectedVocab.word,
+                                meaningId: selectedVocab.meaningId,
+                                meaningEn: selectedVocab.meaningEn,
+                                phonetic: selectedVocab.phonetic,
+                                partOfSpeech: selectedVocab.partOfSpeech,
+                                example: selectedVocab.example,
+                                language: 'en',
+                              })
+                            }
+                            className="px-4 py-2.5 rounded-xl bg-[#007074] hover:bg-[#005C60] text-white text-xs font-extrabold transition-colors shadow-sm"
+                          >
+                            + {isEn ? 'Save Flashcard' : 'Simpan Kartu'}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Reading Quiz */}
                   <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
                     <h4 className="font-extrabold text-slate-800 mb-4 flex items-center gap-2">
-                      <svg className="w-5 h-5 text-orange-500" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                      <span className="text-orange-500">❓</span>
                       {t('quiz_reading_title')}
                     </h4>
-                    <p className="text-sm font-bold text-slate-600 mb-4">{readingArticles[currentReadingIndex].question}</p>
+                    <p className="text-sm font-bold text-slate-600 mb-4">{currentReading.question}</p>
                     <div className="space-y-3">
-                      {readingArticles[currentReadingIndex].options.map((option, idx) => (
-                        <button 
+                      {currentReading.options.map((option, idx) => (
+                        <button
                           key={idx}
                           onClick={() => {
                             if (readingAnswer === null) {
                               setReadingAnswer(idx);
-                              if(idx === readingArticles[currentReadingIndex].correctAnswerIndex) setXp(prev => prev + 10);
+                              markReadingCompleted(currentReading.id, idx === currentReading.correctAnswerIndex);
                             }
                           }}
                           className={`w-full text-left px-5 py-3 rounded-xl border-2 font-bold transition-all text-sm ${
                             readingAnswer !== null
-                              ? (idx === readingArticles[currentReadingIndex].correctAnswerIndex 
-                                  ? 'border-green-500 bg-green-50 text-green-700' 
-                                  : (readingAnswer === idx ? 'border-red-500 bg-red-50 text-red-700' : 'border-slate-100 text-slate-400'))
+                              ? idx === currentReading.correctAnswerIndex
+                                ? 'border-green-500 bg-green-50 text-green-700'
+                                : readingAnswer === idx
+                                  ? 'border-red-500 bg-red-50 text-red-700'
+                                  : 'border-slate-100 text-slate-400'
                               : 'border-slate-100 hover:border-cyan-300 text-slate-600'
                           }`}
                         >
@@ -453,21 +1042,37 @@ const LearningPage: React.FC = () => {
                       ))}
                     </div>
                     {readingAnswer !== null && (
-                      <div className="mt-6 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-                        <p className={`text-sm font-bold ${readingAnswer === readingArticles[currentReadingIndex].correctAnswerIndex ? 'text-green-600' : 'text-red-500'}`}>
-                          {readingAnswer === readingArticles[currentReadingIndex].correctAnswerIndex ? t('quiz_reading_correct') : t('quiz_reading_wrong')}
-                        </p>
-                        <button 
-                          onClick={() => {
-                            setReadingAnswer(null);
-                            setCurrentReadingIndex((prev) => (prev + 1) % readingArticles.length);
-                            const container = scrollContainerRef.current;
-                            if(container) container.scrollTo({ top: 0, behavior: 'smooth' });
-                          }}
-                          className="px-6 py-2 bg-[#007074] hover:bg-teal-700 text-white font-bold rounded-lg text-sm transition-colors shadow-sm w-full sm:w-auto"
+                      <div className="mt-6 pt-4 border-t border-slate-100 space-y-3">
+                        <p
+                          className={`text-sm font-extrabold ${
+                            readingAnswer === currentReading.correctAnswerIndex ? 'text-green-600' : 'text-red-500'
+                          }`}
                         >
-                          {currentReadingIndex === readingArticles.length - 1 ? 'Ulangi' : 'Selanjutnya'}
-                        </button>
+                          {readingAnswer === currentReading.correctAnswerIndex
+                            ? isEn
+                              ? 'Correct! Great comprehension.'
+                              : 'Jawaban Benar! Pemahaman sangat bagus.'
+                            : t('quiz_reading_wrong')}
+                        </p>
+                        <p className="text-xs font-medium text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                          {isEn ? currentReading.explanationEn : currentReading.explanationId}
+                        </p>
+                        <div className="flex justify-end gap-2">
+                          <button
+                            onClick={() => setReadingAnswer(null)}
+                            className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg text-sm transition-colors"
+                          >
+                            {isEn ? 'Retry' : 'Coba Lagi'}
+                          </button>
+                          <button
+                            onClick={() =>
+                              handleSelectReadingArticle((currentReadingIndex + 1) % readingArticles.length)
+                            }
+                            className="px-6 py-2 bg-[#007074] hover:bg-teal-700 text-white font-bold rounded-lg text-sm transition-colors shadow-sm"
+                          >
+                            {isEn ? 'Next Article →' : 'Artikel Berikutnya →'}
+                          </button>
+                        </div>
                       </div>
                     )}
                   </div>
@@ -475,78 +1080,148 @@ const LearningPage: React.FC = () => {
               </div>
             )}
 
+            {/* ==================================================== */}
+            {/* 3. MODULE: REAL AUDIO LISTENING LAB                  */}
+            {/* ==================================================== */}
             {activeModule === 'mendengarkan' && (
               <div className="flex-1 overflow-y-auto p-4 lg:p-8 bg-slate-50/50">
                 <div className="max-w-xl mx-auto">
-                  
-                  <div className="bg-[#003B40] rounded-[2rem] p-6 md:p-8 shadow-xl text-white mb-8 relative overflow-hidden">
-                    <div className="absolute top-0 right-0 w-32 h-32 bg-cyan-500 rounded-full blur-[60px] opacity-20 pointer-events-none"></div>
-                    <div className="flex flex-col items-center text-center">
-                      <div className="w-16 h-16 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center mb-6 border border-white/20">
+                  {/* Exercise Selector */}
+                  <div className="flex flex-wrap gap-2 mb-6">
+                    {listeningExercises.map((ex, idx) => {
+                      const done = completedListeningIds.includes(ex.id);
+                      return (
+                        <button
+                          key={ex.id}
+                          onClick={() => handleSelectListeningExercise(idx)}
+                          className={`px-3.5 py-2 rounded-xl text-xs font-extrabold border transition-all flex items-center gap-1.5 ${
+                            currentListeningIndex === idx
+                              ? 'bg-[#007074] text-white border-[#007074] shadow-sm'
+                              : 'bg-white text-slate-600 border-slate-200 hover:border-cyan-300'
+                          }`}
+                        >
+                          <span>{ex.level}</span>
+                          <span>• {ex.title}</span>
+                          {done && <span className="text-emerald-300">✓</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Audio Player */}
+                  <div className="bg-[#003B40] rounded-[2rem] p-6 md:p-8 shadow-xl text-white mb-6 relative overflow-hidden">
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-cyan-500 rounded-full blur-[60px] opacity-20 pointer-events-none" />
+                    <div className="flex flex-col items-center text-center relative z-10">
+                      <div className="w-16 h-16 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center mb-4 border border-white/20">
                         <HeadphoneIcon />
                       </div>
-                      <h3 className="text-xl font-extrabold mb-1">{listeningExercises[currentListeningIndex].title}</h3>
-                      <p className="text-xs font-medium text-cyan-200 mb-8">{t('audio_duration')}: {listeningExercises[currentListeningIndex].duration}</p>
-                      
-                      <div className="w-full flex items-center gap-4">
-                        <button 
-                          onClick={() => setIsPlayingAudio(!isPlayingAudio)}
+                      <span className="text-[10px] font-black uppercase tracking-widest text-cyan-300 mb-1">
+                        {isEn ? currentListening.speakerContextEn : currentListening.speakerContextId}
+                      </span>
+                      <h3 className="text-xl font-extrabold mb-1">{currentListening.title}</h3>
+                      <p className="text-xs font-medium text-cyan-200 mb-6">
+                        {t('audio_duration')}: {formatSeconds(adjustedDuration)}
+                      </p>
+
+                      <div className="w-full flex items-center gap-4 mb-5">
+                        <button
+                          onClick={toggleListeningAudio}
                           className="w-12 h-12 bg-cyan-400 hover:bg-cyan-300 text-[#003B40] rounded-full flex items-center justify-center shrink-0 transition-colors shadow-lg active:scale-95"
                         >
                           {isPlayingAudio ? (
-                            <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+                            <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                              <rect x="6" y="4" width="4" height="16" />
+                              <rect x="14" y="4" width="4" height="16" />
+                            </svg>
                           ) : (
-                            <svg className="w-6 h-6 ml-1" fill="currentColor" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                            <svg className="w-6 h-6 ml-1" fill="currentColor" viewBox="0 0 24 24">
+                              <polygon points="5 3 19 12 5 21 5 3" />
+                            </svg>
                           )}
                         </button>
-                        <div className="flex-1 h-2 bg-white/20 rounded-full overflow-hidden relative">
-                          <div className={`absolute top-0 left-0 h-full bg-cyan-400 rounded-full transition-all duration-1000 ${isPlayingAudio ? 'w-[40%]' : 'w-[0%]'}`}></div>
+                        <div className="flex-1 h-2.5 bg-white/20 rounded-full overflow-hidden relative">
+                          <div
+                            className="h-full bg-cyan-400 rounded-full transition-all duration-200"
+                            style={{
+                              width: `${Math.min(100, Math.round((audioElapsed / adjustedDuration) * 100))}%`,
+                            }}
+                          />
                         </div>
-                        <span className="text-xs font-bold text-white/70">
-                          {isPlayingAudio ? "0:18" : "0:00"}
+                        <span className="text-xs font-bold text-white/80 tabular-nums">
+                          {formatSeconds(audioElapsed)}
                         </span>
+                      </div>
+
+                      {/* Speed controls */}
+                      <div className="flex items-center gap-2">
+                        <span className="text-[11px] font-bold text-cyan-200/80">
+                          {isEn ? 'Speed:' : 'Kecepatan:'}
+                        </span>
+                        {([0.8, 1, 1.2] as const).map((spd) => (
+                          <button
+                            key={spd}
+                            onClick={() => {
+                              stopAudioPlayback();
+                              setPlaybackSpeed(spd);
+                            }}
+                            className={`px-2.5 py-1 rounded-lg text-xs font-extrabold transition-colors ${
+                              playbackSpeed === spd
+                                ? 'bg-cyan-400 text-[#003B40]'
+                                : 'bg-white/10 text-white hover:bg-white/20'
+                            }`}
+                          >
+                            {spd}x
+                          </button>
+                        ))}
                       </div>
                     </div>
                   </div>
 
-                  <div className="mb-8">
-                    <button 
+                  {/* Transcript toggle */}
+                  <div className="mb-6">
+                    <button
                       onClick={() => setShowTranscript(!showTranscript)}
                       className="text-sm font-bold text-[#007074] hover:underline flex items-center gap-2 mx-auto"
                     >
                       {showTranscript ? t('btn_hide_transcript') : t('btn_show_transcript')}
                     </button>
-                    
+
                     {showTranscript && (
                       <div className="mt-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
                         <p className="text-sm text-slate-600 font-medium leading-relaxed italic">
-                          "{listeningExercises[currentListeningIndex].transcript}"
+                          &ldquo;{currentListening.transcript}&rdquo;
                         </p>
                       </div>
                     )}
                   </div>
 
+                  {/* Listening Quiz */}
                   <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
                     <h4 className="font-extrabold text-slate-800 mb-4 flex items-center gap-2">
-                      <svg className="w-5 h-5 text-orange-500" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                      <span className="text-orange-500">🎧</span>
                       {t('quiz_listening_title')}
                     </h4>
-                    <p className="text-sm font-bold text-slate-600 mb-4">{listeningExercises[currentListeningIndex].question}</p>
+                    <p className="text-sm font-bold text-slate-600 mb-4">{currentListening.question}</p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {listeningExercises[currentListeningIndex].options.map((option, idx) => (
-                        <button 
+                      {currentListening.options.map((option, idx) => (
+                        <button
                           key={idx}
                           onClick={() => {
                             if (listeningAnswer === null) {
                               setListeningAnswer(idx);
-                              if(idx === listeningExercises[currentListeningIndex].correctAnswerIndex) setXp(prev => prev + 15);
+                              markListeningCompleted(
+                                currentListening.id,
+                                idx === currentListening.correctAnswerIndex
+                              );
                             }
                           }}
                           className={`w-full text-center px-4 py-3 rounded-xl border-2 font-bold transition-all text-sm ${
-                            listeningAnswer !== null 
-                              ? (idx === listeningExercises[currentListeningIndex].correctAnswerIndex 
-                                  ? 'border-green-500 bg-green-50 text-green-700' 
-                                  : (listeningAnswer === idx ? 'border-red-500 bg-red-50 text-red-700' : 'border-slate-100 text-slate-400'))
+                            listeningAnswer !== null
+                              ? idx === currentListening.correctAnswerIndex
+                                ? 'border-green-500 bg-green-50 text-green-700'
+                                : listeningAnswer === idx
+                                  ? 'border-red-500 bg-red-50 text-red-700'
+                                  : 'border-slate-100 text-slate-400'
                               : 'border-slate-100 hover:border-cyan-300 text-slate-600'
                           }`}
                         >
@@ -555,31 +1230,218 @@ const LearningPage: React.FC = () => {
                       ))}
                     </div>
                     {listeningAnswer !== null && (
-                      <div className="mt-6 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-                        <p className={`text-center text-sm font-bold ${listeningAnswer === listeningExercises[currentListeningIndex].correctAnswerIndex ? 'text-green-600' : 'text-red-500'}`}>
-                          {listeningAnswer === listeningExercises[currentListeningIndex].correctAnswerIndex ? t('quiz_listening_correct') : t('quiz_listening_wrong')}
-                        </p>
-                        <button 
-                          onClick={() => {
-                            setListeningAnswer(null);
-                            setCurrentListeningIndex((prev) => (prev + 1) % listeningExercises.length);
-                            setShowTranscript(false);
-                            setIsPlayingAudio(false);
-                            const container = scrollContainerRef.current;
-                            if(container) container.scrollTo({ top: 0, behavior: 'smooth' });
-                          }}
-                          className="px-6 py-2 bg-[#007074] hover:bg-teal-700 text-white font-bold rounded-lg text-sm transition-colors shadow-sm w-full sm:w-auto"
+                      <div className="mt-6 pt-4 border-t border-slate-100 space-y-3">
+                        <p
+                          className={`text-sm font-extrabold ${
+                            listeningAnswer === currentListening.correctAnswerIndex ? 'text-green-600' : 'text-red-500'
+                          }`}
                         >
-                          {currentListeningIndex === listeningExercises.length - 1 ? 'Ulangi' : 'Selanjutnya'}
-                        </button>
+                          {listeningAnswer === currentListening.correctAnswerIndex
+                            ? isEn
+                              ? 'Spot on! Great listening.'
+                              : 'Tepat sekali! Pendengaran Anda tajam.'
+                            : t('quiz_listening_wrong')}
+                        </p>
+                        <p className="text-xs font-medium text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                          {isEn ? currentListening.explanationEn : currentListening.explanationId}
+                        </p>
+                        <div className="flex justify-end gap-2">
+                          <button
+                            onClick={() => setListeningAnswer(null)}
+                            className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg text-sm transition-colors"
+                          >
+                            {isEn ? 'Retry' : 'Ulangi'}
+                          </button>
+                          <button
+                            onClick={() =>
+                              handleSelectListeningExercise(
+                                (currentListeningIndex + 1) % listeningExercises.length
+                              )
+                            }
+                            className="px-6 py-2 bg-[#007074] hover:bg-teal-700 text-white font-bold rounded-lg text-sm transition-colors shadow-sm"
+                          >
+                            {isEn ? 'Next Audio →' : 'Audio Berikutnya →'}
+                          </button>
+                        </div>
                       </div>
                     )}
                   </div>
-
                 </div>
               </div>
             )}
 
+            {/* ==================================================== */}
+            {/* 4. MODULE: VOCABULARY FLASHCARDS TRAINER             */}
+            {/* ==================================================== */}
+            {activeModule === 'kartu_kata' && (
+              <div className="flex-1 overflow-y-auto p-4 lg:p-8 bg-slate-50/50">
+                <div className="max-w-xl mx-auto">
+                  {activeCard ? (
+                    <>
+                      <div className="flex items-center justify-between mb-4">
+                        <span className="text-xs font-extrabold text-slate-500">
+                          {isEn ? 'Card' : 'Kartu'} {safeFlashcardIndex + 1} / {savedVocab.length}
+                        </span>
+                        <span
+                          className={`text-xs font-extrabold px-3 py-1 rounded-full ${
+                            activeCard.mastered
+                              ? 'bg-emerald-100 text-emerald-700'
+                              : 'bg-amber-100 text-amber-700'
+                          }`}
+                        >
+                          {activeCard.mastered
+                            ? isEn
+                              ? '✓ Mastered'
+                              : '✓ Sudah Hafal'
+                            : isEn
+                              ? 'Learning'
+                              : 'Sedang Dipelajari'}
+                        </span>
+                      </div>
+
+                      {/* Flip Card */}
+                      <div
+                        onClick={() => setIsCardFlipped((f) => !f)}
+                        className="cursor-pointer select-none bg-white border-2 border-cyan-100 hover:border-cyan-300 rounded-[2rem] p-8 md:p-10 shadow-lg text-center min-h-[250px] flex flex-col items-center justify-center transition-all relative"
+                      >
+                        <span className="absolute top-5 right-6 text-[11px] font-bold text-slate-400">
+                          {isEn ? 'Click card to flip ↻' : 'Klik kartu untuk membalik ↻'}
+                        </span>
+
+                        {!isCardFlipped ? (
+                          <>
+                            <span className="text-[11px] font-black uppercase tracking-widest bg-cyan-50 text-[#007074] px-3 py-1 rounded-full mb-4">
+                              {activeCard.partOfSpeech}
+                            </span>
+                            <h3 className="text-3xl md:text-4xl font-extrabold text-[#003B40] mb-2">
+                              {activeCard.word}
+                            </h3>
+                            <p className="text-sm font-bold text-slate-400 mb-6">{activeCard.phonetic}</p>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                speakText(activeCard.word, activeCard.language, 0.88);
+                              }}
+                              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-cyan-50 hover:bg-cyan-100 text-[#007074] font-extrabold text-xs transition-colors"
+                            >
+                              <VolumeIcon /> {isEn ? 'Pronounce' : 'Ucapkan'}
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <p className="text-xs font-extrabold uppercase tracking-widest text-cyan-600 mb-2">
+                              {isEn ? 'Meaning' : 'Arti Kata'}
+                            </p>
+                            <h4 className="text-2xl font-extrabold text-slate-800 mb-4">
+                              {isEn ? activeCard.meaningEn : activeCard.meaningId}
+                            </h4>
+                            <p className="text-sm text-slate-500 font-medium italic max-w-md bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                              &ldquo;{activeCard.example}&rdquo;
+                            </p>
+                          </>
+                        )}
+                      </div>
+
+                      {/* Flashcard Controls */}
+                      <div className="flex flex-wrap items-center justify-between gap-3 mt-6">
+                        <button
+                          onClick={() => {
+                            setIsCardFlipped(false);
+                            setFlashcardIdx((prev) => (prev - 1 + savedVocab.length) % savedVocab.length);
+                          }}
+                          className="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 font-extrabold text-xs text-slate-600"
+                        >
+                          ← {isEn ? 'Prev' : 'Sebelumnya'}
+                        </button>
+
+                        <button
+                          onClick={() => toggleVocabMastered(activeCard.id)}
+                          className={`px-5 py-2.5 rounded-xl font-extrabold text-xs transition-all shadow-sm ${
+                            activeCard.mastered
+                              ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'
+                              : 'bg-[#007074] text-white hover:bg-[#005C60]'
+                          }`}
+                        >
+                          {activeCard.mastered
+                            ? isEn
+                              ? '✓ Mastered (Unmark)'
+                              : '✓ Sudah Hafal'
+                            : isEn
+                              ? 'Mark as Mastered (+15 XP)'
+                              : 'Tandai Hafal (+15 XP)'}
+                        </button>
+
+                        <button
+                          onClick={() => {
+                            setIsCardFlipped(false);
+                            setFlashcardIdx((prev) => (prev + 1) % savedVocab.length);
+                          }}
+                          className="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 font-extrabold text-xs text-slate-600"
+                        >
+                          {isEn ? 'Next' : 'Berikutnya'} →
+                        </button>
+                      </div>
+
+                      {/* Saved Vocab Deck List */}
+                      <div className="mt-8 bg-white rounded-3xl p-5 border border-slate-200">
+                        <h4 className="font-extrabold text-slate-800 text-sm mb-3">
+                          {isEn ? 'Your Saved Deck' : 'Daftar Kosakata Tersimpan'} ({savedVocab.length})
+                        </h4>
+                        <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
+                          {savedVocab.map((card, i) => (
+                            <div
+                              key={card.id}
+                              onClick={() => {
+                                setFlashcardIdx(i);
+                                setIsCardFlipped(false);
+                              }}
+                              className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl cursor-pointer border transition-colors ${
+                                i === safeFlashcardIndex
+                                  ? 'bg-cyan-50 border-cyan-200'
+                                  : 'bg-slate-50/70 border-slate-100 hover:bg-slate-100'
+                              }`}
+                            >
+                              <div>
+                                <span className="font-extrabold text-sm text-slate-800">{card.word}</span>
+                                <span className="text-xs text-slate-500 ml-2">
+                                  — {isEn ? card.meaningEn : card.meaningId}
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                {card.mastered && <span className="text-emerald-600 text-xs font-black">✓</span>}
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    removeVocabCard(card.id);
+                                  }}
+                                  className="text-slate-400 hover:text-rose-500 text-xs font-bold px-1.5"
+                                  title={isEn ? 'Delete' : 'Hapus'}
+                                >
+                                  ✕
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="bg-white rounded-3xl p-10 text-center border border-slate-200">
+                      <p className="text-lg font-extrabold text-slate-700 mb-2">
+                        {isEn ? 'No flashcards saved yet' : 'Belum ada kartu kata tersimpan'}
+                      </p>
+                      <p className="text-sm text-slate-500">
+                        {isEn
+                          ? 'Save new words from the AI Tutor or Reading articles!'
+                          : 'Simpan kata baru dari Tutor AI atau modul Membaca!'}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
           </main>
         </div>
       </div>

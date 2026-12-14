@@ -24,4 +24,3 @@ Jika Juri ingin menjalankan proyek ini di perangkat sendiri:
 - **Routing**: React Router v7
 - **Internationalization**: React-i18next (Sistem Multi-bahasa)
 - **Animasi**: AOS (Animate On Scroll)
-

@@ -2,12 +2,14 @@ import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useHLE } from '../context/hleContextDef';
+import CertificateModal from '../component/CertificateModal';
 import {
   courseCategories,
   coursesCatalog,
   placementQuestions,
   evaluatePlacementLevel,
 } from '../data/coursesData';
+import { playErrorTone } from '../utils/soundEffects';
 import type { CourseItem, TargetLanguage } from '../types/hle';
 
 const ITEMS_PER_PAGE = 5;
@@ -27,19 +29,42 @@ function mapCourseLangToTutorLang(lang: CourseItem['language']): TargetLanguage 
   return 'en';
 }
 
+function speakCoursePhrase(phrase: string, lang: CourseItem['language']) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utt = new SpeechSynthesisUtterance(phrase);
+  utt.lang =
+    lang === 'Japanese'
+      ? 'ja-JP'
+      : lang === 'Korean'
+        ? 'ko-KR'
+        : lang === 'Mandarin'
+          ? 'zh-CN'
+          : lang === 'French'
+            ? 'fr-FR'
+            : 'en-US';
+  utt.rate = 0.9;
+  window.speechSynthesis.speak(utt);
+}
+
 const CoursesPage: React.FC = () => {
   const { i18n } = useTranslation();
   const isEn = i18n.language === 'en';
   const navigate = useNavigate();
 
   const {
+    user,
+    soundEnabled,
     enrolledCourseIds,
     bookmarkedCourseIds,
+    completedCourseLessons,
     placementResult,
     toggleCourseBookmark,
     enrollCourse,
+    completeCourseLesson,
     submitCourseRequest,
     savePlacementResult,
+    showToast,
   } = useHLE();
 
   // Filters & Pagination
@@ -49,8 +74,12 @@ const CoursesPage: React.FC = () => {
   const [selectedLanguage, setSelectedLanguage] = useState<'All' | CourseItem['language']>('All');
   const [currentPage, setCurrentPage] = useState(1);
 
-  // Modals
+  // Modals & Interactive Lesson Player
   const [selectedCourse, setSelectedCourse] = useState<CourseItem | null>(null);
+  const [activeWeekCode, setActiveWeekCode] = useState<string | null>(null);
+  const [lessonQuizPick, setLessonQuizPick] = useState<number | null>(null);
+  const [certificateCourse, setCertificateCourse] = useState<CourseItem | null>(null);
+
   const [isRequestModalOpen, setIsRequestModalOpen] = useState(false);
   const [reqLanguage, setReqLanguage] = useState('Bahasa Jerman');
   const [reqTopic, setReqTopic] = useState('');
@@ -102,6 +131,12 @@ const CoursesPage: React.FC = () => {
     safePage * ITEMS_PER_PAGE
   );
 
+  const handleOpenCourseModal = (course: CourseItem) => {
+    setSelectedCourse(course);
+    setActiveWeekCode(enrolledCourseIds.includes(course.id) ? course.syllabus[0]?.week ?? null : null);
+    setLessonQuizPick(null);
+  };
+
   const handleOpenPlacement = () => {
     setPlacementStep(0);
     setPlacementScore(0);
@@ -143,6 +178,13 @@ const CoursesPage: React.FC = () => {
     setIsRequestModalOpen(false);
   };
 
+  const selectedCourseEnrolled = selectedCourse ? enrolledCourseIds.includes(selectedCourse.id) : false;
+  const selectedCourseDoneWeeks = selectedCourse ? completedCourseLessons[selectedCourse.id] ?? [] : [];
+  const selectedCourseProgressPct = selectedCourse
+    ? Math.round((selectedCourseDoneWeeks.length / Math.max(1, selectedCourse.syllabus.length)) * 100)
+    : 0;
+  const activeLesson = selectedCourse?.syllabus.find((s) => s.week === activeWeekCode) ?? null;
+
   return (
     <div className="bg-[#F8FAFC] min-h-screen pt-20 pb-20 md:pb-12 font-sans selection:bg-cyan-200 selection:text-cyan-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12">
@@ -157,11 +199,10 @@ const CoursesPage: React.FC = () => {
             </h1>
             <p className="text-cyan-50 mb-8 font-medium text-sm md:text-base opacity-90 leading-relaxed">
               {isEn
-                ? 'Join global learners in interactive courses curated by expert linguists to build real-world fluency faster.'
-                : 'Bergabunglah dengan jutaan pelajar lainnya. Temukan kursus interaktif yang dirancang langsung oleh para ahli bahasa.'}
+                ? 'Join global learners in interactive courses with playable lessons, audio drills, and official completion certificates.'
+                : 'Bergabunglah dengan pelajar global. Ikuti kursus interaktif lengkap dengan modul pelajaran, pelafalan audio, dan sertifikat kelulusan.'}
             </p>
 
-            {/* Live Search Box */}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -207,7 +248,6 @@ const CoursesPage: React.FC = () => {
         <div className="flex flex-col lg:flex-row gap-8">
           {/* LEFT SIDEBAR FILTERS */}
           <aside className="w-full lg:w-64 flex-shrink-0 flex flex-col gap-6">
-            {/* Level Filter */}
             <div className="bg-white p-6 rounded-[1.5rem] shadow-sm border border-slate-100">
               <h3 className="font-extrabold text-slate-800 text-lg mb-4 flex items-center gap-2">
                 <span className="text-cyan-500">📊</span> {isEn ? 'Difficulty Level' : 'Tingkat Kesulitan'}
@@ -235,7 +275,6 @@ const CoursesPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Language Filter */}
             <div className="bg-white p-6 rounded-[1.5rem] shadow-sm border border-slate-100">
               <h3 className="font-extrabold text-slate-800 text-lg mb-4 flex items-center gap-2">
                 <span className="text-orange-400">🌍</span> {isEn ? 'Language' : 'Pilih Bahasa'}
@@ -261,7 +300,6 @@ const CoursesPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Placement Test CTA */}
             <div className="bg-gradient-to-b from-slate-50 to-slate-100 rounded-[1.5rem] p-6 border border-slate-200 text-center shadow-inner relative overflow-hidden group">
               <div className="absolute top-0 right-0 w-20 h-20 bg-cyan-200 rounded-full blur-xl opacity-20 -mr-10 -mt-10 group-hover:opacity-50 transition-opacity" />
               <h4 className="font-extrabold text-slate-800 text-sm mb-2 relative z-10">
@@ -293,7 +331,6 @@ const CoursesPage: React.FC = () => {
 
           {/* MAIN COURSE GRID */}
           <main className="flex-1">
-            {/* Category Tabs + Results Count */}
             <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
               <div className="flex flex-wrap gap-2">
                 {courseCategories.map((cat) => (
@@ -319,10 +356,7 @@ const CoursesPage: React.FC = () => {
                   {filteredCourses.length} {isEn ? 'courses found' : 'kursus ditemukan'}
                 </span>
                 {(searchQuery || activeCategory !== 'all' || selectedLevels.length > 0 || selectedLanguage !== 'All') && (
-                  <button
-                    onClick={resetFilters}
-                    className="text-xs font-extrabold text-rose-500 hover:underline"
-                  >
+                  <button onClick={resetFilters} className="text-xs font-extrabold text-rose-500 hover:underline">
                     {isEn ? 'Reset' : 'Reset Filter'}
                   </button>
                 )}
@@ -354,11 +388,13 @@ const CoursesPage: React.FC = () => {
                   const isBookmarked = bookmarkedCourseIds.includes(course.id);
                   const title = isEn ? course.titleEn : course.titleId;
                   const badgeText = isEn ? course.badgeEn : course.badgeId;
+                  const doneWeeks = completedCourseLessons[course.id] ?? [];
+                  const pct = Math.round((doneWeeks.length / Math.max(1, course.syllabus.length)) * 100);
 
                   return (
                     <div
                       key={course.id}
-                      onClick={() => setSelectedCourse(course)}
+                      onClick={() => handleOpenCourseModal(course)}
                       className="bg-white rounded-3xl overflow-hidden shadow-sm border border-slate-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group flex flex-col cursor-pointer"
                     >
                       <div className="relative h-44 overflow-hidden bg-slate-200">
@@ -370,16 +406,14 @@ const CoursesPage: React.FC = () => {
                         <div className="absolute inset-0 bg-gradient-to-t from-slate-900/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
 
                         {badgeText && (
-                          <span
-                            className={`absolute top-4 left-4 px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider shadow-sm z-10 ${course.badgeColor}`}
-                          >
+                          <span className={`absolute top-4 left-4 px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider shadow-sm z-10 ${course.badgeColor}`}>
                             {badgeText}
                           </span>
                         )}
 
                         {isEnrolled && (
                           <span className="absolute top-4 right-4 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase bg-emerald-500 text-white shadow-sm z-10">
-                            ✓ {isEn ? 'Enrolled' : 'Terdaftar'}
+                            {pct === 100 ? '🎓 100%' : `✓ ${pct}%`}
                           </span>
                         )}
                       </div>
@@ -388,7 +422,9 @@ const CoursesPage: React.FC = () => {
                         <div className="flex items-center gap-2 mb-2 text-[10px] font-black uppercase tracking-wider text-slate-400">
                           <span className="text-[#007074]">{course.language}</span>
                           <span>•</span>
-                          <span>{course.lessonsCount} {isEn ? 'Lessons' : 'Modul'}</span>
+                          <span>
+                            {course.lessonsCount} {isEn ? 'Lessons' : 'Modul'}
+                          </span>
                         </div>
                         <h3 className="font-extrabold text-slate-800 text-sm leading-relaxed mb-2 line-clamp-2 group-hover:text-[#007074] transition-colors">
                           {title}
@@ -397,20 +433,28 @@ const CoursesPage: React.FC = () => {
                           <span className="text-slate-300">👤</span> {course.instructor}
                         </p>
 
-                        <div className="flex items-center gap-1 mb-5">
-                          <div className="flex text-amber-400 text-[10px]">★★★★★</div>
-                          <span className="text-xs font-black text-slate-700 ml-1">{course.rating}</span>
-                          <span className="text-[10px] text-slate-400 font-bold">
-                            ({course.reviewsCount} {isEn ? 'students' : 'siswa'})
-                          </span>
-                        </div>
+                        {isEnrolled ? (
+                          <div className="mb-4">
+                            <div className="flex justify-between text-[10px] font-extrabold text-slate-500 mb-1">
+                              <span>{isEn ? 'Course Progress' : 'Progres Belajar'}</span>
+                              <span className="text-emerald-600">{doneWeeks.length}/{course.syllabus.length}</span>
+                            </div>
+                            <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                              <div className="h-full bg-emerald-500 transition-all" style={{ width: `${pct}%` }} />
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-1 mb-5">
+                            <div className="flex text-amber-400 text-[10px]">★★★★★</div>
+                            <span className="text-xs font-black text-slate-700 ml-1">{course.rating}</span>
+                            <span className="text-[10px] text-slate-400 font-bold">
+                              ({course.reviewsCount} {isEn ? 'students' : 'siswa'})
+                            </span>
+                          </div>
+                        )}
 
                         <div className="mt-auto flex items-center justify-between pt-4 border-t border-slate-100 border-dashed">
-                          <span
-                            className={`font-black text-lg tracking-tight ${
-                              course.priceNumeric === 0 ? 'text-amber-500' : 'text-[#007074]'
-                            }`}
-                          >
+                          <span className={`font-black text-lg tracking-tight ${course.priceNumeric === 0 ? 'text-amber-500' : 'text-[#007074]'}`}>
                             {course.priceNumeric === 0 && isEn ? 'Free' : course.price}
                           </span>
                           <button
@@ -464,7 +508,6 @@ const CoursesPage: React.FC = () => {
               </div>
             )}
 
-            {/* WORKING PAGINATION */}
             {totalPages > 1 && (
               <div className="flex justify-center items-center gap-2 mt-12">
                 <button
@@ -500,17 +543,17 @@ const CoursesPage: React.FC = () => {
         </div>
       </div>
 
-      {/* COURSE DETAIL MODAL */}
+      {/* COURSE DETAIL & INTERACTIVE LESSON PLAYER MODAL */}
       {selectedCourse && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[100] flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-2xl rounded-[2rem] shadow-2xl overflow-hidden flex flex-col md:flex-row max-h-[90vh]">
-            <div className="w-full md:w-2/5 h-48 md:h-auto relative shrink-0">
+          <div className="bg-white w-full max-w-3xl rounded-[2rem] shadow-2xl overflow-hidden flex flex-col md:flex-row max-h-[90vh]">
+            <div className="w-full md:w-1/3 h-44 md:h-auto relative shrink-0">
               <img
                 src={selectedCourse.image}
                 alt={isEn ? selectedCourse.titleEn : selectedCourse.titleId}
                 className="w-full h-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-slate-900/70 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-slate-900/75 to-transparent" />
               <button
                 onClick={() => setSelectedCourse(null)}
                 className="absolute top-4 left-4 w-9 h-9 flex items-center justify-center rounded-full bg-black/40 backdrop-blur-md hover:bg-white/20 text-white transition-colors border border-white/20"
@@ -519,7 +562,7 @@ const CoursesPage: React.FC = () => {
               </button>
             </div>
 
-            <div className="w-full md:w-3/5 p-6 md:p-8 overflow-y-auto flex flex-col">
+            <div className="w-full md:w-2/3 p-6 md:p-8 overflow-y-auto flex flex-col">
               <div className="flex flex-wrap items-center gap-2 mb-3">
                 {(isEn ? selectedCourse.badgeEn : selectedCourse.badgeId) && (
                   <span className={`px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider ${selectedCourse.badgeColor}`}>
@@ -531,38 +574,149 @@ const CoursesPage: React.FC = () => {
                 </span>
               </div>
 
-              <h2 className="text-2xl font-extrabold text-slate-800 leading-snug mb-2">
+              <h2 className="text-2xl font-extrabold text-slate-800 leading-snug mb-1.5">
                 {isEn ? selectedCourse.titleEn : selectedCourse.titleId}
               </h2>
-              <p className="text-sm font-bold text-[#007074] mb-5 border-b border-slate-100 pb-4">
+              <p className="text-sm font-bold text-[#007074] mb-4 border-b border-slate-100 pb-3">
                 👨‍🏫 {isEn ? 'Instructor:' : 'Instruktur:'} <span className="text-slate-600">{selectedCourse.instructor}</span>
               </p>
 
-              <h4 className="font-extrabold text-slate-800 text-sm mb-2">
-                {isEn ? 'About This Course' : 'Tentang Kursus Ini'}
-              </h4>
               <p className="text-slate-500 text-sm leading-relaxed mb-5">
                 {isEn ? selectedCourse.descriptionEn : selectedCourse.descriptionId}
               </p>
 
-              {/* Syllabus Preview */}
-              <h4 className="font-extrabold text-slate-800 text-xs uppercase tracking-wider mb-2.5">
-                {isEn ? 'Curriculum Preview' : 'Pratinjau Silabus'}
-              </h4>
-              <div className="space-y-2 mb-6">
-                {selectedCourse.syllabus.map((item) => (
-                  <div key={item.week} className="flex items-center gap-3 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-100">
-                    <span className="text-[10px] font-black text-[#007074] bg-cyan-100 px-2 py-0.5 rounded-md">
-                      W{item.week}
+              {/* Progress bar when enrolled */}
+              {selectedCourseEnrolled && (
+                <div className="mb-4 bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5">
+                  <div className="flex justify-between items-center text-xs font-extrabold text-emerald-800 mb-1.5">
+                    <span>
+                      {isEn ? 'Interactive Classroom Progress' : 'Progres Kelas Interaktif'}
                     </span>
-                    <span className="text-xs font-bold text-slate-700">
-                      {isEn ? item.topicEn : item.topicId}
-                    </span>
+                    <span>{selectedCourseProgressPct}%</span>
                   </div>
-                ))}
+                  <div className="w-full h-2 bg-emerald-200/70 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-emerald-600 transition-all duration-300"
+                      style={{ width: `${selectedCourseProgressPct}%` }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* Interactive Syllabus */}
+              <h4 className="font-extrabold text-slate-800 text-xs uppercase tracking-wider mb-2.5">
+                {selectedCourseEnrolled
+                  ? isEn
+                    ? 'Select a Week to Learn (+25 XP each)'
+                    : 'Pilih Minggu untuk Belajar (+25 XP/modul)'
+                  : isEn
+                    ? 'Curriculum Preview'
+                    : 'Pratinjau Silabus'}
+              </h4>
+              <div className="space-y-2 mb-5">
+                {selectedCourse.syllabus.map((item) => {
+                  const isDone = selectedCourseDoneWeeks.includes(item.week);
+                  const isActive = activeWeekCode === item.week;
+                  return (
+                    <button
+                      key={item.week}
+                      type="button"
+                      disabled={!selectedCourseEnrolled}
+                      onClick={() => {
+                        setActiveWeekCode(isActive ? null : item.week);
+                        setLessonQuizPick(null);
+                      }}
+                      className={`w-full text-left flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border transition-all ${
+                        isActive
+                          ? 'bg-cyan-50 border-[#007074]'
+                          : selectedCourseEnrolled
+                            ? 'bg-slate-50 hover:bg-cyan-50/50 border-slate-200 cursor-pointer'
+                            : 'bg-slate-50 border-slate-100 opacity-90'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className={`text-[10px] font-black px-2 py-0.5 rounded-md shrink-0 ${isDone ? 'bg-emerald-500 text-white' : 'bg-cyan-100 text-[#007074]'}`}>
+                          {isDone ? '✓' : `W${item.week}`}
+                        </span>
+                        <span className="text-xs font-bold text-slate-700 truncate">
+                          {isEn ? item.topicEn : item.topicId}
+                        </span>
+                      </div>
+                      {selectedCourseEnrolled && (
+                        <span className="text-[10px] font-extrabold text-[#007074] shrink-0">
+                          {isActive ? '▲' : isDone ? (isEn ? 'Review' : 'Ulas') : isEn ? 'Start' : 'Buka'}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
 
-              <div className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-100">
+              {/* Mini-Lesson Classroom Box */}
+              {selectedCourseEnrolled && activeLesson && (
+                <div className="mb-6 bg-slate-50 rounded-2xl p-4 border border-cyan-200 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <span className="text-[10px] font-black uppercase tracking-wider text-cyan-700">
+                        {isEn ? `Week ${activeLesson.week} Key Phrase` : `Frasa Kunci Minggu ${activeLesson.week}`}
+                      </span>
+                      <p className="text-sm font-extrabold text-[#003B40] mt-0.5">{activeLesson.keyPhrase}</p>
+                      <p className="text-xs font-medium text-slate-500 mt-0.5">
+                        {isEn ? activeLesson.phraseMeaningEn : activeLesson.phraseMeaningId}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => speakCoursePhrase(activeLesson.keyPhrase, selectedCourse.language)}
+                      className="shrink-0 px-3 py-1.5 rounded-xl bg-white border border-cyan-200 text-[#007074] text-xs font-extrabold hover:bg-cyan-100"
+                    >
+                      🔊 {isEn ? 'Listen' : 'Dengar'}
+                    </button>
+                  </div>
+
+                  <p className="text-xs bg-white p-2.5 rounded-xl border border-slate-100 text-slate-600 font-medium">
+                    💡 {isEn ? activeLesson.tipEn : activeLesson.tipId}
+                  </p>
+
+                  <div className="pt-2 border-t border-slate-200/70">
+                    <p className="text-xs font-extrabold text-slate-700 mb-2">
+                      {isEn ? activeLesson.quiz.questionEn : activeLesson.quiz.questionId}
+                    </p>
+                    <div className="space-y-1.5">
+                      {activeLesson.quiz.options.map((opt, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => {
+                            setLessonQuizPick(idx);
+                            if (idx === activeLesson.quiz.correctIndex) {
+                              completeCourseLesson(
+                                selectedCourse.id,
+                                activeLesson.week,
+                                isEn ? selectedCourse.titleEn : selectedCourse.titleId
+                              );
+                            } else {
+                              playErrorTone(soundEnabled);
+                              showToast(isEn ? 'Not quite! Try another option.' : 'Kurang tepat, coba pilihan lain!', 'warning');
+                            }
+                          }}
+                          className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold border transition-colors ${
+                            lessonQuizPick === idx
+                              ? idx === activeLesson.quiz.correctIndex
+                                ? 'bg-emerald-50 border-emerald-500 text-emerald-700'
+                                : 'bg-rose-50 border-rose-400 text-rose-700'
+                              : 'bg-white border-slate-200 hover:border-[#007074] text-slate-700'
+                          }`}
+                        >
+                          {opt}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
                 <div>
                   <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-0.5">
                     {isEn ? 'Fee' : 'Biaya'}
@@ -572,26 +726,38 @@ const CoursesPage: React.FC = () => {
                   </span>
                 </div>
 
-                {enrolledCourseIds.includes(selectedCourse.id) ? (
-                  <button
-                    onClick={() => {
-                      const lang = mapCourseLangToTutorLang(selectedCourse.language);
-                      const title = isEn ? selectedCourse.titleEn : selectedCourse.titleId;
-                      setSelectedCourse(null);
-                      navigate(`/learning?lang=${lang}&course=${encodeURIComponent(title)}`);
-                    }}
-                    className="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 px-5 rounded-xl transition-all shadow-lg active:scale-95 text-sm"
-                  >
-                    {isEn ? 'Practice in Learning Hub →' : 'Latihan di Ruang Belajar →'}
-                  </button>
+                {selectedCourseEnrolled ? (
+                  <div className="flex flex-wrap gap-2">
+                    {selectedCourseProgressPct === 100 && (
+                      <button
+                        type="button"
+                        onClick={() => setCertificateCourse(selectedCourse)}
+                        className="bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold py-3 px-4 rounded-xl transition-all shadow-md text-xs sm:text-sm"
+                      >
+                        🎓 {isEn ? 'View Certificate' : 'Lihat Sertifikat'}
+                      </button>
+                    )}
+                    <button
+                      onClick={() => {
+                        const lang = mapCourseLangToTutorLang(selectedCourse.language);
+                        const title = isEn ? selectedCourse.titleEn : selectedCourse.titleId;
+                        setSelectedCourse(null);
+                        navigate(`/learning?lang=${lang}&course=${encodeURIComponent(title)}`);
+                      }}
+                      className="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 px-5 rounded-xl transition-all shadow-lg active:scale-95 text-xs sm:text-sm"
+                    >
+                      {isEn ? 'AI Practice →' : 'Latihan AI →'}
+                    </button>
+                  </div>
                 ) : (
                   <button
-                    onClick={() =>
+                    onClick={() => {
                       enrollCourse(
                         selectedCourse.id,
                         isEn ? selectedCourse.titleEn : selectedCourse.titleId
-                      )
-                    }
+                      );
+                      setActiveWeekCode(selectedCourse.syllabus[0]?.week ?? null);
+                    }}
                     className="bg-[#007074] hover:bg-teal-700 text-white font-extrabold py-3 px-6 rounded-xl transition-all shadow-lg shadow-teal-900/20 active:scale-95 text-sm"
                   >
                     {isEn ? 'Enroll Now (+30 XP)' : 'Mulai Belajar (+30 XP)'}
@@ -601,6 +767,19 @@ const CoursesPage: React.FC = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {/* CERTIFICATE MODAL */}
+      {certificateCourse && (
+        <CertificateModal
+          studentName={user.name}
+          courseTitle={isEn ? certificateCourse.titleEn : certificateCourse.titleId}
+          instructor={certificateCourse.instructor}
+          language={certificateCourse.language}
+          certificateId={`HLE-CERT-${certificateCourse.id}-${new Date().getFullYear()}`}
+          isEn={isEn}
+          onClose={() => setCertificateCourse(null)}
+        />
       )}
 
       {/* PLACEMENT TEST MODAL */}

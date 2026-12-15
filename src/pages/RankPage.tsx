@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useHLE } from '../context/hleContextDef';
+import { ACHIEVEMENTS } from '../data/questsAndAchievements';
 import type { LeagueName } from '../types/hle';
 
 interface Competitor {
@@ -160,7 +161,7 @@ function getRemainingSeasonTime(): { days: number; hours: number; minutes: numbe
 const RankPage: React.FC = () => {
   const { t, i18n } = useTranslation();
   const isEn = i18n.language === 'en';
-  const { user, xp, currentLeague } = useHLE();
+  const { user, xp, currentLeague, unlockedAchievements } = useHLE();
 
   const [activeLeague, setActiveLeague] = useState<LeagueName>(currentLeague);
   const [isRulesModalOpen, setIsRulesModalOpen] = useState(false);
@@ -319,6 +320,34 @@ const RankPage: React.FC = () => {
                   >
                     {isEn ? 'Earn More XP →' : 'Kejar XP Sekarang →'}
                   </Link>
+                </div>
+
+                {/* Unlocked Badges Strip */}
+                <div className="mt-4 bg-slate-50 rounded-2xl p-3.5 border border-slate-100">
+                  <div className="flex items-center justify-between text-[11px] font-extrabold text-slate-600 mb-2">
+                    <span>{isEn ? 'Arena Badges' : 'Lencana Prestasi'}</span>
+                    <span className="text-[#007074]">
+                      {unlockedAchievements.length}/{ACHIEVEMENTS.length}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {ACHIEVEMENTS.map((badge) => {
+                      const active = unlockedAchievements.includes(badge.id);
+                      return (
+                        <span
+                          key={badge.id}
+                          title={`${isEn ? badge.titleEn : badge.titleId}: ${isEn ? badge.descEn : badge.descId}`}
+                          className={`w-8 h-8 rounded-xl flex items-center justify-center text-sm border ${
+                            active
+                              ? 'bg-white border-cyan-200 shadow-sm'
+                              : 'bg-slate-100 border-slate-200 opacity-40 grayscale'
+                          }`}
+                        >
+                          {badge.icon}
+                        </span>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
             </div>

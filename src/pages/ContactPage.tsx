@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useHLE } from '../context/hleContextDef';
 
 const MailIcon = () => (
@@ -27,7 +28,10 @@ const CheckIcon = () => (
 );
 
 const ContactPage: React.FC = () => {
+  const { i18n } = useTranslation();
+  const isEn = i18n.language === 'en';
   const { showToast } = useHLE();
+
   const [formStatus, setFormStatus] = useState<'idle' | 'submitting' | 'success'>('idle');
   const [ticketId, setTicketId] = useState('');
   const [name, setName] = useState('');
@@ -43,7 +47,7 @@ const ContactPage: React.FC = () => {
     window.setTimeout(() => {
       setTicketId(newTicket);
       setFormStatus('success');
-      showToast(`Pesan terkirim (#${newTicket})!`, 'success');
+      showToast(isEn ? `Message sent (#${newTicket})!` : `Pesan terkirim (#${newTicket})!`, 'success');
       setName('');
       setEmail('');
       setSubject('');
@@ -58,9 +62,13 @@ const ContactPage: React.FC = () => {
 
       <div className="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
         <div className="text-center mb-16" data-aos="fade-up">
-          <h1 className="text-4xl md:text-5xl font-extrabold text-slate-800 mb-4 tracking-tight">Hubungi Tim Hennesey</h1>
+          <h1 className="text-4xl md:text-5xl font-extrabold text-slate-800 mb-4 tracking-tight">
+            {isEn ? 'Contact the Hennesey Team' : 'Hubungi Tim Hennesey'}
+          </h1>
           <p className="text-slate-500 font-medium text-lg max-w-2xl mx-auto">
-            Punya pertanyaan, masukan, atau tawaran kerja sama? Jangan ragu untuk mengirimkan pesan kepada kami. Kami akan membalasnya secepat mungkin!
+            {isEn
+              ? 'Have questions, feedback, or partnership ideas? Send us a note and our team will respond promptly.'
+              : 'Punya pertanyaan, masukan, atau tawaran kerja sama? Jangan ragu untuk mengirimkan pesan kepada kami. Kami akan membalasnya secepat mungkin!'}
           </p>
         </div>
 
@@ -71,9 +79,15 @@ const ContactPage: React.FC = () => {
                 <MailIcon />
               </div>
               <div>
-                <h3 className="text-lg font-extrabold text-slate-800 mb-1">Alamat Email</h3>
-                <p className="text-sm font-medium text-slate-500 mb-2">Tim support kami siap membalas dalam 1x24 jam.</p>
-                <a href="mailto:support@hennesey.com" className="text-[#007074] font-bold hover:underline">support@hennesey.com</a>
+                <h3 className="text-lg font-extrabold text-slate-800 mb-1">
+                  {isEn ? 'Email Address' : 'Alamat Email'}
+                </h3>
+                <p className="text-sm font-medium text-slate-500 mb-2">
+                  {isEn ? 'Our support team replies within 24 hours.' : 'Tim support kami siap membalas dalam 1x24 jam.'}
+                </p>
+                <a href="mailto:support@hennesey.com" className="text-[#007074] font-bold hover:underline">
+                  support@hennesey.com
+                </a>
               </div>
             </div>
 
@@ -82,9 +96,15 @@ const ContactPage: React.FC = () => {
                 <PhoneIcon />
               </div>
               <div>
-                <h3 className="text-lg font-extrabold text-slate-800 mb-1">Telepon &amp; WhatsApp</h3>
-                <p className="text-sm font-medium text-slate-500 mb-2">Tersedia pada hari kerja (Senin - Jumat, 09:00 - 17:00).</p>
-                <a href="tel:+6281339866127" className="text-[#007074] font-bold hover:underline">+62 813-3986-6127</a>
+                <h3 className="text-lg font-extrabold text-slate-800 mb-1">
+                  {isEn ? 'Phone & WhatsApp' : 'Telepon & WhatsApp'}
+                </h3>
+                <p className="text-sm font-medium text-slate-500 mb-2">
+                  {isEn ? 'Available Monday – Friday, 09:00 – 17:00 WITA.' : 'Tersedia pada hari kerja (Senin - Jumat, 09:00 - 17:00).'}
+                </p>
+                <a href="tel:+6281339866127" className="text-[#007074] font-bold hover:underline">
+                  +62 813-3986-6127
+                </a>
               </div>
             </div>
 
@@ -93,11 +113,13 @@ const ContactPage: React.FC = () => {
                 <LocationIcon />
               </div>
               <div>
-                <h3 className="text-lg font-extrabold text-slate-800 mb-1">Kantor Pusat</h3>
+                <h3 className="text-lg font-extrabold text-slate-800 mb-1">
+                  {isEn ? 'Headquarters' : 'Kantor Pusat'}
+                </h3>
                 <p className="text-sm font-medium text-slate-500 leading-relaxed">
                   Hennesey Tech Hub,
                   <br />
-                  Kawasan Bisnis Digital, Bali - Indonesia
+                  {isEn ? 'Digital Business District, Bali - Indonesia' : 'Kawasan Bisnis Digital, Bali - Indonesia'}
                 </p>
               </div>
             </div>
@@ -109,41 +131,49 @@ const ContactPage: React.FC = () => {
                 <div className="flex flex-col items-center justify-center text-center py-12">
                   <CheckIcon />
                   <span className="text-xs font-black uppercase tracking-widest bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full mb-3">
-                    Tiket #{ticketId}
+                    {isEn ? 'Ticket' : 'Tiket'} #{ticketId}
                   </span>
-                  <h3 className="text-2xl font-extrabold text-slate-800 mb-2">Pesan Terkirim!</h3>
+                  <h3 className="text-2xl font-extrabold text-slate-800 mb-2">
+                    {isEn ? 'Message Sent!' : 'Pesan Terkirim!'}
+                  </h3>
                   <p className="text-slate-500 font-medium mb-6 max-w-md">
-                    Terima kasih telah menghubungi kami. Tim Hennesey akan segera merespons pesan Anda melalui email.
+                    {isEn
+                      ? 'Thank you for reaching out. Our Hennesey team will reply via email shortly.'
+                      : 'Terima kasih telah menghubungi kami. Tim Hennesey akan segera merespons pesan Anda melalui email.'}
                   </p>
                   <button
                     onClick={() => setFormStatus('idle')}
                     className="px-6 py-3 rounded-xl bg-[#007074] hover:bg-[#005C60] text-white font-extrabold text-sm transition-colors"
                   >
-                    Kirim Pesan Lain
+                    {isEn ? 'Send Another Message' : 'Kirim Pesan Lain'}
                   </button>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                      <label className="block text-xs font-extrabold text-slate-700 mb-2 uppercase tracking-wide">Nama Lengkap</label>
+                      <label className="block text-xs font-extrabold text-slate-700 mb-2 uppercase tracking-wide">
+                        {isEn ? 'Full Name' : 'Nama Lengkap'}
+                      </label>
                       <input
                         type="text"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        placeholder="Masukkan nama Anda"
+                        placeholder={isEn ? 'Enter your name' : 'Masukkan nama Anda'}
                         className="w-full px-5 py-4 rounded-2xl border border-slate-200 focus:border-[#007074] focus:ring-4 focus:ring-cyan-900/10 outline-none transition-all bg-slate-50 focus:bg-white text-sm font-medium text-slate-800"
                         required
                         disabled={formStatus === 'submitting'}
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-extrabold text-slate-700 mb-2 uppercase tracking-wide">Alamat Email</label>
+                      <label className="block text-xs font-extrabold text-slate-700 mb-2 uppercase tracking-wide">
+                        {isEn ? 'Email Address' : 'Alamat Email'}
+                      </label>
                       <input
                         type="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="nama@email.com"
+                        placeholder={isEn ? 'name@email.com' : 'nama@email.com'}
                         className="w-full px-5 py-4 rounded-2xl border border-slate-200 focus:border-[#007074] focus:ring-4 focus:ring-cyan-900/10 outline-none transition-all bg-slate-50 focus:bg-white text-sm font-medium text-slate-800"
                         required
                         disabled={formStatus === 'submitting'}
@@ -152,12 +182,14 @@ const ContactPage: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-extrabold text-slate-700 mb-2 uppercase tracking-wide">Subjek Pesan</label>
+                    <label className="block text-xs font-extrabold text-slate-700 mb-2 uppercase tracking-wide">
+                      {isEn ? 'Subject' : 'Subjek Pesan'}
+                    </label>
                     <input
                       type="text"
                       value={subject}
                       onChange={(e) => setSubject(e.target.value)}
-                      placeholder="Apa yang ingin Anda tanyakan?"
+                      placeholder={isEn ? 'What would you like to ask?' : 'Apa yang ingin Anda tanyakan?'}
                       className="w-full px-5 py-4 rounded-2xl border border-slate-200 focus:border-[#007074] focus:ring-4 focus:ring-cyan-900/10 outline-none transition-all bg-slate-50 focus:bg-white text-sm font-medium text-slate-800"
                       required
                       disabled={formStatus === 'submitting'}
@@ -165,12 +197,14 @@ const ContactPage: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-extrabold text-slate-700 mb-2 uppercase tracking-wide">Isi Pesan</label>
+                    <label className="block text-xs font-extrabold text-slate-700 mb-2 uppercase tracking-wide">
+                      {isEn ? 'Message' : 'Isi Pesan'}
+                    </label>
                     <textarea
                       rows={5}
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
-                      placeholder="Tuliskan pesan Anda secara detail di sini..."
+                      placeholder={isEn ? 'Write your message in detail here...' : 'Tuliskan pesan Anda secara detail di sini...'}
                       className="w-full px-5 py-4 rounded-2xl border border-slate-200 focus:border-[#007074] focus:ring-4 focus:ring-cyan-900/10 outline-none transition-all bg-slate-50 focus:bg-white text-sm font-medium text-slate-800 resize-none"
                       required
                       disabled={formStatus === 'submitting'}
@@ -192,11 +226,11 @@ const ContactPage: React.FC = () => {
                           <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                           <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                         </svg>
-                        Mengirim...
+                        {isEn ? 'Sending...' : 'Mengirim...'}
                       </>
                     ) : (
                       <>
-                        Kirim Pesan Sekarang <span>→</span>
+                        {isEn ? 'Send Message Now' : 'Kirim Pesan Sekarang'} <span>→</span>
                       </>
                     )}
                   </button>

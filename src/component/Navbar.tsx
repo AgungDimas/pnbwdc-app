@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useHLE } from '../context/hleContextDef';
+import { ACHIEVEMENTS } from '../data/questsAndAchievements';
 import type { TargetLanguage } from '../types/hle';
 
 const GlobeIcon = () => (
@@ -42,6 +43,9 @@ const Navbar = () => {
     enrolledCourseIds,
     savedVocab,
     xpHistory,
+    unlockedAchievements,
+    soundEnabled,
+    toggleSound,
     logout,
     updateProfile,
   } = useHLE();
@@ -53,7 +57,6 @@ const Navbar = () => {
   const [isLangOpen, setIsLangOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
-  // Settings form state
   const [editName, setEditName] = useState(user.name);
   const [editDailyGoal, setEditDailyGoal] = useState(user.dailyGoalXp);
   const [editTargetLang, setEditTargetLang] = useState<TargetLanguage>(user.targetLanguage);
@@ -194,7 +197,6 @@ const Navbar = () => {
             </div>
 
             <div className="flex items-center space-x-2 sm:space-x-3 z-50">
-              {/* Live XP & Streak Pill when logged in */}
               {isLoggedIn && (
                 <Link
                   to="/learning"
@@ -209,6 +211,18 @@ const Navbar = () => {
                   <span>⚡ {xp.toLocaleString()}</span>
                 </Link>
               )}
+
+              {/* Sound FX Toggle */}
+              <button
+                type="button"
+                onClick={toggleSound}
+                title={soundEnabled ? (isEn ? 'Mute sound FX' : 'Matikan efek suara') : isEn ? 'Enable sound FX' : 'Nyalakan efek suara'}
+                className={`w-9 h-9 rounded-full flex items-center justify-center text-sm transition-all ${
+                  isTransparentTheme ? 'text-white hover:bg-white/10' : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                {soundEnabled ? '🔊' : '🔇'}
+              </button>
 
               {/* Language Dropdown */}
               <div ref={langRef} className="relative">
@@ -384,7 +398,7 @@ const Navbar = () => {
         </div>
       </nav>
 
-      {/* REAL INTERACTIVE PROFILE & SETTINGS MODAL */}
+      {/* PROFILE, ACHIEVEMENTS & SETTINGS MODAL */}
       {profileModalTab && (
         <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
           <div className="bg-white w-full max-w-lg rounded-[2rem] p-6 sm:p-8 shadow-2xl relative overflow-hidden max-h-[90vh] overflow-y-auto">
@@ -439,7 +453,9 @@ const Navbar = () => {
                 {/* Level Progress */}
                 <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100">
                   <div className="flex justify-between text-xs font-extrabold text-slate-700 mb-2">
-                    <span>Level {level} → {level + 1}</span>
+                    <span>
+                      Level {level} → {level + 1}
+                    </span>
                     <span className="text-[#007074]">{xpForNextLevel} XP left</span>
                   </div>
                   <div className="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
@@ -463,16 +479,49 @@ const Navbar = () => {
                   </div>
                 </div>
 
+                {/* Achievements Showcase */}
+                <div>
+                  <div className="flex items-center justify-between mb-2.5">
+                    <h4 className="text-xs font-extrabold text-slate-500 uppercase tracking-wider">
+                      {isEn ? 'Achievement Badges' : 'Lencana Prestasi'}
+                    </h4>
+                    <span className="text-[11px] font-black text-[#007074]">
+                      {unlockedAchievements.length}/{ACHIEVEMENTS.length}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    {ACHIEVEMENTS.map((badge) => {
+                      const unlocked = unlockedAchievements.includes(badge.id);
+                      return (
+                        <div
+                          key={badge.id}
+                          title={isEn ? badge.descEn : badge.descId}
+                          className={`p-3 rounded-2xl border text-center transition-all ${
+                            unlocked
+                              ? 'bg-gradient-to-b from-cyan-50 to-white border-cyan-200 shadow-sm'
+                              : 'bg-slate-50 border-slate-100 opacity-50 grayscale'
+                          }`}
+                        >
+                          <div className="text-2xl mb-1">{badge.icon}</div>
+                          <p className="text-[11px] font-extrabold text-slate-800 leading-tight">
+                            {isEn ? badge.titleEn : badge.titleId}
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 {/* Recent XP Activity */}
                 <div>
                   <h4 className="text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-2.5">
                     {isEn ? 'Recent XP Activity' : 'Aktivitas XP Terbaru'}
                   </h4>
-                  <div className="space-y-2 max-h-40 overflow-y-auto pr-1">
+                  <div className="space-y-2 max-h-36 overflow-y-auto pr-1">
                     {xpHistory.length === 0 ? (
                       <p className="text-xs text-slate-400 italic">{isEn ? 'No activity yet.' : 'Belum ada aktivitas.'}</p>
                     ) : (
-                      xpHistory.slice(0, 6).map((item) => (
+                      xpHistory.slice(0, 5).map((item) => (
                         <div key={item.id} className="flex items-center justify-between text-xs bg-slate-50 px-3.5 py-2.5 rounded-xl">
                           <span className="font-bold text-slate-700 truncate pr-2">{item.label}</span>
                           <span className="font-black text-[#007074] shrink-0">+{item.amount} XP</span>
@@ -508,9 +557,7 @@ const Navbar = () => {
                         type="button"
                         onClick={() => setEditDailyGoal(goal)}
                         className={`py-2.5 rounded-xl text-xs font-extrabold border transition-all ${
-                          editDailyGoal === goal
-                            ? 'bg-[#007074] text-white border-[#007074]'
-                            : 'bg-slate-50 text-slate-600 border-slate-200'
+                          editDailyGoal === goal ? 'bg-[#007074] text-white border-[#007074]' : 'bg-slate-50 text-slate-600 border-slate-200'
                         }`}
                       >
                         {goal} XP

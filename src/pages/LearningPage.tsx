@@ -7,8 +7,12 @@ import {
   listeningExercises,
   type ArticleVocabWord,
 } from '../data/learningData';
+import { DAILY_QUESTS, SPRINT_CHALLENGES } from '../data/questsAndAchievements';
 import { generateTutorReply } from '../services/aiTutor';
+import { playErrorTone, playSuccessChime } from '../utils/soundEffects';
 import type { TargetLanguage, TutorMessage, TutorScenario } from '../types/hle';
+
+const CHAT_STORAGE_KEY = 'hle_tutor_messages_v1';
 
 interface BrowserSpeechResultEvent {
   results: {
@@ -109,6 +113,12 @@ const CardsIcon = () => (
   </svg>
 );
 
+const BoltIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+  </svg>
+);
+
 const FireIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 md:w-5 md:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
     <path d="M8.5 14.5A2.5 2.5 0 0011 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 11-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 002.5 2.5z" />
@@ -171,7 +181,7 @@ function formatSeconds(sec: number): string {
   return `${m}:${s.toString().padStart(2, '0')}`;
 }
 
-type ModuleTab = 'percakapan' | 'membaca' | 'mendengarkan' | 'kartu_kata';
+type ModuleTab = 'percakapan' | 'membaca' | 'mendengarkan' | 'kartu_kata' | 'tantangan';
 
 const LearningPage: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -187,7 +197,13 @@ const LearningPage: React.FC = () => {
     completedReadingIds,
     completedListeningIds,
     savedVocab,
+    soundEnabled,
+    dailyQuests,
+    claimedQuestIds,
     awardXp,
+    recordAiTurn,
+    recordSprintComplete,
+    claimDailyQuest,
     markReadingCompleted,
     markListeningCompleted,
     saveVocabCard,
@@ -207,20 +223,38 @@ const LearningPage: React.FC = () => {
       : user.targetLanguage
   );
 
-  // Conversation State
-  const [messages, setMessages] = useState<TutorMessage[]>(() => [
-    {
-      id: 1,
-      sender: 'ai',
-      text: courseContextName
-        ? isEn
-          ? `Welcome! Ready to practice for "${courseContextName}"? Type below or tap the mic to start!`
-          : `Selamat datang! Siap berlatih untuk kursus "${courseContextName}"? Ketik pesan atau ketuk mikrofon untuk mulai!`
-        : isEn
-          ? "Hi! I'm Henny, your Hennesey AI Coach. Pick a roleplay scenario above, then speak or type a message—I'll reply and check your grammar!"
-          : 'Halo! Saya Henny, Tutor AI Hennesey. Pilih skenario di atas, lalu bicara atau ketik kalimat—saya akan membalas sekaligus memberi koreksi grammar!',
-    },
-  ]);
+  // Conversation State (Persisted)
+  const [messages, setMessages] = useState<TutorMessage[]>(() => {
+    if (!courseContextName) {
+      try {
+        const saved = localStorage.getItem(CHAT_STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved) as TutorMessage[];
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch {
+        // Fallback to initial greeting
+      }
+    }
+    return [
+      {
+        id: 1,
+        sender: 'ai',
+        text: courseContextName
+          ? isEn
+            ? `Welcome! Ready to practice for "${courseContextName}"? Type below or tap the mic to start!`
+            : `Selamat datang! Siap berlatih untuk kursus "${courseContextName}"? Ketik pesan atau ketuk mikrofon untuk mulai!`
+          : isEn
+            ? "Hi! I'm Henny, your Hennesey AI Coach. Pick a roleplay scenario above, then speak or type a message—I'll reply and check your grammar!"
+            : 'Halo! Saya Henny, Tutor AI Hennesey. Pilih skenario di atas, lalu bicara atau ketik kalimat—saya akan membalas sekaligus memberi koreksi grammar!',
+      },
+    ];
+  });
+
+  useEffect(() => {
+    localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(messages.slice(-20)));
+  }, [messages]);
+
   const [chatInput, setChatInput] = useState('');
   const [isRecording, setIsRecording] = useState(false);
   const [isAiTyping, setIsAiTyping] = useState(false);
@@ -231,7 +265,7 @@ const LearningPage: React.FC = () => {
   const [readingAnswer, setReadingAnswer] = useState<number | null>(null);
   const [selectedVocab, setSelectedVocab] = useState<ArticleVocabWord | null>(null);
 
-  // Listening State (Real TTS Audio)
+  // Listening State
   const [currentListeningIndex, setCurrentListeningIndex] = useState(0);
   const [listeningAnswer, setListeningAnswer] = useState<number | null>(null);
   const [showTranscript, setShowTranscript] = useState(false);
@@ -242,6 +276,18 @@ const LearningPage: React.FC = () => {
   // Flashcards State
   const [flashcardIdx, setFlashcardIdx] = useState(0);
   const [isCardFlipped, setIsCardFlipped] = useState(false);
+
+  // Sprint Drill State
+  const [sprintPhase, setSprintPhase] = useState<'ready' | 'playing' | 'summary'>('ready');
+  const [sprintRoundIdx, setSprintRoundIdx] = useState(0);
+  const [sprintTimeLeft, setSprintTimeLeft] = useState(60);
+  const [sprintCombo, setSprintCombo] = useState(0);
+  const [sprintBestCombo, setSprintBestCombo] = useState(0);
+  const [sprintCorrectCount, setSprintCorrectCount] = useState(0);
+  const [sprintScoreXp, setSprintScoreXp] = useState(0);
+  const [pickedTokenIndices, setPickedTokenIndices] = useState<number[]>([]);
+  const [selectedFillOption, setSelectedFillOption] = useState<string | null>(null);
+  const [sprintFeedback, setSprintFeedback] = useState<{ isCorrect: boolean; note: string } | null>(null);
 
   const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -272,6 +318,30 @@ const LearningPage: React.FC = () => {
       container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
     }
   }, [messages, isAiTyping, activeModule]);
+
+  // Sprint Timer Effect
+  const finishSprintRound = useCallback(
+    (finalCorrect: number, finalBestCombo: number, finalXp: number) => {
+      setSprintPhase('summary');
+      recordSprintComplete(finalCorrect, finalBestCombo, finalXp);
+    },
+    [recordSprintComplete]
+  );
+
+  useEffect(() => {
+    if (sprintPhase !== 'playing' || activeModule !== 'tantangan') return;
+    const timer = window.setInterval(() => {
+      setSprintTimeLeft((prev) => {
+        if (prev <= 1) {
+          window.clearInterval(timer);
+          finishSprintRound(sprintCorrectCount, sprintBestCombo, sprintScoreXp);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [sprintPhase, activeModule, sprintCorrectCount, sprintBestCombo, sprintScoreXp, finishSprintRound]);
 
   const handleUserSpeak = useCallback(
     async (rawText: string) => {
@@ -312,12 +382,13 @@ const LearningPage: React.FC = () => {
       setIsAiTyping(false);
       setMessages((prev) => [...prev, aiMsg]);
       awardXp(evaluation.xpAwarded, isEn ? 'AI Conversation Turn' : 'Sesi Tutor AI');
+      recordAiTurn();
 
       if (autoSpeakAi) {
         speakText(evaluation.reply, practiceLang === 'id' ? 'id' : 'en', 0.96);
       }
     },
-    [isAiTyping, messages, scenario, practiceLang, isEn, awardXp, autoSpeakAi]
+    [isAiTyping, messages, scenario, practiceLang, isEn, awardXp, recordAiTurn, autoSpeakAi]
   );
 
   const handleUserSpeakRef = useRef(handleUserSpeak);
@@ -343,7 +414,9 @@ const LearningPage: React.FC = () => {
     recognition.onerror = () => {
       setIsRecording(false);
       showToast(
-        isEn ? 'Could not capture audio. Try typing or check mic permissions.' : 'Suara tidak tertangkap. Coba ketik pesan atau cek izin mikrofon.',
+        isEn
+          ? 'Could not capture audio. Try typing or check mic permissions.'
+          : 'Suara tidak tertangkap. Coba ketik pesan atau cek izin mikrofon.',
         'warning'
       );
     };
@@ -364,7 +437,9 @@ const LearningPage: React.FC = () => {
   const toggleRecording = () => {
     if (!recognitionRef.current) {
       showToast(
-        isEn ? 'Voice input works best in Chrome/Edge. You can still type below!' : 'Input suara optimal di Chrome/Edge. Anda tetap bisa mengetik di bawah!',
+        isEn
+          ? 'Voice input works best in Chrome/Edge. You can still type below!'
+          : 'Input suara optimal di Chrome/Edge. Anda tetap bisa mengetik di bawah!',
         'info'
       );
       return;
@@ -457,6 +532,68 @@ const LearningPage: React.FC = () => {
     setActiveModule(nextMod);
   };
 
+  // --- SPRINT DRILL HANDLERS ---
+  const startSprint = () => {
+    setSprintRoundIdx(0);
+    setSprintTimeLeft(60);
+    setSprintCombo(0);
+    setSprintBestCombo(0);
+    setSprintCorrectCount(0);
+    setSprintScoreXp(0);
+    setPickedTokenIndices([]);
+    setSelectedFillOption(null);
+    setSprintFeedback(null);
+    setSprintPhase('playing');
+  };
+
+  const activeChallenge = SPRINT_CHALLENGES[sprintRoundIdx];
+
+  const evaluateSprintAnswer = () => {
+    if (!activeChallenge || sprintFeedback) return;
+    let isCorrect = false;
+
+    if (activeChallenge.mode === 'scramble' && activeChallenge.tokens && activeChallenge.targetSentence) {
+      const built = pickedTokenIndices.map((idx) => activeChallenge.tokens?.[idx] ?? '').join(' ');
+      isCorrect = built === activeChallenge.targetSentence;
+    } else if (activeChallenge.mode === 'fill') {
+      isCorrect = selectedFillOption === activeChallenge.correctOption;
+    }
+
+    if (isCorrect) {
+      playSuccessChime(soundEnabled);
+      const nextCombo = sprintCombo + 1;
+      const earned = 10 + Math.min(15, nextCombo * 3);
+      setSprintCombo(nextCombo);
+      setSprintBestCombo((b) => Math.max(b, nextCombo));
+      setSprintCorrectCount((c) => c + 1);
+      setSprintScoreXp((x) => x + earned);
+      setSprintFeedback({
+        isCorrect: true,
+        note: `${isEn ? 'Awesome!' : 'Mantap!'} (+${earned} XP • Combo x${nextCombo}) ${
+          isEn ? activeChallenge.explanationEn : activeChallenge.explanationId
+        }`,
+      });
+    } else {
+      playErrorTone(soundEnabled);
+      setSprintCombo(0);
+      setSprintFeedback({
+        isCorrect: false,
+        note: isEn ? activeChallenge.explanationEn : activeChallenge.explanationId,
+      });
+    }
+  };
+
+  const nextSprintChallenge = () => {
+    if (sprintRoundIdx + 1 >= SPRINT_CHALLENGES.length) {
+      finishSprintRound(sprintCorrectCount, sprintBestCombo, sprintScoreXp);
+    } else {
+      setSprintRoundIdx((i) => i + 1);
+      setPickedTokenIndices([]);
+      setSelectedFillOption(null);
+      setSprintFeedback(null);
+    }
+  };
+
   const currentReading = readingArticles[currentReadingIndex];
   const dailyGoalPercent = Math.min(100, Math.round((dailyXpEarned / Math.max(1, user.dailyGoalXp)) * 100));
   const safeFlashcardIndex = savedVocab.length > 0 ? flashcardIdx % savedVocab.length : 0;
@@ -468,8 +605,8 @@ const LearningPage: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           {/* SIDEBAR KIRI */}
-          <aside className="hidden lg:block lg:col-span-1">
-            <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-slate-100 sticky top-28">
+          <aside className="hidden lg:block lg:col-span-1 space-y-6">
+            <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-slate-100">
               <h3 className="font-extrabold text-slate-800 text-lg mb-4">{t('module_title')}</h3>
 
               <nav className="flex flex-col gap-2">
@@ -534,9 +671,23 @@ const LearningPage: React.FC = () => {
                     {savedVocab.length}
                   </span>
                 </button>
+
+                <button
+                  onClick={() => handleModuleSwitch('tantangan')}
+                  className={`flex items-center justify-between px-4 py-3.5 font-bold rounded-xl transition-all text-left border ${
+                    activeModule === 'tantangan'
+                      ? 'bg-amber-50 text-amber-700 border-amber-200 shadow-sm'
+                      : 'text-slate-500 hover:bg-slate-50 border-transparent'
+                  }`}
+                >
+                  <span className="flex items-center gap-3">
+                    <BoltIcon /> {t('mod_sprint')}
+                  </span>
+                  <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">HOT</span>
+                </button>
               </nav>
 
-              <div className="mt-8 pt-6 border-t border-slate-100">
+              <div className="mt-7 pt-6 border-t border-slate-100">
                 <div className="flex items-center justify-between mb-3">
                   <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">{t('progress_title')}</h4>
                   <span className="text-[11px] font-black text-[#007074] bg-cyan-50 px-2.5 py-0.5 rounded-full">
@@ -544,21 +695,20 @@ const LearningPage: React.FC = () => {
                   </span>
                 </div>
 
-                <div className="bg-gradient-to-r from-orange-400 to-rose-500 rounded-xl p-4 text-white shadow-md shadow-orange-500/20 flex items-center justify-between mb-3">
+                <div className="bg-gradient-to-r from-orange-400 to-rose-500 rounded-xl p-3.5 text-white shadow-md shadow-orange-500/20 flex items-center justify-between mb-2.5">
                   <span className="font-bold text-sm flex items-center gap-2">
                     <FireIcon /> {t('streak_daily')}
                   </span>
                   <span className="font-extrabold text-xl">{streak}</span>
                 </div>
 
-                <div className="bg-gradient-to-r from-cyan-500 to-[#007074] rounded-xl p-4 text-white shadow-md shadow-teal-500/20 flex items-center justify-between mb-4">
+                <div className="bg-gradient-to-r from-cyan-500 to-[#007074] rounded-xl p-3.5 text-white shadow-md shadow-teal-500/20 flex items-center justify-between mb-3.5">
                   <span className="font-bold text-sm flex items-center gap-2">
                     <LightningIcon /> {t('total_xp')}
                   </span>
                   <span className="font-extrabold text-xl transition-all">{xp.toLocaleString()}</span>
                 </div>
 
-                {/* Daily Goal Tracker */}
                 <div className="bg-slate-50 rounded-xl p-3.5 border border-slate-100">
                   <div className="flex justify-between items-center text-[11px] font-extrabold text-slate-600 mb-2">
                     <span>{t('daily_goal')}</span>
@@ -575,6 +725,65 @@ const LearningPage: React.FC = () => {
                 </div>
               </div>
             </div>
+
+            {/* DAILY QUESTS CARD */}
+            <div className="bg-white rounded-[2rem] p-5 shadow-sm border border-slate-100">
+              <div className="flex items-center justify-between mb-4">
+                <h4 className="font-extrabold text-slate-800 text-sm flex items-center gap-2">
+                  <span>🎯</span> {isEn ? 'Daily Quests' : 'Misi Harian'}
+                </h4>
+                <span className="text-[10px] font-black text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full">
+                  +{DAILY_QUESTS.reduce((s, q) => s + q.rewardXp, 0)} XP
+                </span>
+              </div>
+
+              <div className="space-y-3">
+                {DAILY_QUESTS.map((q) => {
+                  const curr = q.getCurrent(dailyQuests);
+                  const done = curr >= q.target;
+                  const claimed = claimedQuestIds.includes(q.id);
+                  const pct = Math.min(100, Math.round((curr / q.target) * 100));
+
+                  return (
+                    <div key={q.id} className="bg-slate-50 rounded-2xl p-3 border border-slate-100">
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <p className="text-xs font-extrabold text-slate-700 leading-snug">
+                          {isEn ? q.titleEn : q.titleId}
+                        </p>
+                        <span className="text-[10px] font-black text-[#007074] shrink-0">
+                          {curr}/{q.target}
+                        </span>
+                      </div>
+                      <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden mb-2">
+                        <div
+                          className={`h-full transition-all duration-500 ${done ? 'bg-emerald-500' : 'bg-cyan-500'}`}
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                      {done && (
+                        <button
+                          onClick={() => claimDailyQuest(q.id)}
+                          disabled={claimed}
+                          className={`w-full py-1.5 rounded-lg text-[11px] font-extrabold transition-colors ${
+                            claimed
+                              ? 'bg-emerald-100 text-emerald-700 cursor-default'
+                              : 'bg-amber-400 hover:bg-amber-500 text-slate-900 shadow-sm'
+                          }`}
+                        >
+                          {claimed
+                            ? isEn
+                              ? '✓ Claimed'
+                              : '✓ Sudah Diklaim'
+                            : isEn
+                              ? `Claim +${q.rewardXp} XP`
+                              : `Klaim +${q.rewardXp} XP`}
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </aside>
 
           {/* MAIN LEARNING PANEL */}
@@ -587,6 +796,7 @@ const LearningPage: React.FC = () => {
                   {activeModule === 'membaca' && <BookIcon />}
                   {activeModule === 'mendengarkan' && <HeadphoneIcon />}
                   {activeModule === 'kartu_kata' && <CardsIcon />}
+                  {activeModule === 'tantangan' && <BoltIcon />}
                 </div>
                 <div>
                   <h2 className="font-extrabold text-slate-800 text-lg leading-tight">
@@ -594,6 +804,7 @@ const LearningPage: React.FC = () => {
                     {activeModule === 'membaca' && t('reading_header')}
                     {activeModule === 'mendengarkan' && t('listening_header')}
                     {activeModule === 'kartu_kata' && t('flashcards_header')}
+                    {activeModule === 'tantangan' && t('sprint_header')}
                   </h2>
                   <p className="text-xs font-bold text-slate-400 mt-0.5">
                     {activeModule === 'percakapan' && (
@@ -606,6 +817,8 @@ const LearningPage: React.FC = () => {
                     {activeModule === 'mendengarkan' && `${currentListening.level} • ${currentListening.title}`}
                     {activeModule === 'kartu_kata' &&
                       (isEn ? `${masteredCount} of ${savedVocab.length} mastered` : `${masteredCount} dari ${savedVocab.length} kata dikuasai`)}
+                    {activeModule === 'tantangan' &&
+                      (isEn ? 'Build sentences & test grammar before time runs out!' : 'Susun kalimat & uji grammar sebelum waktu habis!')}
                   </p>
                 </div>
               </div>
@@ -616,11 +829,8 @@ const LearningPage: React.FC = () => {
                     <button
                       onClick={() => setAutoSpeakAi((v) => !v)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all flex items-center gap-1.5 ${
-                        autoSpeakAi
-                          ? 'bg-cyan-50 text-[#007074] border-cyan-200'
-                          : 'bg-slate-50 text-slate-500 border-slate-200'
+                        autoSpeakAi ? 'bg-cyan-50 text-[#007074] border-cyan-200' : 'bg-slate-50 text-slate-500 border-slate-200'
                       }`}
-                      title={isEn ? 'Toggle AI Voice' : 'Suara AI Otomatis'}
                     >
                       <VolumeIcon />
                       <span className="hidden sm:inline">{autoSpeakAi ? 'Voice ON' : 'Muted'}</span>
@@ -653,6 +863,7 @@ const LearningPage: React.FC = () => {
                   { id: 'membaca', label: t('mod_reading'), icon: <BookIcon /> },
                   { id: 'mendengarkan', label: t('mod_listening'), icon: <HeadphoneIcon /> },
                   { id: 'kartu_kata', label: t('mod_flashcards'), icon: <CardsIcon /> },
+                  { id: 'tantangan', label: t('mod_sprint'), icon: <BoltIcon /> },
                 ] as const
               ).map((tab) => (
                 <button
@@ -675,7 +886,6 @@ const LearningPage: React.FC = () => {
             {/* ==================================================== */}
             {activeModule === 'percakapan' && (
               <>
-                {/* Scenario & Target Language Control Strip */}
                 <div className="bg-slate-50/90 border-b border-slate-100 px-4 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
                   <div className="flex flex-wrap gap-1.5">
                     {SCENARIOS.map((sc) => (
@@ -700,9 +910,7 @@ const LearningPage: React.FC = () => {
                         key={lang.id}
                         onClick={() => setPracticeLang(lang.id)}
                         className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all ${
-                          practiceLang === lang.id
-                            ? 'bg-cyan-50 text-[#007074]'
-                            : 'text-slate-500 hover:text-slate-700'
+                          practiceLang === lang.id ? 'bg-cyan-50 text-[#007074]' : 'text-slate-500 hover:text-slate-700'
                         }`}
                       >
                         {lang.flag} {lang.label}
@@ -711,7 +919,6 @@ const LearningPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Chat Stream */}
                 <div ref={scrollContainerRef} className="flex-1 overflow-y-auto p-4 lg:p-6 space-y-5 bg-slate-50/50">
                   {messages.map((msg) => (
                     <div key={msg.id} className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}>
@@ -730,7 +937,6 @@ const LearningPage: React.FC = () => {
                         >
                           <p className="text-sm lg:text-base leading-relaxed font-medium">{msg.text}</p>
 
-                          {/* AI Tools & Grammar Coach */}
                           {msg.sender === 'ai' && (msg.grammarTip || msg.vocabSuggestion || msg.id !== 1) && (
                             <div className="mt-3 pt-3 border-t border-slate-100 space-y-2.5">
                               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -818,7 +1024,6 @@ const LearningPage: React.FC = () => {
                   )}
                 </div>
 
-                {/* Quick Suggestions + Input & Mic Composer */}
                 <div className="bg-white p-3 lg:p-4 border-t border-slate-100 shrink-0 space-y-3">
                   <div className="flex gap-2 overflow-x-auto pb-1">
                     {QUICK_PROMPTS[scenario].map((sample, idx) => (
@@ -888,7 +1093,6 @@ const LearningPage: React.FC = () => {
             {activeModule === 'membaca' && (
               <div className="flex-1 overflow-y-auto p-4 lg:p-8 bg-slate-50/50">
                 <div className="max-w-2xl mx-auto">
-                  {/* Article Switcher */}
                   <div className="flex flex-wrap gap-2 mb-6">
                     {readingArticles.map((art, idx) => {
                       const done = completedReadingIds.includes(art.id);
@@ -910,7 +1114,6 @@ const LearningPage: React.FC = () => {
                     })}
                   </div>
 
-                  {/* Article Card */}
                   <div className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-200 mb-6">
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                       <span className="bg-cyan-100 text-[#007074] text-[10px] font-extrabold px-3 py-1 rounded-md uppercase tracking-wider">
@@ -965,9 +1168,8 @@ const LearningPage: React.FC = () => {
                       ))}
                     </div>
 
-                    {/* Interactive Vocabulary Inspector */}
                     {selectedVocab && (
-                      <div className="mt-6 p-4 rounded-2xl bg-gradient-to-r from-cyan-50 to-teal-50 border border-cyan-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-in fade-in duration-200">
+                      <div className="mt-6 p-4 rounded-2xl bg-gradient-to-r from-cyan-50 to-teal-50 border border-cyan-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
                           <div className="flex items-center gap-2 mb-1">
                             <span className="text-lg font-extrabold text-[#003B40]">{selectedVocab.word}</span>
@@ -985,7 +1187,6 @@ const LearningPage: React.FC = () => {
                           <button
                             onClick={() => speakText(selectedVocab.word, 'en', 0.85)}
                             className="p-2.5 rounded-xl bg-white border border-cyan-200 text-[#007074] hover:bg-cyan-100 transition-colors"
-                            title="Pronounce"
                           >
                             <VolumeIcon />
                           </button>
@@ -1010,7 +1211,6 @@ const LearningPage: React.FC = () => {
                     )}
                   </div>
 
-                  {/* Reading Quiz */}
                   <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
                     <h4 className="font-extrabold text-slate-800 mb-4 flex items-center gap-2">
                       <span className="text-orange-500">❓</span>
@@ -1086,7 +1286,6 @@ const LearningPage: React.FC = () => {
             {activeModule === 'mendengarkan' && (
               <div className="flex-1 overflow-y-auto p-4 lg:p-8 bg-slate-50/50">
                 <div className="max-w-xl mx-auto">
-                  {/* Exercise Selector */}
                   <div className="flex flex-wrap gap-2 mb-6">
                     {listeningExercises.map((ex, idx) => {
                       const done = completedListeningIds.includes(ex.id);
@@ -1108,7 +1307,6 @@ const LearningPage: React.FC = () => {
                     })}
                   </div>
 
-                  {/* Audio Player */}
                   <div className="bg-[#003B40] rounded-[2rem] p-6 md:p-8 shadow-xl text-white mb-6 relative overflow-hidden">
                     <div className="absolute top-0 right-0 w-32 h-32 bg-cyan-500 rounded-full blur-[60px] opacity-20 pointer-events-none" />
                     <div className="flex flex-col items-center text-center relative z-10">
@@ -1147,16 +1345,11 @@ const LearningPage: React.FC = () => {
                             }}
                           />
                         </div>
-                        <span className="text-xs font-bold text-white/80 tabular-nums">
-                          {formatSeconds(audioElapsed)}
-                        </span>
+                        <span className="text-xs font-bold text-white/80 tabular-nums">{formatSeconds(audioElapsed)}</span>
                       </div>
 
-                      {/* Speed controls */}
                       <div className="flex items-center gap-2">
-                        <span className="text-[11px] font-bold text-cyan-200/80">
-                          {isEn ? 'Speed:' : 'Kecepatan:'}
-                        </span>
+                        <span className="text-[11px] font-bold text-cyan-200/80">{isEn ? 'Speed:' : 'Kecepatan:'}</span>
                         {([0.8, 1, 1.2] as const).map((spd) => (
                           <button
                             key={spd}
@@ -1165,9 +1358,7 @@ const LearningPage: React.FC = () => {
                               setPlaybackSpeed(spd);
                             }}
                             className={`px-2.5 py-1 rounded-lg text-xs font-extrabold transition-colors ${
-                              playbackSpeed === spd
-                                ? 'bg-cyan-400 text-[#003B40]'
-                                : 'bg-white/10 text-white hover:bg-white/20'
+                              playbackSpeed === spd ? 'bg-cyan-400 text-[#003B40]' : 'bg-white/10 text-white hover:bg-white/20'
                             }`}
                           >
                             {spd}x
@@ -1177,7 +1368,6 @@ const LearningPage: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Transcript toggle */}
                   <div className="mb-6">
                     <button
                       onClick={() => setShowTranscript(!showTranscript)}
@@ -1195,7 +1385,6 @@ const LearningPage: React.FC = () => {
                     )}
                   </div>
 
-                  {/* Listening Quiz */}
                   <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
                     <h4 className="font-extrabold text-slate-800 mb-4 flex items-center gap-2">
                       <span className="text-orange-500">🎧</span>
@@ -1254,9 +1443,7 @@ const LearningPage: React.FC = () => {
                           </button>
                           <button
                             onClick={() =>
-                              handleSelectListeningExercise(
-                                (currentListeningIndex + 1) % listeningExercises.length
-                              )
+                              handleSelectListeningExercise((currentListeningIndex + 1) % listeningExercises.length)
                             }
                             className="px-6 py-2 bg-[#007074] hover:bg-teal-700 text-white font-bold rounded-lg text-sm transition-colors shadow-sm"
                           >
@@ -1284,9 +1471,7 @@ const LearningPage: React.FC = () => {
                         </span>
                         <span
                           className={`text-xs font-extrabold px-3 py-1 rounded-full ${
-                            activeCard.mastered
-                              ? 'bg-emerald-100 text-emerald-700'
-                              : 'bg-amber-100 text-amber-700'
+                            activeCard.mastered ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
                           }`}
                         >
                           {activeCard.mastered
@@ -1299,7 +1484,6 @@ const LearningPage: React.FC = () => {
                         </span>
                       </div>
 
-                      {/* Flip Card */}
                       <div
                         onClick={() => setIsCardFlipped((f) => !f)}
                         className="cursor-pointer select-none bg-white border-2 border-cyan-100 hover:border-cyan-300 rounded-[2rem] p-8 md:p-10 shadow-lg text-center min-h-[250px] flex flex-col items-center justify-center transition-all relative"
@@ -1313,9 +1497,7 @@ const LearningPage: React.FC = () => {
                             <span className="text-[11px] font-black uppercase tracking-widest bg-cyan-50 text-[#007074] px-3 py-1 rounded-full mb-4">
                               {activeCard.partOfSpeech}
                             </span>
-                            <h3 className="text-3xl md:text-4xl font-extrabold text-[#003B40] mb-2">
-                              {activeCard.word}
-                            </h3>
+                            <h3 className="text-3xl md:text-4xl font-extrabold text-[#003B40] mb-2">{activeCard.word}</h3>
                             <p className="text-sm font-bold text-slate-400 mb-6">{activeCard.phonetic}</p>
                             <button
                               type="button"
@@ -1343,7 +1525,6 @@ const LearningPage: React.FC = () => {
                         )}
                       </div>
 
-                      {/* Flashcard Controls */}
                       <div className="flex flex-wrap items-center justify-between gap-3 mt-6">
                         <button
                           onClick={() => {
@@ -1383,7 +1564,6 @@ const LearningPage: React.FC = () => {
                         </button>
                       </div>
 
-                      {/* Saved Vocab Deck List */}
                       <div className="mt-8 bg-white rounded-3xl p-5 border border-slate-200">
                         <h4 className="font-extrabold text-slate-800 text-sm mb-3">
                           {isEn ? 'Your Saved Deck' : 'Daftar Kosakata Tersimpan'} ({savedVocab.length})
@@ -1397,9 +1577,7 @@ const LearningPage: React.FC = () => {
                                 setIsCardFlipped(false);
                               }}
                               className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl cursor-pointer border transition-colors ${
-                                i === safeFlashcardIndex
-                                  ? 'bg-cyan-50 border-cyan-200'
-                                  : 'bg-slate-50/70 border-slate-100 hover:bg-slate-100'
+                                i === safeFlashcardIndex ? 'bg-cyan-50 border-cyan-200' : 'bg-slate-50/70 border-slate-100 hover:bg-slate-100'
                               }`}
                             >
                               <div>
@@ -1417,7 +1595,6 @@ const LearningPage: React.FC = () => {
                                     removeVocabCard(card.id);
                                   }}
                                   className="text-slate-400 hover:text-rose-500 text-xs font-bold px-1.5"
-                                  title={isEn ? 'Delete' : 'Hapus'}
                                 >
                                   ✕
                                 </button>
@@ -1433,10 +1610,219 @@ const LearningPage: React.FC = () => {
                         {isEn ? 'No flashcards saved yet' : 'Belum ada kartu kata tersimpan'}
                       </p>
                       <p className="text-sm text-slate-500">
-                        {isEn
-                          ? 'Save new words from the AI Tutor or Reading articles!'
-                          : 'Simpan kata baru dari Tutor AI atau modul Membaca!'}
+                        {isEn ? 'Save new words from the AI Tutor or Reading articles!' : 'Simpan kata baru dari Tutor AI atau modul Membaca!'}
                       </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* ==================================================== */}
+            {/* 5. MODULE: SPEED SPRINT DRILL (SENTENCE & GRAMMAR)   */}
+            {/* ==================================================== */}
+            {activeModule === 'tantangan' && (
+              <div className="flex-1 overflow-y-auto p-4 lg:p-8 bg-slate-50/50">
+                <div className="max-w-xl mx-auto">
+                  {sprintPhase === 'ready' && (
+                    <div className="bg-white rounded-[2rem] p-8 md:p-10 shadow-sm border border-slate-200 text-center">
+                      <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center mx-auto mb-6 shadow-lg text-4xl">
+                        ⚡
+                      </div>
+                      <h3 className="text-2xl font-extrabold text-[#003B40] mb-3">
+                        {isEn ? '60-Second Language Sprint' : 'Tantangan Kilat 60 Detik'}
+                      </h3>
+                      <p className="text-sm text-slate-500 font-medium leading-relaxed mb-8 max-w-md mx-auto">
+                        {isEn
+                          ? 'Solve 5 mixed Sentence Builder & Grammar rounds before time runs out. Consecutive correct answers build a Combo Multiplier for extra XP!'
+                          : 'Selesaikan 5 ronde Susun Kalimat & Grammar sebelum waktu habis. Jawaban benar beruntun membangun Combo Multiplier untuk bonus XP ekstra!'}
+                      </p>
+                      <button
+                        onClick={startSprint}
+                        className="px-8 py-4 rounded-2xl bg-[#007074] hover:bg-[#005C60] text-white font-extrabold text-sm shadow-lg active:scale-95 transition-all"
+                      >
+                        {isEn ? 'Start Sprint Challenge →' : 'Mulai Tantangan Kilat →'}
+                      </button>
+                    </div>
+                  )}
+
+                  {sprintPhase === 'playing' && activeChallenge && (
+                    <div className="bg-white rounded-[2rem] p-6 md:p-8 shadow-sm border border-slate-200">
+                      {/* HUD */}
+                      <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-100">
+                        <span className="text-xs font-extrabold text-slate-500">
+                          {isEn ? 'Round' : 'Ronde'} {sprintRoundIdx + 1} / {SPRINT_CHALLENGES.length}
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-black px-3 py-1 rounded-full bg-amber-100 text-amber-700">
+                            🔥 Combo x{sprintCombo}
+                          </span>
+                          <span
+                            className={`text-xs font-black px-3 py-1 rounded-full tabular-nums ${
+                              sprintTimeLeft <= 12 ? 'bg-rose-100 text-rose-600 animate-pulse' : 'bg-cyan-50 text-[#007074]'
+                            }`}
+                          >
+                            ⏱️ {sprintTimeLeft}s
+                          </span>
+                        </div>
+                      </div>
+
+                      <p className="text-sm md:text-base font-extrabold text-slate-800 mb-5">
+                        {isEn ? activeChallenge.promptEn : activeChallenge.promptId}
+                      </p>
+
+                      {activeChallenge.mode === 'scramble' && activeChallenge.tokens && (
+                        <div className="space-y-5">
+                          {/* Answer Drop Zone */}
+                          <div className="min-h-[76px] p-4 rounded-2xl bg-slate-50 border-2 border-dashed border-cyan-200 flex flex-wrap gap-2 items-center">
+                            {pickedTokenIndices.length === 0 ? (
+                              <span className="text-xs font-bold text-slate-400">
+                                {isEn ? 'Tap word tiles below in the right order...' : 'Ketuk kata di bawah sesuai urutan yang tepat...'}
+                              </span>
+                            ) : (
+                              pickedTokenIndices.map((tokenIdx, pos) => (
+                                <button
+                                  key={`${tokenIdx}-${pos}`}
+                                  type="button"
+                                  disabled={Boolean(sprintFeedback)}
+                                  onClick={() =>
+                                    setPickedTokenIndices((prev) => prev.filter((_, p) => p !== pos))
+                                  }
+                                  className="px-3.5 py-2 rounded-xl bg-[#007074] text-white font-extrabold text-sm shadow-sm hover:bg-rose-600 transition-colors"
+                                >
+                                  {activeChallenge.tokens?.[tokenIdx]}
+                                </button>
+                              ))
+                            )}
+                          </div>
+
+                          {/* Available Word Tiles */}
+                          <div className="flex flex-wrap gap-2">
+                            {activeChallenge.tokens.map((word, idx) => {
+                              const used = pickedTokenIndices.includes(idx);
+                              return (
+                                <button
+                                  key={idx}
+                                  type="button"
+                                  disabled={used || Boolean(sprintFeedback)}
+                                  onClick={() => setPickedTokenIndices((prev) => [...prev, idx])}
+                                  className={`px-4 py-2.5 rounded-xl font-extrabold text-sm border transition-all ${
+                                    used
+                                      ? 'bg-slate-100 text-slate-300 border-slate-100 cursor-default'
+                                      : 'bg-white text-slate-700 border-slate-200 hover:border-[#007074] hover:bg-cyan-50 shadow-sm'
+                                  }`}
+                                >
+                                  {word}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+
+                      {activeChallenge.mode === 'fill' && activeChallenge.options && (
+                        <div className="space-y-5">
+                          <div className="p-5 rounded-2xl bg-cyan-50/60 border border-cyan-100 text-base font-bold text-[#003B40]">
+                            {activeChallenge.sentenceTemplate}
+                          </div>
+                          <div className="grid grid-cols-2 gap-3">
+                            {activeChallenge.options.map((opt) => (
+                              <button
+                                key={opt}
+                                type="button"
+                                disabled={Boolean(sprintFeedback)}
+                                onClick={() => setSelectedFillOption(opt)}
+                                className={`py-3.5 px-4 rounded-xl border-2 font-extrabold text-sm transition-all ${
+                                  selectedFillOption === opt
+                                    ? 'border-[#007074] bg-cyan-50 text-[#007074]'
+                                    : 'border-slate-100 bg-white hover:border-cyan-200 text-slate-700'
+                                }`}
+                              >
+                                {opt}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {sprintFeedback && (
+                        <div
+                          className={`mt-6 p-4 rounded-2xl border text-xs font-bold ${
+                            sprintFeedback.isCorrect
+                              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                              : 'bg-rose-50 border-rose-200 text-rose-800'
+                          }`}
+                        >
+                          {sprintFeedback.note}
+                        </div>
+                      )}
+
+                      <div className="mt-6 flex justify-end">
+                        {!sprintFeedback ? (
+                          <button
+                            onClick={evaluateSprintAnswer}
+                            disabled={
+                              activeChallenge.mode === 'scramble'
+                                ? pickedTokenIndices.length !== (activeChallenge.tokens?.length ?? 0)
+                                : !selectedFillOption
+                            }
+                            className="px-6 py-3 rounded-xl bg-[#007074] hover:bg-[#005C60] disabled:bg-slate-200 disabled:text-slate-400 text-white font-extrabold text-sm transition-colors"
+                          >
+                            {isEn ? 'Check Answer' : 'Periksa Jawaban'}
+                          </button>
+                        ) : (
+                          <button
+                            onClick={nextSprintChallenge}
+                            className="px-6 py-3 rounded-xl bg-[#003B40] hover:bg-[#005C60] text-white font-extrabold text-sm transition-colors"
+                          >
+                            {sprintRoundIdx + 1 >= SPRINT_CHALLENGES.length
+                              ? isEn
+                                ? 'View Results →'
+                                : 'Lihat Hasil →'
+                              : isEn
+                                ? 'Next Challenge →'
+                                : 'Soal Berikutnya →'}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {sprintPhase === 'summary' && (
+                    <div className="bg-white rounded-[2rem] p-8 md:p-10 shadow-sm border border-slate-200 text-center">
+                      <div className="text-5xl mb-4">🏆</div>
+                      <h3 className="text-2xl font-extrabold text-[#003B40] mb-2">
+                        {isEn ? 'Sprint Complete!' : 'Tantangan Kilat Selesai!'}
+                      </h3>
+                      <p className="text-sm text-slate-500 mb-6">
+                        {isEn ? 'Here is your performance breakdown:' : 'Berikut ringkasan performa cepat Anda:'}
+                      </p>
+
+                      <div className="grid grid-cols-3 gap-3 mb-8">
+                        <div className="bg-emerald-50 p-4 rounded-2xl">
+                          <div className="text-2xl font-black text-emerald-600">
+                            {sprintCorrectCount}/{SPRINT_CHALLENGES.length}
+                          </div>
+                          <div className="text-[10px] font-bold text-slate-500 uppercase">
+                            {isEn ? 'Correct' : 'Benar'}
+                          </div>
+                        </div>
+                        <div className="bg-amber-50 p-4 rounded-2xl">
+                          <div className="text-2xl font-black text-amber-600">x{sprintBestCombo}</div>
+                          <div className="text-[10px] font-bold text-slate-500 uppercase">Best Combo</div>
+                        </div>
+                        <div className="bg-cyan-50 p-4 rounded-2xl">
+                          <div className="text-2xl font-black text-[#007074]">+{sprintScoreXp}</div>
+                          <div className="text-[10px] font-bold text-slate-500 uppercase">XP Earned</div>
+                        </div>
+                      </div>
+
+                      <button
+                        onClick={startSprint}
+                        className="px-8 py-3.5 rounded-xl bg-[#007074] hover:bg-[#005C60] text-white font-extrabold text-sm shadow-md"
+                      >
+                        {isEn ? 'Play Again' : 'Main Lagi'}
+                      </button>
                     </div>
                   )}
                 </div>

@@ -1,7 +1,9 @@
 import { createContext, useContext } from 'react';
 import type {
+  AchievementId,
   CEFRLevel,
   CourseRequest,
+  DailyQuestCounters,
   ForumPost,
   LeagueName,
   PlacementResult,
@@ -27,18 +29,29 @@ export interface HLEContextValue {
   savedVocab: VocabCard[];
   enrolledCourseIds: number[];
   bookmarkedCourseIds: number[];
+  completedCourseLessons: Record<number, string[]>;
   courseRequests: CourseRequest[];
   placementResult: PlacementResult | null;
   posts: ForumPost[];
   upvotedPostIds: number[];
   remindedEventIds: string[];
+  soundEnabled: boolean;
+  aiTurnsCount: number;
+  dailyQuests: DailyQuestCounters;
+  claimedQuestIds: string[];
+  unlockedAchievements: AchievementId[];
   toasts: ToastNotification[];
   login: (email: string, name?: string) => void;
   loginAsDemo: () => void;
   register: (name: string, email: string) => void;
   logout: () => void;
   updateProfile: (patch: Partial<UserProfile>) => void;
+  toggleSound: () => void;
   awardXp: (amount: number, reason: string) => void;
+  recordAiTurn: () => void;
+  recordSprintComplete: (correctCount: number, bestCombo: number, bonusXp: number) => void;
+  claimDailyQuest: (questId: string) => void;
+  completeCourseLesson: (courseId: number, weekCode: string, courseTitle: string) => void;
   markReadingCompleted: (articleId: number, isCorrect: boolean) => boolean;
   markListeningCompleted: (exerciseId: number, isCorrect: boolean) => boolean;
   saveVocabCard: (card: Omit<VocabCard, 'id' | 'mastered'>) => void;

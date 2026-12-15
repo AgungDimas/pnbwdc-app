@@ -1,9 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { HLEContext } from './hleContextDef';
 import { starterFlashcards } from '../data/learningData';
+import { ACHIEVEMENTS, DAILY_QUESTS } from '../data/questsAndAchievements';
+import { playErrorTone, playFanfare, playSuccessChime } from '../utils/soundEffects';
 import type {
+  AchievementId,
   CEFRLevel,
   CourseRequest,
+  DailyQuestCounters,
   ForumPost,
   LeagueName,
   PlacementResult,
@@ -28,11 +32,18 @@ interface PersistedState {
   savedVocab: VocabCard[];
   enrolledCourseIds: number[];
   bookmarkedCourseIds: number[];
+  completedCourseLessons: Record<number, string[]>;
   courseRequests: CourseRequest[];
   placementResult: PlacementResult | null;
   posts: ForumPost[];
   upvotedPostIds: number[];
   remindedEventIds: string[];
+  soundEnabled: boolean;
+  aiTurnsCount: number;
+  dailyQuests: DailyQuestCounters;
+  claimedQuestIds: string[];
+  unlockedAchievements: AchievementId[];
+  communityActionsCount: number;
 }
 
 const initialForumPosts: ForumPost[] = [
@@ -130,10 +141,8 @@ const initialForumPosts: ForumPost[] = [
         avatarSeed: 'ChloeDupont',
         timeId: '2 jam lalu',
         timeEn: '2 hours ago',
-        contentId:
-          'Saya tertarik! Yuk gabung di English Practice Lounge pukul 19:00 nanti malam.',
-        contentEn:
-          "I'm interested! Let's join the English Practice Lounge tonight at 19:00.",
+        contentId: 'Saya tertarik! Yuk gabung di English Practice Lounge pukul 19:00 nanti malam.',
+        contentEn: "I'm interested! Let's join the English Practice Lounge tonight at 19:00.",
       },
     ],
   },
@@ -166,6 +175,17 @@ function deriveNameFromEmail(email: string): string {
     .trim();
 }
 
+function computeUnlockedAchievements(s: PersistedState): AchievementId[] {
+  const earned = new Set<AchievementId>(s.unlockedAchievements);
+  if (s.xp >= 100) earned.add('first_steps');
+  if (s.aiTurnsCount >= 5) earned.add('ai_speaker');
+  if (s.completedReadingIds.length >= 2) earned.add('bookworm');
+  if (s.completedListeningIds.length >= 2) earned.add('sharp_ear');
+  if (s.savedVocab.filter((v) => v.mastered).length >= 3) earned.add('vocab_master');
+  if (s.communityActionsCount >= 1) earned.add('community_star');
+  return Array.from(earned);
+}
+
 function buildDefaultState(loggedIn: boolean): PersistedState {
   return {
     isLoggedIn: loggedIn,
@@ -189,11 +209,22 @@ function buildDefaultState(loggedIn: boolean): PersistedState {
     savedVocab: starterFlashcards,
     enrolledCourseIds: [3],
     bookmarkedCourseIds: [],
+    completedCourseLessons: {},
     courseRequests: [],
     placementResult: null,
     posts: initialForumPosts,
     upvotedPostIds: [],
     remindedEventIds: [],
+    soundEnabled: true,
+    aiTurnsCount: 0,
+    dailyQuests: {
+      aiTurnsToday: 0,
+      quizzesToday: 0,
+      sprintCompletedToday: 0,
+    },
+    claimedQuestIds: [],
+    unlockedAchievements: loggedIn ? ['first_steps'] : [],
+    communityActionsCount: 0,
   };
 }
 
@@ -208,18 +239,31 @@ function loadInitialState(): PersistedState {
     const today = getTodayDateString();
     const isSameDay = parsed.lastActiveDate === today;
 
-    return {
+    const merged: PersistedState = {
       ...buildDefaultState(legacyLogin),
       ...parsed,
       isLoggedIn: legacyLogin || Boolean(parsed.isLoggedIn),
       dailyXpEarned: isSameDay ? Number(parsed.dailyXpEarned ?? 0) : 0,
+      dailyQuests: isSameDay
+        ? {
+            aiTurnsToday: Number(parsed.dailyQuests?.aiTurnsToday ?? 0),
+            quizzesToday: Number(parsed.dailyQuests?.quizzesToday ?? 0),
+            sprintCompletedToday: Number(parsed.dailyQuests?.sprintCompletedToday ?? 0),
+          }
+        : { aiTurnsToday: 0, quizzesToday: 0, sprintCompletedToday: 0 },
+      claimedQuestIds: isSameDay && Array.isArray(parsed.claimedQuestIds) ? parsed.claimedQuestIds : [],
       lastActiveDate: today,
       user: { ...defaultDemoUser, ...(parsed.user ?? {}) },
+      completedCourseLessons: parsed.completedCourseLessons ?? {},
       posts: Array.isArray(parsed.posts) && parsed.posts.length > 0 ? parsed.posts : initialForumPosts,
       savedVocab:
         Array.isArray(parsed.savedVocab) && parsed.savedVocab.length > 0
           ? parsed.savedVocab
           : starterFlashcards,
+    };
+    return {
+      ...merged,
+      unlockedAchievements: computeUnlockedAchievements(merged),
     };
   } catch {
     return buildDefaultState(legacyLogin);
@@ -250,12 +294,43 @@ export const HLEProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [dismissToast]
   );
 
+  const notifyNewAchievements = useCallback(
+    (before: AchievementId[], after: AchievementId[], soundOn: boolean) => {
+      const newlyUnlocked = after.filter((id) => !before.includes(id));
+      if (newlyUnlocked.length > 0) {
+        playFanfare(soundOn);
+        for (const badgeId of newlyUnlocked) {
+          const def = ACHIEVEMENTS.find((a) => a.id === badgeId);
+          if (def) {
+            showToast(`Lencana Terbuka: ${def.icon} ${def.titleId}!`, 'success');
+          }
+        }
+      }
+    },
+    [showToast]
+  );
+
+  const toggleSound = useCallback(() => {
+    setState((prev) => {
+      const next = !prev.soundEnabled;
+      if (next) playSuccessChime(true);
+      return { ...prev, soundEnabled: next };
+    });
+  }, []);
+
   const awardXp = useCallback(
     (amount: number, reason: string) => {
       if (amount <= 0) return;
       const today = getTodayDateString();
       const prevLevel = Math.floor(state.xp / 1000) + 1;
       const nextLevel = Math.floor((state.xp + amount) / 1000) + 1;
+      const prevAchievements = state.unlockedAchievements;
+
+      const tempNext: PersistedState = {
+        ...state,
+        xp: state.xp + amount,
+      };
+      const nextAchievements = computeUnlockedAchievements(tempNext);
 
       setState((prev) => {
         const nextXp = prev.xp + amount;
@@ -266,7 +341,7 @@ export const HLEProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           timestamp: new Date().toISOString(),
         };
 
-        return {
+        const updated: PersistedState = {
           ...prev,
           xp: nextXp,
           dailyXpEarned: (prev.lastActiveDate === today ? prev.dailyXpEarned : 0) + amount,
@@ -274,15 +349,104 @@ export const HLEProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           streak: prev.streak === 0 ? 1 : prev.streak,
           xpHistory: [entry, ...prev.xpHistory].slice(0, 15),
         };
+        return {
+          ...updated,
+          unlockedAchievements: computeUnlockedAchievements(updated),
+        };
       });
 
       if (nextLevel > prevLevel) {
+        playFanfare(state.soundEnabled);
         showToast(`Level Up! Level ${nextLevel} (+${amount} XP)`, 'success');
       } else {
+        playSuccessChime(state.soundEnabled);
         showToast(`+${amount} XP • ${reason}`, 'xp');
       }
+      notifyNewAchievements(prevAchievements, nextAchievements, state.soundEnabled);
     },
-    [state.xp, showToast]
+    [state, showToast, notifyNewAchievements]
+  );
+
+  const recordAiTurn = useCallback(() => {
+    const prevAchievements = state.unlockedAchievements;
+    const simulatedNext: PersistedState = {
+      ...state,
+      aiTurnsCount: state.aiTurnsCount + 1,
+    };
+    const nextAchievements = computeUnlockedAchievements(simulatedNext);
+
+    setState((prev) => {
+      const updated: PersistedState = {
+        ...prev,
+        aiTurnsCount: prev.aiTurnsCount + 1,
+        dailyQuests: {
+          ...prev.dailyQuests,
+          aiTurnsToday: prev.dailyQuests.aiTurnsToday + 1,
+        },
+      };
+      return {
+        ...updated,
+        unlockedAchievements: computeUnlockedAchievements(updated),
+      };
+    });
+
+    notifyNewAchievements(prevAchievements, nextAchievements, state.soundEnabled);
+  }, [state, notifyNewAchievements]);
+
+  const recordSprintComplete = useCallback(
+    (correctCount: number, bestCombo: number, bonusXp: number) => {
+      setState((prev) => ({
+        ...prev,
+        dailyQuests: {
+          ...prev.dailyQuests,
+          sprintCompletedToday: prev.dailyQuests.sprintCompletedToday + 1,
+        },
+      }));
+      if (bonusXp > 0) {
+        awardXp(bonusXp, `Tantangan Kilat (${correctCount} benar, Combo x${bestCombo})`);
+      } else {
+        playErrorTone(state.soundEnabled);
+      }
+    },
+    [awardXp, state.soundEnabled]
+  );
+
+  const claimDailyQuest = useCallback(
+    (questId: string) => {
+      const quest = DAILY_QUESTS.find((q) => q.id === questId);
+      if (!quest) return;
+      if (state.claimedQuestIds.includes(questId)) return;
+      if (quest.getCurrent(state.dailyQuests) < quest.target) return;
+
+      setState((prev) => ({
+        ...prev,
+        claimedQuestIds: [...prev.claimedQuestIds, questId],
+      }));
+      awardXp(quest.rewardXp, `Misi Harian: ${quest.titleId}`);
+    },
+    [state.claimedQuestIds, state.dailyQuests, awardXp]
+  );
+
+  const completeCourseLesson = useCallback(
+    (courseId: number, weekCode: string, courseTitle: string) => {
+      const existing = state.completedCourseLessons[courseId] ?? [];
+      if (existing.includes(weekCode)) {
+        showToast('Modul pelajaran ini sudah selesai!', 'info');
+        return;
+      }
+
+      const nextWeeks = [...existing, weekCode];
+      setState((prev) => ({
+        ...prev,
+        completedCourseLessons: {
+          ...prev.completedCourseLessons,
+          [courseId]: nextWeeks,
+        },
+      }));
+
+      awardXp(25, `Pelajaran Minggu ${weekCode} • ${courseTitle}`);
+    },
+    [state.completedCourseLessons, awardXp, showToast]
   );
 
   const login = useCallback(
@@ -328,6 +492,7 @@ export const HLEProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         xp: 100,
         dailyXpEarned: 100,
         streak: 1,
+        unlockedAchievements: ['first_steps'],
         user: {
           ...prev.user,
           name: cleanName,
@@ -371,36 +536,66 @@ export const HLEProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const markReadingCompleted = useCallback(
     (articleId: number, isCorrect: boolean): boolean => {
-      if (!isCorrect) return false;
+      if (!isCorrect) {
+        playErrorTone(state.soundEnabled);
+        return false;
+      }
       const alreadyDone = state.completedReadingIds.includes(articleId);
       const reward = alreadyDone ? 5 : 20;
+      const prevAchievements = state.unlockedAchievements;
+      const nextCompleted = alreadyDone
+        ? state.completedReadingIds
+        : [...state.completedReadingIds, articleId];
+      const nextAchievements = computeUnlockedAchievements({
+        ...state,
+        completedReadingIds: nextCompleted,
+      });
+
       setState((prev) => ({
         ...prev,
-        completedReadingIds: alreadyDone
-          ? prev.completedReadingIds
-          : [...prev.completedReadingIds, articleId],
+        completedReadingIds: nextCompleted,
+        dailyQuests: {
+          ...prev.dailyQuests,
+          quizzesToday: prev.dailyQuests.quizzesToday + 1,
+        },
       }));
       awardXp(reward, alreadyDone ? 'Latihan Membaca Ulang' : 'Kuis Membaca Selesai');
+      notifyNewAchievements(prevAchievements, nextAchievements, state.soundEnabled);
       return true;
     },
-    [state.completedReadingIds, awardXp]
+    [state, awardXp, notifyNewAchievements]
   );
 
   const markListeningCompleted = useCallback(
     (exerciseId: number, isCorrect: boolean): boolean => {
-      if (!isCorrect) return false;
+      if (!isCorrect) {
+        playErrorTone(state.soundEnabled);
+        return false;
+      }
       const alreadyDone = state.completedListeningIds.includes(exerciseId);
       const reward = alreadyDone ? 5 : 25;
+      const prevAchievements = state.unlockedAchievements;
+      const nextCompleted = alreadyDone
+        ? state.completedListeningIds
+        : [...state.completedListeningIds, exerciseId];
+      const nextAchievements = computeUnlockedAchievements({
+        ...state,
+        completedListeningIds: nextCompleted,
+      });
+
       setState((prev) => ({
         ...prev,
-        completedListeningIds: alreadyDone
-          ? prev.completedListeningIds
-          : [...prev.completedListeningIds, exerciseId],
+        completedListeningIds: nextCompleted,
+        dailyQuests: {
+          ...prev.dailyQuests,
+          quizzesToday: prev.dailyQuests.quizzesToday + 1,
+        },
       }));
       awardXp(reward, alreadyDone ? 'Latihan Mendengarkan Ulang' : 'Kuis Mendengarkan Selesai');
+      notifyNewAchievements(prevAchievements, nextAchievements, state.soundEnabled);
       return true;
     },
-    [state.completedListeningIds, awardXp]
+    [state, awardXp, notifyNewAchievements]
   );
 
   const saveVocabCard = useCallback(
@@ -430,15 +625,25 @@ export const HLEProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const target = state.savedVocab.find((c) => c.id === cardId);
       if (!target) return;
       const nextMastered = !target.mastered;
+      const nextVocab = state.savedVocab.map((c) =>
+        c.id === cardId ? { ...c, mastered: nextMastered } : c
+      );
+      const prevAchievements = state.unlockedAchievements;
+      const nextAchievements = computeUnlockedAchievements({
+        ...state,
+        savedVocab: nextVocab,
+      });
+
       setState((prev) => ({
         ...prev,
-        savedVocab: prev.savedVocab.map((c) => (c.id === cardId ? { ...c, mastered: nextMastered } : c)),
+        savedVocab: nextVocab,
       }));
       if (nextMastered) {
         awardXp(15, `Menguasai Kata "${target.word}"`);
       }
+      notifyNewAchievements(prevAchievements, nextAchievements, state.soundEnabled);
     },
-    [state.savedVocab, awardXp]
+    [state, awardXp, notifyNewAchievements]
   );
 
   const removeVocabCard = useCallback(
@@ -540,21 +745,36 @@ export const HLEProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         isPinned: false,
         replies: [],
       };
+      const prevAchievements = state.unlockedAchievements;
+      const nextAchievements = computeUnlockedAchievements({
+        ...state,
+        communityActionsCount: state.communityActionsCount + 1,
+      });
+
       setState((prev) => ({
         ...prev,
         posts: [newPost, ...prev.posts],
         upvotedPostIds: [...prev.upvotedPostIds, newPost.id],
+        communityActionsCount: prev.communityActionsCount + 1,
       }));
       awardXp(25, 'Membuat Topik Diskusi Baru');
+      notifyNewAchievements(prevAchievements, nextAchievements, state.soundEnabled);
     },
-    [state.user.name, awardXp]
+    [state, awardXp, notifyNewAchievements]
   );
 
   const addForumReply = useCallback(
     (postId: number, content: string) => {
       const replyId = `r-${Date.now()}`;
+      const prevAchievements = state.unlockedAchievements;
+      const nextAchievements = computeUnlockedAchievements({
+        ...state,
+        communityActionsCount: state.communityActionsCount + 1,
+      });
+
       setState((prev) => ({
         ...prev,
+        communityActionsCount: prev.communityActionsCount + 1,
         posts: prev.posts.map((post) =>
           post.id === postId
             ? {
@@ -576,8 +796,9 @@ export const HLEProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         ),
       }));
       awardXp(10, 'Membalas Diskusi Komunitas');
+      notifyNewAchievements(prevAchievements, nextAchievements, state.soundEnabled);
     },
-    [awardXp]
+    [state, awardXp, notifyNewAchievements]
   );
 
   const toggleUpvotePost = useCallback((postId: number) => {
@@ -589,9 +810,7 @@ export const HLEProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           ? prev.upvotedPostIds.filter((id) => id !== postId)
           : [...prev.upvotedPostIds, postId],
         posts: prev.posts.map((p) =>
-          p.id === postId
-            ? { ...p, upvotes: Math.max(0, p.upvotes + (alreadyUpvoted ? -1 : 1)) }
-            : p
+          p.id === postId ? { ...p, upvotes: Math.max(0, p.upvotes + (alreadyUpvoted ? -1 : 1)) } : p
         ),
       };
     });
@@ -607,7 +826,9 @@ export const HLEProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           : [...prev.remindedEventIds, eventId],
       }));
       showToast(
-        alreadyReminded ? 'Pengingat sesi audio dibatalkan.' : 'Pengingat aktif! Kami akan mengingatkan Sabtu 19:00 WIB.',
+        alreadyReminded
+          ? 'Pengingat sesi audio dibatalkan.'
+          : 'Pengingat aktif! Kami akan mengingatkan Sabtu 19:00 WIB.',
         'success'
       );
     },
@@ -638,18 +859,29 @@ export const HLEProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         savedVocab: state.savedVocab,
         enrolledCourseIds: state.enrolledCourseIds,
         bookmarkedCourseIds: state.bookmarkedCourseIds,
+        completedCourseLessons: state.completedCourseLessons,
         courseRequests: state.courseRequests,
         placementResult: state.placementResult,
         posts: state.posts,
         upvotedPostIds: state.upvotedPostIds,
         remindedEventIds: state.remindedEventIds,
+        soundEnabled: state.soundEnabled,
+        aiTurnsCount: state.aiTurnsCount,
+        dailyQuests: state.dailyQuests,
+        claimedQuestIds: state.claimedQuestIds,
+        unlockedAchievements: state.unlockedAchievements,
         toasts,
         login,
         loginAsDemo,
         register,
         logout,
         updateProfile,
+        toggleSound,
         awardXp,
+        recordAiTurn,
+        recordSprintComplete,
+        claimDailyQuest,
+        completeCourseLesson,
         markReadingCompleted,
         markListeningCompleted,
         saveVocabCard,

@@ -8,6 +8,20 @@ export type LeagueName = 'Silver' | 'Gold' | 'Diamond';
 
 export type TutorScenario = 'free' | 'interview' | 'travel' | 'ielts';
 
+export type AchievementId =
+  | 'first_steps'
+  | 'ai_speaker'
+  | 'bookworm'
+  | 'sharp_ear'
+  | 'vocab_master'
+  | 'community_star';
+
+export interface DailyQuestCounters {
+  aiTurnsToday: number;
+  quizzesToday: number;
+  sprintCompletedToday: number;
+}
+
 export interface UserProfile {
   name: string;
   email: string;
@@ -36,10 +50,23 @@ export interface VocabCard {
   mastered: boolean;
 }
 
+export interface CourseLessonQuiz {
+  questionId: string;
+  questionEn: string;
+  options: string[];
+  correctIndex: number;
+}
+
 export interface CourseSyllabusItem {
   week: string;
   topicId: string;
   topicEn: string;
+  keyPhrase: string;
+  phraseMeaningId: string;
+  phraseMeaningEn: string;
+  tipId: string;
+  tipEn: string;
+  quiz: CourseLessonQuiz;
 }
 
 export interface CourseItem {

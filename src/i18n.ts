@@ -178,7 +178,9 @@ const resources = {
         "later_btn": "Nanti Saja",
         "daily_goal": "Target Harian",
         "mod_flashcards": "Kartu Kata",
-        "flashcards_header": "Pelatih Kosakata (Flashcards)"
+        "flashcards_header": "Pelatih Kosakata (Flashcards)",
+        "mod_sprint": "Tantangan Kilat",
+        "sprint_header": "Tantangan Kilat Grammar & Kalimat"
     }
   },
   // Kamus Bahasa Inggris
@@ -356,7 +358,9 @@ const resources = {
         "later_btn": "Maybe Later",
         "daily_goal": "Daily Goal",
         "mod_flashcards": "Flashcards",
-        "flashcards_header": "Vocabulary Flashcard Trainer"
+        "flashcards_header": "Vocabulary Flashcard Trainer",
+        "mod_sprint": "Speed Sprint",
+        "sprint_header": "Grammar & Sentence Speed Sprint"
     }
   }
 };

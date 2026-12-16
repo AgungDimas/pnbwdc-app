@@ -565,7 +565,7 @@ const CoursesPage: React.FC = () => {
               />
               <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-slate-900/75 to-transparent" />
               <button
-                onClick={() => setSelectedCourse(null)}
+                onClick={handleCloseCourseModal}
                 className="absolute top-4 left-4 w-9 h-9 flex items-center justify-center rounded-full bg-black/40 backdrop-blur-md hover:bg-white/20 text-white transition-colors border border-white/20"
               >
                 ✕
@@ -751,7 +751,7 @@ const CoursesPage: React.FC = () => {
                       onClick={() => {
                         const lang = mapCourseLangToTutorLang(selectedCourse.language);
                         const title = isEn ? selectedCourse.titleEn : selectedCourse.titleId;
-                        setSelectedCourse(null);
+                        handleCloseCourseModal();
                         navigate(`/learning?lang=${lang}&course=${encodeURIComponent(title)}`);
                       }}
                       className="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 px-5 rounded-xl transition-all shadow-lg active:scale-95 text-xs sm:text-sm"

@@ -1,24 +1,35 @@
 import AOS from 'aos';
 import 'aos/dist/aos.css';
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Outlet, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { HLEProvider } from './context/HLEProvider';
 import { useHLE } from './context/hleContextDef';
-import LandingPage from './pages/LandingPage';
-import SignUpPage from './pages/SignUpPage';
-import SignInPage from './pages/SignInPage';
-import LearningPage from './pages/LearningPage';
-import CommunityPage from './pages/CommunityPage';
 import Navbar from './component/Navbar';
-import RankPage from './pages/RankPage';
-import CoursesPage from './pages/CoursesPage';
 import Footer from './component/Footer';
+import MobileBottomNav from './component/MobileBottomNav';
 import ScrollToTop from './component/ScrollToTop';
-import NotFoundPage from './pages/NotFoundPage';
-import AboutPage from './pages/AboutPage';
-import HelpCenterPage from './pages/HelpCenterPage';
-import ContactPage from './pages/ContactPage';
+
+const LandingPage = lazy(() => import('./pages/LandingPage'));
+const SignUpPage = lazy(() => import('./pages/SignUpPage'));
+const SignInPage = lazy(() => import('./pages/SignInPage'));
+const LearningPage = lazy(() => import('./pages/LearningPage'));
+const CommunityPage = lazy(() => import('./pages/CommunityPage'));
+const RankPage = lazy(() => import('./pages/RankPage'));
+const CoursesPage = lazy(() => import('./pages/CoursesPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+const AboutPage = lazy(() => import('./pages/AboutPage'));
+const HelpCenterPage = lazy(() => import('./pages/HelpCenterPage'));
+const ContactPage = lazy(() => import('./pages/ContactPage'));
+
+const PageLoadingFallback = () => (
+  <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 pt-24">
+    <div className="w-12 h-12 rounded-2xl bg-cyan-50 border border-cyan-100 flex items-center justify-center animate-pulse shadow-sm">
+      <div className="w-6 h-6 border-3 border-[#007074] border-t-transparent rounded-full animate-spin" />
+    </div>
+    <p className="text-xs font-extrabold text-slate-400 tracking-wider uppercase">Loading Hennesey...</p>
+  </div>
+);
 
 const ProtectedRoute = () => {
   const { isLoggedIn } = useHLE();
@@ -60,9 +71,12 @@ const MainLayout = () => {
     <main className="min-h-screen bg-background flex flex-col">
       <Navbar />
       <div className="flex-grow">
-        <Outlet />
+        <Suspense fallback={<PageLoadingFallback />}>
+          <Outlet />
+        </Suspense>
       </div>
       <Footer />
+      <MobileBottomNav />
     </main>
   );
 };
@@ -71,7 +85,9 @@ const AuthLayout = () => {
   return (
     <main className="min-h-screen bg-background flex flex-col">
       <div className="flex-grow">
-        <Outlet />
+        <Suspense fallback={<PageLoadingFallback />}>
+          <Outlet />
+        </Suspense>
       </div>
     </main>
   );

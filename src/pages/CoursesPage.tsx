@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useHLE } from '../context/hleContextDef';
 import CertificateModal from '../component/CertificateModal';
@@ -51,6 +51,7 @@ const CoursesPage: React.FC = () => {
   const { i18n } = useTranslation();
   const isEn = i18n.language === 'en';
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const {
     user,
@@ -75,8 +76,12 @@ const CoursesPage: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
 
   // Modals & Interactive Lesson Player
-  const [selectedCourse, setSelectedCourse] = useState<CourseItem | null>(null);
-  const [activeWeekCode, setActiveWeekCode] = useState<string | null>(null);
+  const courseParamId = Number(searchParams.get('course') ?? 0);
+  const selectedCourse = useMemo(
+    () => coursesCatalog.find((c) => c.id === courseParamId) ?? null,
+    [courseParamId]
+  );
+  const [activeWeekCode, setActiveWeekCode] = useState<string | null>('01');
   const [lessonQuizPick, setLessonQuizPick] = useState<number | null>(null);
   const [certificateCourse, setCertificateCourse] = useState<CourseItem | null>(null);
 
@@ -132,8 +137,13 @@ const CoursesPage: React.FC = () => {
   );
 
   const handleOpenCourseModal = (course: CourseItem) => {
-    setSelectedCourse(course);
+    setSearchParams({ course: String(course.id) }, { replace: true });
     setActiveWeekCode(enrolledCourseIds.includes(course.id) ? course.syllabus[0]?.week ?? null : null);
+    setLessonQuizPick(null);
+  };
+
+  const handleCloseCourseModal = () => {
+    setSearchParams({}, { replace: true });
     setLessonQuizPick(null);
   };
 

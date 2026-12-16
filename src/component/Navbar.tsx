@@ -3,7 +3,10 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useHLE } from '../context/hleContextDef';
 import { ACHIEVEMENTS } from '../data/questsAndAchievements';
-import type { TargetLanguage } from '../types/hle';
+import { coursesCatalog } from '../data/coursesData';
+import CommandSpotlight from './CommandSpotlight';
+import CertificateModal from './CertificateModal';
+import type { CourseItem, TargetLanguage } from '../types/hle';
 
 const GlobeIcon = () => (
   <svg className="w-[18px] h-[18px] mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
@@ -41,8 +44,11 @@ const Navbar = () => {
     xpForNextLevel,
     currentLeague,
     enrolledCourseIds,
+    completedCourseLessons,
     savedVocab,
     xpHistory,
+    skillXp,
+    weeklyXpByDate,
     unlockedAchievements,
     soundEnabled,
     toggleSound,
@@ -52,10 +58,12 @@ const Navbar = () => {
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
-  const [profileModalTab, setProfileModalTab] = useState<'profile' | 'settings' | null>(null);
+  const [profileModalTab, setProfileModalTab] = useState<'profile' | 'analytics' | 'settings' | null>(null);
   const [isLoginRequiredModalOpen, setIsLoginRequiredModalOpen] = useState(false);
   const [isLangOpen, setIsLangOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isSpotlightOpen, setIsSpotlightOpen] = useState(false);
+  const [certCourseModal, setCertCourseModal] = useState<CourseItem | null>(null);
 
   const [editName, setEditName] = useState(user.name);
   const [editDailyGoal, setEditDailyGoal] = useState(user.dailyGoalXp);
@@ -78,6 +86,17 @@ const Navbar = () => {
     const handleShowModal = () => setIsLoginRequiredModalOpen(true);
     window.addEventListener('showLoginModal', handleShowModal);
     return () => window.removeEventListener('showLoginModal', handleShowModal);
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsSpotlightOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
   const handleLogout = () => {
@@ -197,6 +216,27 @@ const Navbar = () => {
             </div>
 
             <div className="flex items-center space-x-2 sm:space-x-3 z-50">
+              {/* Quick Spotlight Trigger */}
+              <button
+                type="button"
+                onClick={() => setIsSpotlightOpen(true)}
+                title="Quick Search (Ctrl+K)"
+                className={`flex items-center gap-2 px-2.5 lg:px-3.5 h-9 rounded-full text-xs font-extrabold border transition-all ${
+                  isTransparentTheme
+                    ? 'bg-white/10 border-white/20 text-white hover:bg-white/20'
+                    : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.3">
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <span className="hidden lg:inline">{isEn ? 'Search' : 'Cari'}</span>
+                <kbd className={`hidden lg:inline text-[10px] px-1.5 py-0.5 rounded font-mono ${isTransparentTheme ? 'bg-white/15 text-cyan-100' : 'bg-white border border-slate-200 text-slate-400'}`}>
+                  Ctrl+K
+                </kbd>
+              </button>
+
               {isLoggedIn && (
                 <Link
                   to="/learning"
@@ -403,18 +443,26 @@ const Navbar = () => {
         <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
           <div className="bg-white w-full max-w-lg rounded-[2rem] p-6 sm:p-8 shadow-2xl relative overflow-hidden max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-6">
-              <div className="flex gap-2 bg-slate-100 p-1 rounded-xl">
+              <div className="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl">
                 <button
                   onClick={() => setProfileModalTab('profile')}
-                  className={`px-4 py-1.5 rounded-lg text-xs font-extrabold transition-colors ${
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-colors ${
                     profileModalTab === 'profile' ? 'bg-white text-[#007074] shadow-sm' : 'text-slate-500'
                   }`}
                 >
                   {t('akun_login2')}
                 </button>
                 <button
+                  onClick={() => setProfileModalTab('analytics')}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-colors ${
+                    profileModalTab === 'analytics' ? 'bg-white text-[#007074] shadow-sm' : 'text-slate-500'
+                  }`}
+                >
+                  {isEn ? 'Analytics & Certs' : 'Analitik & Sertifikat'}
+                </button>
+                <button
                   onClick={() => setProfileModalTab('settings')}
-                  className={`px-4 py-1.5 rounded-lg text-xs font-extrabold transition-colors ${
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-colors ${
                     profileModalTab === 'settings' ? 'bg-white text-[#007074] shadow-sm' : 'text-slate-500'
                   }`}
                 >
@@ -531,6 +579,113 @@ const Navbar = () => {
                   </div>
                 </div>
               </div>
+            ) : profileModalTab === 'analytics' ? (
+              <div className="space-y-6">
+                {/* 7-Day Study Activity Bar Chart */}
+                <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100">
+                  <h4 className="text-xs font-extrabold text-slate-600 uppercase tracking-wider mb-4">
+                    {isEn ? '7-Day XP Study Activity' : 'Aktivitas XP 7 Hari Terakhir'}
+                  </h4>
+                  <div className="grid grid-cols-7 gap-2 items-end h-28 pt-2">
+                    {Array.from({ length: 7 }, (_, i) => {
+                      const d = new Date();
+                      d.setDate(d.getDate() - (6 - i));
+                      const dateKey = d.toISOString().slice(0, 10);
+                      const val = weeklyXpByDate[dateKey] ?? 0;
+                      const maxVal = Math.max(100, ...Object.values(weeklyXpByDate));
+                      const barPct = Math.max(8, Math.round((val / maxVal) * 100));
+                      const dayLabel = d.toLocaleDateString(isEn ? 'en-US' : 'id-ID', { weekday: 'short' });
+                      return (
+                        <div key={dateKey} className="flex flex-col items-center gap-1.5 h-full justify-end">
+                          <span className="text-[9px] font-black text-[#007074]">{val > 0 ? val : ''}</span>
+                          <div className="w-full max-w-[26px] bg-slate-200/70 rounded-t-lg h-16 flex items-end overflow-hidden">
+                            <div
+                              className={`w-full rounded-t-lg transition-all duration-500 ${i === 6 ? 'bg-gradient-to-t from-[#007074] to-cyan-400' : 'bg-cyan-500/75'}`}
+                              style={{ height: `${barPct}%` }}
+                            />
+                          </div>
+                          <span className="text-[10px] font-bold text-slate-400">{dayLabel}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Skill Mastery Breakdown */}
+                <div>
+                  <h4 className="text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-3">
+                    {isEn ? 'Skill Mastery Breakdown' : 'Distribusi Penguasaan Skill'}
+                  </h4>
+                  <div className="space-y-2.5">
+                    {(
+                      [
+                        { key: 'speaking', labelId: 'AI Speaking', labelEn: 'AI Speaking', color: 'bg-cyan-500' },
+                        { key: 'reading', labelId: 'Membaca', labelEn: 'Reading', color: 'bg-emerald-500' },
+                        { key: 'listening', labelId: 'Mendengarkan', labelEn: 'Listening', color: 'bg-indigo-500' },
+                        { key: 'vocabulary', labelId: 'Kosakata', labelEn: 'Vocabulary', color: 'bg-amber-500' },
+                        { key: 'sprint', labelId: 'Tantangan Kilat', labelEn: 'Speed Sprint', color: 'bg-rose-500' },
+                      ] as const
+                    ).map((sk) => {
+                      const val = skillXp[sk.key] ?? 0;
+                      const maxSkill = Math.max(200, ...Object.values(skillXp));
+                      const widthPct = Math.min(100, Math.round((val / maxSkill) * 100));
+                      return (
+                        <div key={sk.key}>
+                          <div className="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                            <span>{isEn ? sk.labelEn : sk.labelId}</span>
+                            <span className="text-slate-500">{val} XP</span>
+                          </div>
+                          <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                            <div className={`h-full rounded-full ${sk.color}`} style={{ width: `${widthPct}%` }} />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Earned Certificates Vault */}
+                <div>
+                  <h4 className="text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-3">
+                    {isEn ? 'Earned Certificates Vault' : 'Brankas Sertifikat HLE'}
+                  </h4>
+                  {(() => {
+                    const earnedCourses = coursesCatalog.filter(
+                      (c) => (completedCourseLessons[c.id]?.length ?? 0) >= c.syllabus.length
+                    );
+                    if (earnedCourses.length === 0) {
+                      return (
+                        <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100 text-xs text-slate-500 font-medium text-center">
+                          {isEn
+                            ? 'Complete 100% of any enrolled course to unlock your official certificate!'
+                            : 'Selesaikan 100% modul kursus mana saja untuk membuka sertifikat resmimu!'}
+                        </div>
+                      );
+                    }
+                    return (
+                      <div className="space-y-2">
+                        {earnedCourses.map((course) => (
+                          <div key={course.id} className="flex items-center justify-between gap-3 bg-amber-50/70 border border-amber-200 rounded-2xl p-3">
+                            <div className="min-w-0">
+                              <p className="text-xs font-extrabold text-slate-800 truncate">
+                                🎓 {isEn ? course.titleEn : course.titleId}
+                              </p>
+                              <p className="text-[10px] font-bold text-slate-500">{course.instructor}</p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setCertCourseModal(course)}
+                              className="shrink-0 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold text-[11px]"
+                            >
+                              {isEn ? 'Open' : 'Buka'}
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })()}
+                </div>
+              </div>
             ) : (
               <form onSubmit={handleSaveSettings} className="space-y-4">
                 <div>
@@ -635,6 +790,19 @@ const Navbar = () => {
             </div>
           </div>
         </div>
+      )}
+      <CommandSpotlight isOpen={isSpotlightOpen} onClose={() => setIsSpotlightOpen(false)} />
+
+      {certCourseModal && (
+        <CertificateModal
+          studentName={user.name}
+          courseTitle={isEn ? certCourseModal.titleEn : certCourseModal.titleId}
+          instructor={certCourseModal.instructor}
+          language={certCourseModal.language}
+          certificateId={`HLE-CERT-${certCourseModal.id}-${new Date().getFullYear()}`}
+          isEn={isEn}
+          onClose={() => setCertCourseModal(null)}
+        />
       )}
     </>
   );

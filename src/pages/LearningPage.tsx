@@ -185,7 +185,7 @@ type ModuleTab = 'percakapan' | 'membaca' | 'mendengarkan' | 'kartu_kata' | 'tan
 
 const LearningPage: React.FC = () => {
   const { t, i18n } = useTranslation();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const isEn = i18n.language === 'en';
 
   const {
@@ -214,8 +214,13 @@ const LearningPage: React.FC = () => {
 
   const initialLangParam = searchParams.get('lang') as TargetLanguage | null;
   const courseContextName = searchParams.get('course');
+  const tabParam = searchParams.get('tab') as ModuleTab | null;
 
-  const [activeModule, setActiveModule] = useState<ModuleTab>('percakapan');
+  const [fallbackModule, setFallbackModule] = useState<ModuleTab>('percakapan');
+  const activeModule: ModuleTab =
+    tabParam && ['percakapan', 'membaca', 'mendengarkan', 'kartu_kata', 'tantangan'].includes(tabParam)
+      ? tabParam
+      : fallbackModule;
   const [scenario, setScenario] = useState<TutorScenario>('free');
   const [practiceLang, setPracticeLang] = useState<TargetLanguage>(
     initialLangParam && ['en', 'id', 'ja', 'ko'].includes(initialLangParam)
@@ -276,6 +281,13 @@ const LearningPage: React.FC = () => {
   // Flashcards State
   const [flashcardIdx, setFlashcardIdx] = useState(0);
   const [isCardFlipped, setIsCardFlipped] = useState(false);
+  const [vocabFilter, setVocabFilter] = useState<'all' | 'learning' | 'mastered'>('all');
+  const [showAddVocabForm, setShowAddVocabForm] = useState(false);
+  const [customWord, setCustomWord] = useState('');
+  const [customMeaning, setCustomMeaning] = useState('');
+  const [customExample, setCustomExample] = useState('');
+  const [pronounceState, setPronounceState] = useState<'idle' | 'listening' | 'matched' | 'retry'>('idle');
+  const [heardWord, setHeardWord] = useState('');
 
   // Sprint Drill State
   const [sprintPhase, setSprintPhase] = useState<'ready' | 'playing' | 'summary'>('ready');
@@ -381,7 +393,7 @@ const LearningPage: React.FC = () => {
 
       setIsAiTyping(false);
       setMessages((prev) => [...prev, aiMsg]);
-      awardXp(evaluation.xpAwarded, isEn ? 'AI Conversation Turn' : 'Sesi Tutor AI');
+      awardXp(evaluation.xpAwarded, isEn ? 'AI Conversation Turn' : 'Sesi Tutor AI', 'speaking');
       recordAiTurn();
 
       if (autoSpeakAi) {
@@ -529,7 +541,70 @@ const LearningPage: React.FC = () => {
 
   const handleModuleSwitch = (nextMod: ModuleTab) => {
     stopAudioPlayback();
-    setActiveModule(nextMod);
+    setFallbackModule(nextMod);
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.set('tab', nextMod);
+    setSearchParams(nextParams, { replace: true });
+  };
+
+  const handleCheckFlashcardPronunciation = (targetWord: string) => {
+    const Ctor = getSpeechRecognitionCtor();
+    if (!Ctor) {
+      showToast(
+        isEn ? 'Pronunciation mic check works in Chrome/Edge.' : 'Uji pelafalan suara optimal di Chrome/Edge.',
+        'info'
+      );
+      return;
+    }
+    const rec = new Ctor();
+    rec.continuous = false;
+    rec.interimResults = false;
+    rec.lang = 'en-US';
+    setPronounceState('listening');
+    setHeardWord('');
+
+    rec.onresult = (ev) => {
+      const spoken = ev.results[0]?.[0]?.transcript?.trim() ?? '';
+      setHeardWord(spoken);
+      const cleanTarget = targetWord.toLowerCase().replace(/[^a-z\s]/g, '').trim();
+      const cleanSpoken = spoken.toLowerCase();
+      if (cleanTarget && cleanSpoken.includes(cleanTarget.split(' ')[0])) {
+        setPronounceState('matched');
+        awardXp(10, `Pelafalan "${targetWord}"`, 'vocabulary');
+      } else {
+        playErrorTone(soundEnabled);
+        setPronounceState('retry');
+      }
+    };
+
+    rec.onerror = () => {
+      setPronounceState('idle');
+      showToast(isEn ? 'Could not hear audio. Check mic permission.' : 'Suara tidak terdengar. Cek izin mikrofon.', 'warning');
+    };
+
+    try {
+      rec.start();
+    } catch {
+      setPronounceState('idle');
+    }
+  };
+
+  const handleAddCustomVocab = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!customWord.trim() || !customMeaning.trim()) return;
+    saveVocabCard({
+      word: customWord.trim(),
+      meaningId: customMeaning.trim(),
+      meaningEn: customMeaning.trim(),
+      phonetic: '/custom/',
+      partOfSpeech: 'custom',
+      example: customExample.trim() || `I am practicing the word "${customWord.trim()}" today.`,
+      language: 'en',
+    });
+    setCustomWord('');
+    setCustomMeaning('');
+    setCustomExample('');
+    setShowAddVocabForm(false);
   };
 
   // --- SPRINT DRILL HANDLERS ---
@@ -596,8 +671,13 @@ const LearningPage: React.FC = () => {
 
   const currentReading = readingArticles[currentReadingIndex];
   const dailyGoalPercent = Math.min(100, Math.round((dailyXpEarned / Math.max(1, user.dailyGoalXp)) * 100));
-  const safeFlashcardIndex = savedVocab.length > 0 ? flashcardIdx % savedVocab.length : 0;
-  const activeCard = savedVocab[safeFlashcardIndex] ?? null;
+  const filteredVocab = savedVocab.filter((card) => {
+    if (vocabFilter === 'learning') return !card.mastered;
+    if (vocabFilter === 'mastered') return card.mastered;
+    return true;
+  });
+  const safeFlashcardIndex = filteredVocab.length > 0 ? flashcardIdx % filteredVocab.length : 0;
+  const activeCard = filteredVocab[safeFlashcardIndex] ?? null;
   const masteredCount = savedVocab.filter((c) => c.mastered).length;
 
   return (
@@ -1463,11 +1543,85 @@ const LearningPage: React.FC = () => {
             {activeModule === 'kartu_kata' && (
               <div className="flex-1 overflow-y-auto p-4 lg:p-8 bg-slate-50/50">
                 <div className="max-w-xl mx-auto">
+                  {/* Filter Bar & Add Custom Word Button */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
+                    <div className="flex gap-1.5 bg-white border border-slate-200 p-1 rounded-xl">
+                      {(
+                        [
+                          { id: 'all', labelId: 'Semua', labelEn: 'All' },
+                          { id: 'learning', labelId: 'Latihan', labelEn: 'Learning' },
+                          { id: 'mastered', labelId: 'Hafal', labelEn: 'Mastered' },
+                        ] as const
+                      ).map((f) => (
+                        <button
+                          key={f.id}
+                          onClick={() => {
+                            setVocabFilter(f.id);
+                            setFlashcardIdx(0);
+                            setIsCardFlipped(false);
+                            setPronounceState('idle');
+                          }}
+                          className={`px-3 py-1 rounded-lg text-xs font-extrabold transition-colors ${
+                            vocabFilter === f.id ? 'bg-[#007074] text-white' : 'text-slate-500 hover:text-slate-700'
+                          }`}
+                        >
+                          {isEn ? f.labelEn : f.labelId}
+                        </button>
+                      ))}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setShowAddVocabForm((v) => !v)}
+                      className="px-3.5 py-2 rounded-xl bg-cyan-50 hover:bg-cyan-100 text-[#007074] border border-cyan-200 text-xs font-extrabold transition-colors"
+                    >
+                      {showAddVocabForm ? (isEn ? 'Close Form' : 'Tutup Form') : isEn ? '+ Add Custom Word' : '+ Tambah Kata'}
+                    </button>
+                  </div>
+
+                  {showAddVocabForm && (
+                    <form onSubmit={handleAddCustomVocab} className="bg-white rounded-2xl p-4 border border-cyan-200 shadow-sm mb-5 space-y-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input
+                          type="text"
+                          value={customWord}
+                          onChange={(e) => setCustomWord(e.target.value)}
+                          placeholder={isEn ? 'New word (e.g., resilient)' : 'Kata baru (misal: resilient)'}
+                          required
+                          className="px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#007074] outline-none text-xs font-semibold"
+                        />
+                        <input
+                          type="text"
+                          value={customMeaning}
+                          onChange={(e) => setCustomMeaning(e.target.value)}
+                          placeholder={isEn ? 'Meaning (e.g., tangguh)' : 'Arti kata (misal: tangguh)'}
+                          required
+                          className="px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#007074] outline-none text-xs font-semibold"
+                        />
+                      </div>
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          value={customExample}
+                          onChange={(e) => setCustomExample(e.target.value)}
+                          placeholder={isEn ? 'Optional example sentence...' : 'Contoh kalimat (opsional)...'}
+                          className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#007074] outline-none text-xs font-semibold"
+                        />
+                        <button
+                          type="submit"
+                          className="px-4 py-2.5 rounded-xl bg-[#007074] hover:bg-[#005C60] text-white font-extrabold text-xs shrink-0"
+                        >
+                          {isEn ? 'Save (+10 XP)' : 'Simpan (+10 XP)'}
+                        </button>
+                      </div>
+                    </form>
+                  )}
+
                   {activeCard ? (
                     <>
                       <div className="flex items-center justify-between mb-4">
                         <span className="text-xs font-extrabold text-slate-500">
-                          {isEn ? 'Card' : 'Kartu'} {safeFlashcardIndex + 1} / {savedVocab.length}
+                          {isEn ? 'Card' : 'Kartu'} {safeFlashcardIndex + 1} / {filteredVocab.length}
                         </span>
                         <span
                           className={`text-xs font-extrabold px-3 py-1 rounded-full ${
@@ -1486,7 +1640,7 @@ const LearningPage: React.FC = () => {
 
                       <div
                         onClick={() => setIsCardFlipped((f) => !f)}
-                        className="cursor-pointer select-none bg-white border-2 border-cyan-100 hover:border-cyan-300 rounded-[2rem] p-8 md:p-10 shadow-lg text-center min-h-[250px] flex flex-col items-center justify-center transition-all relative"
+                        className="cursor-pointer select-none bg-white border-2 border-cyan-100 hover:border-cyan-300 rounded-[2rem] p-8 md:p-10 shadow-lg text-center min-h-[260px] flex flex-col items-center justify-center transition-all relative"
                       >
                         <span className="absolute top-5 right-6 text-[11px] font-bold text-slate-400">
                           {isEn ? 'Click card to flip ↻' : 'Klik kartu untuk membalik ↻'}
@@ -1499,16 +1653,42 @@ const LearningPage: React.FC = () => {
                             </span>
                             <h3 className="text-3xl md:text-4xl font-extrabold text-[#003B40] mb-2">{activeCard.word}</h3>
                             <p className="text-sm font-bold text-slate-400 mb-6">{activeCard.phonetic}</p>
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                speakText(activeCard.word, activeCard.language, 0.88);
-                              }}
-                              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-cyan-50 hover:bg-cyan-100 text-[#007074] font-extrabold text-xs transition-colors"
-                            >
-                              <VolumeIcon /> {isEn ? 'Pronounce' : 'Ucapkan'}
-                            </button>
+                            <div className="flex flex-wrap items-center justify-center gap-2">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  speakText(activeCard.word, activeCard.language, 0.88);
+                                }}
+                                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-cyan-50 hover:bg-cyan-100 text-[#007074] font-extrabold text-xs transition-colors"
+                              >
+                                <VolumeIcon /> {isEn ? 'Pronounce' : 'Ucapkan'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleCheckFlashcardPronunciation(activeCard.word);
+                                }}
+                                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl font-extrabold text-xs transition-colors ${
+                                  pronounceState === 'listening'
+                                    ? 'bg-rose-500 text-white animate-pulse'
+                                    : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200'
+                                }`}
+                              >
+                                🎙️ {pronounceState === 'listening' ? (isEn ? 'Listening...' : 'Mendengar...') : isEn ? 'Test My Voice' : 'Uji Pelafalan'}
+                              </button>
+                            </div>
+                            {pronounceState === 'matched' && (
+                              <p className="mt-3 text-xs font-extrabold text-emerald-600">
+                                ✓ {isEn ? `Spot on! Heard: "${heardWord}" (+10 XP)` : `Tepat sekali! Terdengar: "${heardWord}" (+10 XP)`}
+                              </p>
+                            )}
+                            {pronounceState === 'retry' && (
+                              <p className="mt-3 text-xs font-bold text-rose-500">
+                                {isEn ? `Heard "${heardWord}" — tap Test My Voice to retry!` : `Terdengar "${heardWord}" — coba ucapkan lagi!`}
+                              </p>
+                            )}
                           </>
                         ) : (
                           <>
@@ -1529,7 +1709,8 @@ const LearningPage: React.FC = () => {
                         <button
                           onClick={() => {
                             setIsCardFlipped(false);
-                            setFlashcardIdx((prev) => (prev - 1 + savedVocab.length) % savedVocab.length);
+                            setPronounceState('idle');
+                            setFlashcardIdx((prev) => (prev - 1 + filteredVocab.length) % filteredVocab.length);
                           }}
                           className="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 font-extrabold text-xs text-slate-600"
                         >
@@ -1556,7 +1737,8 @@ const LearningPage: React.FC = () => {
                         <button
                           onClick={() => {
                             setIsCardFlipped(false);
-                            setFlashcardIdx((prev) => (prev + 1) % savedVocab.length);
+                            setPronounceState('idle');
+                            setFlashcardIdx((prev) => (prev + 1) % filteredVocab.length);
                           }}
                           className="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 font-extrabold text-xs text-slate-600"
                         >
@@ -1566,15 +1748,16 @@ const LearningPage: React.FC = () => {
 
                       <div className="mt-8 bg-white rounded-3xl p-5 border border-slate-200">
                         <h4 className="font-extrabold text-slate-800 text-sm mb-3">
-                          {isEn ? 'Your Saved Deck' : 'Daftar Kosakata Tersimpan'} ({savedVocab.length})
+                          {isEn ? 'Your Saved Deck' : 'Daftar Kosakata Tersimpan'} ({filteredVocab.length})
                         </h4>
                         <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
-                          {savedVocab.map((card, i) => (
+                          {filteredVocab.map((card, i) => (
                             <div
                               key={card.id}
                               onClick={() => {
                                 setFlashcardIdx(i);
                                 setIsCardFlipped(false);
+                                setPronounceState('idle');
                               }}
                               className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl cursor-pointer border transition-colors ${
                                 i === safeFlashcardIndex ? 'bg-cyan-50 border-cyan-200' : 'bg-slate-50/70 border-slate-100 hover:bg-slate-100'
@@ -1607,10 +1790,10 @@ const LearningPage: React.FC = () => {
                   ) : (
                     <div className="bg-white rounded-3xl p-10 text-center border border-slate-200">
                       <p className="text-lg font-extrabold text-slate-700 mb-2">
-                        {isEn ? 'No flashcards saved yet' : 'Belum ada kartu kata tersimpan'}
+                        {isEn ? 'No flashcards in this filter' : 'Belum ada kartu kata di filter ini'}
                       </p>
                       <p className="text-sm text-slate-500">
-                        {isEn ? 'Save new words from the AI Tutor or Reading articles!' : 'Simpan kata baru dari Tutor AI atau modul Membaca!'}
+                        {isEn ? 'Add a custom word above or switch filter tabs.' : 'Tambah kata baru di atas atau ganti filter.'}
                       </p>
                     </div>
                   )}

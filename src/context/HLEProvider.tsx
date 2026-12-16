@@ -11,6 +11,8 @@ import type {
   ForumPost,
   LeagueName,
   PlacementResult,
+  SkillCategory,
+  SkillXpMap,
   ToastNotification,
   UserProfile,
   VocabCard,
@@ -27,6 +29,8 @@ interface PersistedState {
   lastActiveDate: string;
   streak: number;
   xpHistory: XpActivity[];
+  skillXp: SkillXpMap;
+  weeklyXpByDate: Record<string, number>;
   completedReadingIds: number[];
   completedListeningIds: number[];
   savedVocab: VocabCard[];
@@ -175,6 +179,19 @@ function deriveNameFromEmail(email: string): string {
     .trim();
 }
 
+function buildDefaultWeeklyActivity(loggedIn: boolean): Record<string, number> {
+  const result: Record<string, number> = {};
+  const samplePattern = [140, 210, 95, 260, 180, 310, 80];
+  const now = new Date();
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(now.getDate() - i);
+    const key = d.toISOString().slice(0, 10);
+    result[key] = loggedIn ? samplePattern[6 - i] : 0;
+  }
+  return result;
+}
+
 function computeUnlockedAchievements(s: PersistedState): AchievementId[] {
   const earned = new Set<AchievementId>(s.unlockedAchievements);
   if (s.xp >= 100) earned.add('first_steps');
@@ -204,6 +221,22 @@ function buildDefaultState(loggedIn: boolean): PersistedState {
           },
         ]
       : [],
+    skillXp: loggedIn
+      ? {
+          speaking: 520,
+          reading: 340,
+          listening: 290,
+          vocabulary: 210,
+          sprint: 180,
+        }
+      : {
+          speaking: 0,
+          reading: 0,
+          listening: 0,
+          vocabulary: 0,
+          sprint: 0,
+        },
+    weeklyXpByDate: buildDefaultWeeklyActivity(loggedIn),
     completedReadingIds: [],
     completedListeningIds: [],
     savedVocab: starterFlashcards,
@@ -254,6 +287,14 @@ function loadInitialState(): PersistedState {
       claimedQuestIds: isSameDay && Array.isArray(parsed.claimedQuestIds) ? parsed.claimedQuestIds : [],
       lastActiveDate: today,
       user: { ...defaultDemoUser, ...(parsed.user ?? {}) },
+      skillXp: {
+        speaking: Number(parsed.skillXp?.speaking ?? (legacyLogin ? 520 : 0)),
+        reading: Number(parsed.skillXp?.reading ?? (legacyLogin ? 340 : 0)),
+        listening: Number(parsed.skillXp?.listening ?? (legacyLogin ? 290 : 0)),
+        vocabulary: Number(parsed.skillXp?.vocabulary ?? (legacyLogin ? 210 : 0)),
+        sprint: Number(parsed.skillXp?.sprint ?? (legacyLogin ? 180 : 0)),
+      },
+      weeklyXpByDate: parsed.weeklyXpByDate ?? buildDefaultWeeklyActivity(legacyLogin),
       completedCourseLessons: parsed.completedCourseLessons ?? {},
       posts: Array.isArray(parsed.posts) && parsed.posts.length > 0 ? parsed.posts : initialForumPosts,
       savedVocab:
@@ -319,7 +360,7 @@ export const HLEProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, []);
 
   const awardXp = useCallback(
-    (amount: number, reason: string) => {
+    (amount: number, reason: string, skill: SkillCategory = 'general') => {
       if (amount <= 0) return;
       const today = getTodayDateString();
       const prevLevel = Math.floor(state.xp / 1000) + 1;
@@ -341,6 +382,14 @@ export const HLEProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           timestamp: new Date().toISOString(),
         };
 
+        const nextSkillXp: SkillXpMap =
+          skill === 'general'
+            ? prev.skillXp
+            : {
+                ...prev.skillXp,
+                [skill]: (prev.skillXp[skill] ?? 0) + amount,
+              };
+
         const updated: PersistedState = {
           ...prev,
           xp: nextXp,
@@ -348,6 +397,11 @@ export const HLEProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           lastActiveDate: today,
           streak: prev.streak === 0 ? 1 : prev.streak,
           xpHistory: [entry, ...prev.xpHistory].slice(0, 15),
+          skillXp: nextSkillXp,
+          weeklyXpByDate: {
+            ...prev.weeklyXpByDate,
+            [today]: (prev.weeklyXpByDate[today] ?? 0) + amount,
+          },
         };
         return {
           ...updated,
@@ -403,7 +457,7 @@ export const HLEProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         },
       }));
       if (bonusXp > 0) {
-        awardXp(bonusXp, `Tantangan Kilat (${correctCount} benar, Combo x${bestCombo})`);
+        awardXp(bonusXp, `Tantangan Kilat (${correctCount} benar, Combo x${bestCombo})`, 'sprint');
       } else {
         playErrorTone(state.soundEnabled);
       }
@@ -559,7 +613,7 @@ export const HLEProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           quizzesToday: prev.dailyQuests.quizzesToday + 1,
         },
       }));
-      awardXp(reward, alreadyDone ? 'Latihan Membaca Ulang' : 'Kuis Membaca Selesai');
+      awardXp(reward, alreadyDone ? 'Latihan Membaca Ulang' : 'Kuis Membaca Selesai', 'reading');
       notifyNewAchievements(prevAchievements, nextAchievements, state.soundEnabled);
       return true;
     },
@@ -591,7 +645,7 @@ export const HLEProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           quizzesToday: prev.dailyQuests.quizzesToday + 1,
         },
       }));
-      awardXp(reward, alreadyDone ? 'Latihan Mendengarkan Ulang' : 'Kuis Mendengarkan Selesai');
+      awardXp(reward, alreadyDone ? 'Latihan Mendengarkan Ulang' : 'Kuis Mendengarkan Selesai', 'listening');
       notifyNewAchievements(prevAchievements, nextAchievements, state.soundEnabled);
       return true;
     },
@@ -615,7 +669,7 @@ export const HLEProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         ...prev,
         savedVocab: [newCard, ...prev.savedVocab],
       }));
-      awardXp(10, `Kosakata Baru: ${card.word}`);
+      awardXp(10, `Kosakata Baru: ${card.word}`, 'vocabulary');
     },
     [state.savedVocab, awardXp, showToast]
   );
@@ -639,7 +693,7 @@ export const HLEProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         savedVocab: nextVocab,
       }));
       if (nextMastered) {
-        awardXp(15, `Menguasai Kata "${target.word}"`);
+        awardXp(15, `Menguasai Kata "${target.word}"`, 'vocabulary');
       }
       notifyNewAchievements(prevAchievements, nextAchievements, state.soundEnabled);
     },
@@ -854,6 +908,8 @@ export const HLEProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         xpForNextLevel,
         currentLeague,
         xpHistory: state.xpHistory,
+        skillXp: state.skillXp,
+        weeklyXpByDate: state.weeklyXpByDate,
         completedReadingIds: state.completedReadingIds,
         completedListeningIds: state.completedListeningIds,
         savedVocab: state.savedVocab,
@@ -902,7 +958,7 @@ export const HLEProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       {children}
 
       {/* Floating Toast Container */}
-      <div className="fixed bottom-5 right-5 z-[150] flex flex-col gap-2.5 max-w-xs w-full pointer-events-none px-2 sm:px-0">
+      <div className="fixed bottom-24 md:bottom-5 right-4 md:right-5 z-[150] flex flex-col gap-2.5 max-w-xs w-full pointer-events-none px-2 sm:px-0">
         {toasts.map((toast) => (
           <div
             key={toast.id}

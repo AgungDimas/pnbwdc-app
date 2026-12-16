@@ -7,6 +7,8 @@ import type {
   ForumPost,
   LeagueName,
   PlacementResult,
+  SkillCategory,
+  SkillXpMap,
   ToastNotification,
   UserProfile,
   VocabCard,
@@ -24,6 +26,8 @@ export interface HLEContextValue {
   xpForNextLevel: number;
   currentLeague: LeagueName;
   xpHistory: XpActivity[];
+  skillXp: SkillXpMap;
+  weeklyXpByDate: Record<string, number>;
   completedReadingIds: number[];
   completedListeningIds: number[];
   savedVocab: VocabCard[];
@@ -47,7 +51,7 @@ export interface HLEContextValue {
   logout: () => void;
   updateProfile: (patch: Partial<UserProfile>) => void;
   toggleSound: () => void;
-  awardXp: (amount: number, reason: string) => void;
+  awardXp: (amount: number, reason: string, skill?: SkillCategory) => void;
   recordAiTurn: () => void;
   recordSprintComplete: (correctCount: number, bestCombo: number, bonusXp: number) => void;
   claimDailyQuest: (questId: string) => void;

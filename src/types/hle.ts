@@ -8,6 +8,10 @@ export type LeagueName = 'Silver' | 'Gold' | 'Diamond';
 
 export type TutorScenario = 'free' | 'interview' | 'travel' | 'ielts';
 
+export type SkillCategory = 'speaking' | 'reading' | 'listening' | 'vocabulary' | 'sprint' | 'general';
+
+export type SkillXpMap = Record<Exclude<SkillCategory, 'general'>, number>;
+
 export type AchievementId =
   | 'first_steps'
   | 'ai_speaker'

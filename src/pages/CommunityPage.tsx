@@ -112,10 +112,16 @@ const CommunityPage: React.FC = () => {
     level,
     posts,
     upvotedPostIds,
+    helpfulReplyIds,
     remindedEventIds,
+    pollVoteOption,
+    pollCounts,
     createForumPost,
     addForumReply,
     toggleUpvotePost,
+    toggleReplyHelpful,
+    incrementPostView,
+    voteCommunityPoll,
     toggleEventReminder,
     awardXp,
     showToast,
@@ -359,7 +365,10 @@ const CommunityPage: React.FC = () => {
                   return (
                     <div
                       key={post.id}
-                      onClick={() => setSelectedPostId(post.id)}
+                      onClick={() => {
+                        incrementPostView(post.id);
+                        setSelectedPostId(post.id);
+                      }}
                       className="bg-white rounded-[1.5rem] p-6 shadow-sm border border-slate-100 hover:border-cyan-200 hover:shadow-lg transition-all duration-300 relative group cursor-pointer"
                     >
                       {post.isPinned && (
@@ -496,6 +505,77 @@ const CommunityPage: React.FC = () => {
                     : t('btn_remind')}
                 </button>
               </div>
+            </div>
+
+            {/* Weekly Community Poll */}
+            <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-slate-100">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-extrabold text-slate-800 text-sm">
+                  📊 {isEn ? 'Weekly Study Poll' : 'Polling Belajar Minggu Ini'}
+                </h3>
+                {!pollVoteOption && (
+                  <span className="text-[10px] font-black bg-cyan-50 text-[#007074] px-2 py-0.5 rounded-full">
+                    +10 XP
+                  </span>
+                )}
+              </div>
+              <p className="text-xs font-semibold text-slate-500 mb-4">
+                {isEn ? 'What is your main language focus this week?' : 'Fokus bahasa utama kamu minggu ini?'}
+              </p>
+
+              {(() => {
+                const pollOptions = [
+                  { id: 'daily', label: isEn ? 'Daily Speaking' : 'Percakapan Harian' },
+                  { id: 'ielts', label: 'IELTS / TOEFL Prep' },
+                  { id: 'japanese', label: isEn ? 'Japanese JLPT' : 'Bahasa Jepang JLPT' },
+                  { id: 'business', label: 'Business English' },
+                ];
+                const totalVotes = Math.max(
+                  1,
+                  pollOptions.reduce((sum, opt) => sum + (pollCounts[opt.id] ?? 0), 0)
+                );
+
+                return (
+                  <div className="space-y-2.5">
+                    {pollOptions.map((opt) => {
+                      const votes = pollCounts[opt.id] ?? 0;
+                      const pct = Math.round((votes / totalVotes) * 100);
+                      const isMine = pollVoteOption === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => voteCommunityPoll(opt.id)}
+                          className={`w-full text-left p-2.5 rounded-xl border transition-all relative overflow-hidden ${
+                            isMine
+                              ? 'border-[#007074] bg-cyan-50/70'
+                              : 'border-slate-100 bg-slate-50/70 hover:border-cyan-200'
+                          }`}
+                        >
+                          {pollVoteOption && (
+                            <div
+                              className={`absolute inset-y-0 left-0 transition-all duration-500 ${
+                                isMine ? 'bg-cyan-200/60' : 'bg-slate-200/50'
+                              }`}
+                              style={{ width: `${pct}%` }}
+                            />
+                          )}
+                          <div className="relative z-10 flex items-center justify-between text-xs font-extrabold text-slate-700">
+                            <span>
+                              {isMine && '✓ '}
+                              {opt.label}
+                            </span>
+                            {pollVoteOption && <span className="text-[#007074]">{pct}%</span>}
+                          </div>
+                        </button>
+                      );
+                    })}
+                    <p className="text-[10px] font-bold text-slate-400 text-right pt-1">
+                      {totalVotes} {isEn ? 'total votes' : 'suara masuk'}
+                    </p>
+                  </div>
+                );
+              })()}
             </div>
           </aside>
         </div>
@@ -644,24 +724,38 @@ const CommunityPage: React.FC = () => {
                     {isEn ? 'No replies yet. Be the first to respond!' : 'Belum ada balasan. Jadilah yang pertama membalas!'}
                   </p>
                 ) : (
-                  selectedPost.replies.map((rep) => (
-                    <div key={rep.id} className="flex gap-4">
-                      <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 mt-1 border border-slate-200">
-                        <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(rep.avatarSeed)}`} alt={rep.author} />
-                      </div>
-                      <div className="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm border border-slate-100 flex-1">
-                        <div className="flex justify-between items-center mb-2">
-                          <h5 className="font-extrabold text-xs text-slate-800">{rep.author}</h5>
-                          <span className="text-[10px] font-bold text-slate-400">
-                            {isEn ? rep.timeEn : rep.timeId}
-                          </span>
+                  selectedPost.replies.map((rep) => {
+                    const isHelpful = helpfulReplyIds.includes(rep.id);
+                    return (
+                      <div key={rep.id} className="flex gap-4">
+                        <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 mt-1 border border-slate-200">
+                          <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(rep.avatarSeed)}`} alt={rep.author} />
                         </div>
-                        <p className="text-sm text-slate-600 leading-relaxed font-medium">
-                          {isEn ? rep.contentEn : rep.contentId}
-                        </p>
+                        <div className="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm border border-slate-100 flex-1">
+                          <div className="flex justify-between items-center mb-2">
+                            <h5 className="font-extrabold text-xs text-slate-800">{rep.author}</h5>
+                            <span className="text-[10px] font-bold text-slate-400">
+                              {isEn ? rep.timeEn : rep.timeId}
+                            </span>
+                          </div>
+                          <p className="text-sm text-slate-600 leading-relaxed font-medium mb-2.5">
+                            {isEn ? rep.contentEn : rep.contentId}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => toggleReplyHelpful(rep.id)}
+                            className={`text-[11px] font-extrabold px-2.5 py-1 rounded-lg border transition-colors ${
+                              isHelpful
+                                ? 'bg-cyan-50 text-[#007074] border-cyan-200'
+                                : 'bg-slate-50 text-slate-400 border-slate-100 hover:text-slate-600'
+                            }`}
+                          >
+                            👍 {isHelpful ? (isEn ? 'Helpful (1)' : 'Membantu (1)') : isEn ? 'Helpful' : 'Membantu'}
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  ))
+                    );
+                  })
                 )}
               </div>
 

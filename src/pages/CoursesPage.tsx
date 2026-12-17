@@ -59,21 +59,29 @@ const CoursesPage: React.FC = () => {
     enrolledCourseIds,
     bookmarkedCourseIds,
     completedCourseLessons,
+    courseReviews,
     placementResult,
     toggleCourseBookmark,
     enrollCourse,
     completeCourseLesson,
     submitCourseRequest,
+    submitCourseReview,
     savePlacementResult,
     showToast,
   } = useHLE();
 
-  // Filters & Pagination
+  // Filters, View Mode, Sort & Pagination
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
+  const [viewMode, setViewMode] = useState<'all' | 'enrolled' | 'saved'>('all');
+  const [sortBy, setSortBy] = useState<'default' | 'rating' | 'price'>('default');
   const [selectedLevels, setSelectedLevels] = useState<CourseItem['level'][]>([]);
   const [selectedLanguage, setSelectedLanguage] = useState<'All' | CourseItem['language']>('All');
   const [currentPage, setCurrentPage] = useState(1);
+
+  // Course Review form state
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState('');
 
   // Modals & Interactive Lesson Player
   const courseParamId = Number(searchParams.get('course') ?? 0);
@@ -106,6 +114,8 @@ const CoursesPage: React.FC = () => {
   const resetFilters = () => {
     setSearchQuery('');
     setActiveCategory('all');
+    setViewMode('all');
+    setSortBy('default');
     setSelectedLevels([]);
     setSelectedLanguage('All');
     setCurrentPage(1);
@@ -113,7 +123,13 @@ const CoursesPage: React.FC = () => {
 
   const filteredCourses = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return coursesCatalog.filter((course) => {
+    const list = coursesCatalog.filter((course) => {
+      const matchesView =
+        viewMode === 'all'
+          ? true
+          : viewMode === 'enrolled'
+            ? enrolledCourseIds.includes(course.id)
+            : bookmarkedCourseIds.includes(course.id);
       const matchesCat = activeCategory === 'all' || course.category === activeCategory;
       const matchesLevel = selectedLevels.length === 0 || selectedLevels.includes(course.level);
       const matchesLang = selectedLanguage === 'All' || course.language === selectedLanguage;
@@ -125,9 +141,17 @@ const CoursesPage: React.FC = () => {
         course.language.toLowerCase().includes(q) ||
         course.descriptionId.toLowerCase().includes(q) ||
         course.descriptionEn.toLowerCase().includes(q);
-      return matchesCat && matchesLevel && matchesLang && matchesSearch;
+      return matchesView && matchesCat && matchesLevel && matchesLang && matchesSearch;
     });
-  }, [searchQuery, activeCategory, selectedLevels, selectedLanguage]);
+
+    if (sortBy === 'rating') {
+      return [...list].sort((a, b) => b.rating - a.rating);
+    }
+    if (sortBy === 'price') {
+      return [...list].sort((a, b) => a.priceNumeric - b.priceNumeric);
+    }
+    return list;
+  }, [searchQuery, viewMode, enrolledCourseIds, bookmarkedCourseIds, activeCategory, selectedLevels, selectedLanguage, sortBy]);
 
   const totalPages = Math.max(1, Math.ceil(filteredCourses.length / ITEMS_PER_PAGE));
   const safePage = Math.min(currentPage, totalPages);
@@ -341,6 +365,48 @@ const CoursesPage: React.FC = () => {
 
           {/* MAIN COURSE GRID */}
           <main className="flex-1">
+            {/* View Switcher (All / My Courses / Saved) & Sort */}
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-5 bg-white p-2.5 rounded-2xl border border-slate-100 shadow-sm">
+              <div className="flex flex-wrap gap-1.5">
+                {(
+                  [
+                    { id: 'all', labelId: 'Semua Kursus', labelEn: 'All Courses', count: coursesCatalog.length },
+                    { id: 'enrolled', labelId: 'Kursus Saya', labelEn: 'My Courses', count: enrolledCourseIds.length },
+                    { id: 'saved', labelId: 'Disimpan', labelEn: 'Saved', count: bookmarkedCourseIds.length },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    onClick={() => {
+                      setViewMode(tab.id);
+                      setCurrentPage(1);
+                    }}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-extrabold transition-colors flex items-center gap-1.5 ${
+                      viewMode === tab.id ? 'bg-[#003B40] text-white' : 'text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    <span>{isEn ? tab.labelEn : tab.labelId}</span>
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded-md ${viewMode === tab.id ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}`}>
+                      {tab.count}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              <select
+                value={sortBy}
+                onChange={(e) => {
+                  setSortBy(e.target.value as 'default' | 'rating' | 'price');
+                  setCurrentPage(1);
+                }}
+                className="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-extrabold text-slate-700 outline-none cursor-pointer"
+              >
+                <option value="default">{isEn ? 'Sort: Featured' : 'Urutkan: Rekomendasi'}</option>
+                <option value="rating">{isEn ? 'Sort: Highest Rated' : 'Urutkan: Rating Tertinggi'}</option>
+                <option value="price">{isEn ? 'Sort: Free / Lowest Fee' : 'Urutkan: Gratis & Termurah'}</option>
+              </select>
+            </div>
+
             <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
               <div className="flex flex-wrap gap-2">
                 {courseCategories.map((cat) => (
@@ -365,7 +431,7 @@ const CoursesPage: React.FC = () => {
                 <span className="text-xs font-extrabold text-slate-400">
                   {filteredCourses.length} {isEn ? 'courses found' : 'kursus ditemukan'}
                 </span>
-                {(searchQuery || activeCategory !== 'all' || selectedLevels.length > 0 || selectedLanguage !== 'All') && (
+                {(searchQuery || viewMode !== 'all' || sortBy !== 'default' || activeCategory !== 'all' || selectedLevels.length > 0 || selectedLanguage !== 'All') && (
                   <button onClick={resetFilters} className="text-xs font-extrabold text-rose-500 hover:underline">
                     {isEn ? 'Reset' : 'Reset Filter'}
                   </button>
@@ -725,6 +791,67 @@ const CoursesPage: React.FC = () => {
                   </div>
                 </div>
               )}
+
+              {/* Course Reviews Section */}
+              <div className="mb-6 pt-4 border-t border-slate-100">
+                <h4 className="font-extrabold text-slate-800 text-xs uppercase tracking-wider mb-3">
+                  {isEn ? 'Student Reviews' : 'Ulasan Siswa'} ({(courseReviews[selectedCourse.id] ?? []).length})
+                </h4>
+                {(courseReviews[selectedCourse.id] ?? []).length > 0 && (
+                  <div className="space-y-2 mb-3 max-h-32 overflow-y-auto pr-1">
+                    {(courseReviews[selectedCourse.id] ?? []).map((rev) => (
+                      <div key={rev.id} className="bg-slate-50 rounded-xl p-3 border border-slate-100">
+                        <div className="flex items-center justify-between text-xs mb-1">
+                          <span className="font-extrabold text-slate-800">{rev.author}</span>
+                          <span className="text-amber-500 font-black">{'★'.repeat(rev.rating)}</span>
+                        </div>
+                        <p className="text-xs text-slate-600 font-medium">{rev.comment}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {selectedCourseEnrolled && (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (!reviewComment.trim()) return;
+                      submitCourseReview(
+                        selectedCourse.id,
+                        reviewRating,
+                        reviewComment.trim(),
+                        isEn ? selectedCourse.titleEn : selectedCourse.titleId
+                      );
+                      setReviewComment('');
+                    }}
+                    className="flex flex-col sm:flex-row gap-2"
+                  >
+                    <select
+                      value={reviewRating}
+                      onChange={(e) => setReviewRating(Number(e.target.value))}
+                      className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-extrabold text-amber-600 bg-white outline-none"
+                    >
+                      <option value={5}>★★★★★ (5)</option>
+                      <option value={4}>★★★★☆ (4)</option>
+                      <option value={3}>★★★☆☆ (3)</option>
+                    </select>
+                    <input
+                      type="text"
+                      value={reviewComment}
+                      onChange={(e) => setReviewComment(e.target.value)}
+                      placeholder={isEn ? 'Write a short review (+15 XP)...' : 'Tulis ulasan singkat (+15 XP)...'}
+                      className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 focus:border-[#007074] text-xs font-medium outline-none"
+                    />
+                    <button
+                      type="submit"
+                      disabled={!reviewComment.trim()}
+                      className="px-4 py-2 rounded-xl bg-[#007074] hover:bg-[#005C60] disabled:bg-slate-200 text-white text-xs font-extrabold"
+                    >
+                      {isEn ? 'Post' : 'Kirim'}
+                    </button>
+                  </form>
+                )}
+              </div>
 
               <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
                 <div>

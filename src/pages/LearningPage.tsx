@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useHLE } from '../context/hleContextDef';
@@ -10,6 +10,11 @@ import {
 import { DAILY_QUESTS, SPRINT_CHALLENGES } from '../data/questsAndAchievements';
 import { generateTutorReply } from '../services/aiTutor';
 import { playErrorTone, playSuccessChime } from '../utils/soundEffects';
+import {
+  buildVocabQuizQuestions,
+  gradeDictation,
+  type DictationGradeResult,
+} from '../utils/learningHelpers';
 import type { TargetLanguage, TutorMessage, TutorScenario } from '../types/hle';
 
 const CHAT_STORAGE_KEY = 'hle_tutor_messages_v1';
@@ -277,11 +282,20 @@ const LearningPage: React.FC = () => {
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [playbackSpeed, setPlaybackSpeed] = useState<0.8 | 1 | 1.2>(1);
   const [audioElapsed, setAudioElapsed] = useState(0);
+  const [listeningMode, setListeningMode] = useState<'quiz' | 'dictation'>('quiz');
+  const [dictationInput, setDictationInput] = useState('');
+  const [dictationResult, setDictationResult] = useState<DictationGradeResult | null>(null);
+  const [completedDictationIds, setCompletedDictationIds] = useState<number[]>([]);
 
   // Flashcards State
   const [flashcardIdx, setFlashcardIdx] = useState(0);
   const [isCardFlipped, setIsCardFlipped] = useState(false);
   const [vocabFilter, setVocabFilter] = useState<'all' | 'learning' | 'mastered'>('all');
+  const [vocabMode, setVocabMode] = useState<'cards' | 'quiz'>('cards');
+  const [vocabQuizIdx, setVocabQuizIdx] = useState(0);
+  const [vocabQuizPick, setVocabQuizPick] = useState<string | null>(null);
+  const [vocabQuizScore, setVocabQuizScore] = useState(0);
+  const [vocabQuizDone, setVocabQuizDone] = useState(false);
   const [showAddVocabForm, setShowAddVocabForm] = useState(false);
   const [customWord, setCustomWord] = useState('');
   const [customMeaning, setCustomMeaning] = useState('');
@@ -537,6 +551,27 @@ const LearningPage: React.FC = () => {
     setCurrentListeningIndex(index);
     setListeningAnswer(null);
     setShowTranscript(false);
+    setDictationInput('');
+    setDictationResult(null);
+  };
+
+  const handleCheckDictation = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!dictationInput.trim()) return;
+    const res = gradeDictation(dictationInput, currentListening.dictationSentence);
+    setDictationResult(res);
+    if (res.accuracy >= 80) {
+      const alreadyDone = completedDictationIds.includes(currentListening.id);
+      if (!alreadyDone) {
+        setCompletedDictationIds((prev) => [...prev, currentListening.id]);
+        awardXp(20, `Dictation "${currentListening.title}" (${res.accuracy}%)`, 'listening');
+      } else {
+        playSuccessChime(soundEnabled);
+        showToast(isEn ? `Great accuracy (${res.accuracy}%)!` : `Akurasi bagus (${res.accuracy}%)!`, 'success');
+      }
+    } else {
+      playErrorTone(soundEnabled);
+    }
   };
 
   const handleModuleSwitch = (nextMod: ModuleTab) => {
@@ -676,6 +711,10 @@ const LearningPage: React.FC = () => {
     if (vocabFilter === 'mastered') return card.mastered;
     return true;
   });
+  const vocabQuizQuestions = useMemo(
+    () => buildVocabQuizQuestions(savedVocab, isEn, 4),
+    [savedVocab, isEn]
+  );
   const safeFlashcardIndex = filteredVocab.length > 0 ? flashcardIdx % filteredVocab.length : 0;
   const activeCard = filteredVocab[safeFlashcardIndex] ?? null;
   const masteredCount = savedVocab.filter((c) => c.mastered).length;
@@ -1465,74 +1504,189 @@ const LearningPage: React.FC = () => {
                     )}
                   </div>
 
-                  <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
-                    <h4 className="font-extrabold text-slate-800 mb-4 flex items-center gap-2">
-                      <span className="text-orange-500">🎧</span>
-                      {t('quiz_listening_title')}
-                    </h4>
-                    <p className="text-sm font-bold text-slate-600 mb-4">{currentListening.question}</p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {currentListening.options.map((option, idx) => (
-                        <button
-                          key={idx}
-                          onClick={() => {
-                            if (listeningAnswer === null) {
-                              setListeningAnswer(idx);
-                              markListeningCompleted(
-                                currentListening.id,
-                                idx === currentListening.correctAnswerIndex
-                              );
-                            }
-                          }}
-                          className={`w-full text-center px-4 py-3 rounded-xl border-2 font-bold transition-all text-sm ${
-                            listeningAnswer !== null
-                              ? idx === currentListening.correctAnswerIndex
-                                ? 'border-green-500 bg-green-50 text-green-700'
-                                : listeningAnswer === idx
-                                  ? 'border-red-500 bg-red-50 text-red-700'
-                                  : 'border-slate-100 text-slate-400'
-                              : 'border-slate-100 hover:border-cyan-300 text-slate-600'
-                          }`}
-                        >
-                          {option}
-                        </button>
-                      ))}
+                  {/* Listening Mode Switcher */}
+                  <div className="flex justify-center gap-2 mb-6">
+                    <button
+                      type="button"
+                      onClick={() => setListeningMode('quiz')}
+                      className={`px-4 py-2 rounded-xl text-xs font-extrabold border transition-all ${
+                        listeningMode === 'quiz'
+                          ? 'bg-[#007074] text-white border-[#007074] shadow-sm'
+                          : 'bg-white text-slate-600 border-slate-200 hover:border-cyan-300'
+                      }`}
+                    >
+                      📝 {isEn ? 'Comprehension Quiz' : 'Kuis Pemahaman'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setListeningMode('dictation')}
+                      className={`px-4 py-2 rounded-xl text-xs font-extrabold border transition-all ${
+                        listeningMode === 'dictation'
+                          ? 'bg-[#007074] text-white border-[#007074] shadow-sm'
+                          : 'bg-white text-slate-600 border-slate-200 hover:border-cyan-300'
+                      }`}
+                    >
+                      ⌨️ {isEn ? 'Dictation Challenge (+20 XP)' : 'Tantangan Dictation (+20 XP)'}
+                    </button>
+                  </div>
+
+                  {listeningMode === 'quiz' ? (
+                    <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+                      <h4 className="font-extrabold text-slate-800 mb-4 flex items-center gap-2">
+                        <span className="text-orange-500">🎧</span>
+                        {t('quiz_listening_title')}
+                      </h4>
+                      <p className="text-sm font-bold text-slate-600 mb-4">{currentListening.question}</p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {currentListening.options.map((option, idx) => (
+                          <button
+                            key={idx}
+                            onClick={() => {
+                              if (listeningAnswer === null) {
+                                setListeningAnswer(idx);
+                                markListeningCompleted(
+                                  currentListening.id,
+                                  idx === currentListening.correctAnswerIndex
+                                );
+                              }
+                            }}
+                            className={`w-full text-center px-4 py-3 rounded-xl border-2 font-bold transition-all text-sm ${
+                              listeningAnswer !== null
+                                ? idx === currentListening.correctAnswerIndex
+                                  ? 'border-green-500 bg-green-50 text-green-700'
+                                  : listeningAnswer === idx
+                                    ? 'border-red-500 bg-red-50 text-red-700'
+                                    : 'border-slate-100 text-slate-400'
+                                : 'border-slate-100 hover:border-cyan-300 text-slate-600'
+                            }`}
+                          >
+                            {option}
+                          </button>
+                        ))}
+                      </div>
+                      {listeningAnswer !== null && (
+                        <div className="mt-6 pt-4 border-t border-slate-100 space-y-3">
+                          <p
+                            className={`text-sm font-extrabold ${
+                              listeningAnswer === currentListening.correctAnswerIndex ? 'text-green-600' : 'text-red-500'
+                            }`}
+                          >
+                            {listeningAnswer === currentListening.correctAnswerIndex
+                              ? isEn
+                                ? 'Spot on! Great listening.'
+                                : 'Tepat sekali! Pendengaran Anda tajam.'
+                              : t('quiz_listening_wrong')}
+                          </p>
+                          <p className="text-xs font-medium text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                            {isEn ? currentListening.explanationEn : currentListening.explanationId}
+                          </p>
+                          <div className="flex justify-end gap-2">
+                            <button
+                              onClick={() => setListeningAnswer(null)}
+                              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg text-sm transition-colors"
+                            >
+                              {isEn ? 'Retry' : 'Ulangi'}
+                            </button>
+                            <button
+                              onClick={() =>
+                                handleSelectListeningExercise((currentListeningIndex + 1) % listeningExercises.length)
+                              }
+                              className="px-6 py-2 bg-[#007074] hover:bg-teal-700 text-white font-bold rounded-lg text-sm transition-colors shadow-sm"
+                            >
+                              {isEn ? 'Next Audio →' : 'Audio Berikutnya →'}
+                            </button>
+                          </div>
+                        </div>
+                      )}
                     </div>
-                    {listeningAnswer !== null && (
-                      <div className="mt-6 pt-4 border-t border-slate-100 space-y-3">
-                        <p
-                          className={`text-sm font-extrabold ${
-                            listeningAnswer === currentListening.correctAnswerIndex ? 'text-green-600' : 'text-red-500'
-                          }`}
+                  ) : (
+                    <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h4 className="font-extrabold text-slate-800 flex items-center gap-2">
+                          <span className="text-cyan-600">⌨️</span>
+                          {isEn ? 'Type the Sentence You Hear' : 'Ketik Kalimat yang Anda Dengar'}
+                        </h4>
+                        <button
+                          type="button"
+                          onClick={() => speakText(currentListening.dictationSentence, 'en', playbackSpeed)}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-cyan-50 hover:bg-cyan-100 text-[#007074] text-xs font-extrabold transition-colors"
                         >
-                          {listeningAnswer === currentListening.correctAnswerIndex
-                            ? isEn
-                              ? 'Spot on! Great listening.'
-                              : 'Tepat sekali! Pendengaran Anda tajam.'
-                            : t('quiz_listening_wrong')}
-                        </p>
-                        <p className="text-xs font-medium text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-100">
-                          {isEn ? currentListening.explanationEn : currentListening.explanationId}
-                        </p>
+                          <VolumeIcon /> {isEn ? 'Play Key Sentence' : 'Putar Kalimat Kunci'}
+                        </button>
+                      </div>
+
+                      <form onSubmit={handleCheckDictation} className="space-y-3">
+                        <textarea
+                          rows={2}
+                          value={dictationInput}
+                          onChange={(e) => setDictationInput(e.target.value)}
+                          placeholder={
+                            isEn
+                              ? 'Type the exact sentence you heard...'
+                              : 'Ketik kalimat persis seperti yang diucapkan...'
+                          }
+                          className="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-[#007074] outline-none text-sm font-medium text-slate-700 resize-none bg-slate-50 focus:bg-white"
+                        />
                         <div className="flex justify-end gap-2">
                           <button
-                            onClick={() => setListeningAnswer(null)}
-                            className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg text-sm transition-colors"
+                            type="button"
+                            onClick={() => {
+                              setDictationInput('');
+                              setDictationResult(null);
+                            }}
+                            className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold"
                           >
-                            {isEn ? 'Retry' : 'Ulangi'}
+                            {isEn ? 'Clear' : 'Bersihkan'}
                           </button>
                           <button
-                            onClick={() =>
-                              handleSelectListeningExercise((currentListeningIndex + 1) % listeningExercises.length)
-                            }
-                            className="px-6 py-2 bg-[#007074] hover:bg-teal-700 text-white font-bold rounded-lg text-sm transition-colors shadow-sm"
+                            type="submit"
+                            disabled={!dictationInput.trim()}
+                            className="px-5 py-2.5 rounded-xl bg-[#007074] hover:bg-[#005C60] disabled:bg-slate-200 text-white text-xs font-extrabold"
                           >
-                            {isEn ? 'Next Audio →' : 'Audio Berikutnya →'}
+                            {isEn ? 'Check Dictation' : 'Periksa Dictation'}
                           </button>
                         </div>
-                      </div>
-                    )}
-                  </div>
+                      </form>
+
+                      {dictationResult && (
+                        <div className="pt-4 border-t border-slate-100 space-y-3">
+                          <div className="flex items-center justify-between">
+                            <span
+                              className={`text-sm font-extrabold ${
+                                dictationResult.accuracy >= 80 ? 'text-emerald-600' : 'text-amber-600'
+                              }`}
+                            >
+                              {isEn ? 'Accuracy:' : 'Akurasi:'} {dictationResult.accuracy}% (
+                              {dictationResult.matchedCount}/{dictationResult.totalExpected}{' '}
+                              {isEn ? 'words' : 'kata'})
+                            </span>
+                            {dictationResult.accuracy >= 80 && (
+                              <span className="text-[11px] font-black bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full">
+                                ✓ Passed
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="flex flex-wrap gap-1.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
+                            {dictationResult.tokens.map((tok, i) => (
+                              <span
+                                key={i}
+                                className={`px-2.5 py-1 rounded-lg text-xs font-extrabold ${
+                                  tok.status === 'correct'
+                                    ? 'bg-emerald-100 text-emerald-800'
+                                    : tok.status === 'typo'
+                                      ? 'bg-amber-100 text-amber-800'
+                                      : 'bg-rose-100 text-rose-700'
+                                }`}
+                              >
+                                {tok.expected}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -1543,6 +1697,160 @@ const LearningPage: React.FC = () => {
             {activeModule === 'kartu_kata' && (
               <div className="flex-1 overflow-y-auto p-4 lg:p-8 bg-slate-50/50">
                 <div className="max-w-xl mx-auto">
+                  {/* Cards vs Vocab Quiz Switcher */}
+                  <div className="flex justify-center gap-2 mb-5">
+                    <button
+                      type="button"
+                      onClick={() => setVocabMode('cards')}
+                      className={`px-4 py-2 rounded-xl text-xs font-extrabold border transition-all ${
+                        vocabMode === 'cards'
+                          ? 'bg-[#003B40] text-white border-[#003B40]'
+                          : 'bg-white text-slate-600 border-slate-200'
+                      }`}
+                    >
+                      🃏 {isEn ? 'Flip Cards' : 'Kartu Flip'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setVocabMode('quiz');
+                        setVocabQuizIdx(0);
+                        setVocabQuizPick(null);
+                        setVocabQuizScore(0);
+                        setVocabQuizDone(false);
+                      }}
+                      className={`px-4 py-2 rounded-xl text-xs font-extrabold border transition-all ${
+                        vocabMode === 'quiz'
+                          ? 'bg-[#003B40] text-white border-[#003B40]'
+                          : 'bg-white text-slate-600 border-slate-200'
+                      }`}
+                    >
+                      🧠 {isEn ? 'Deck Quiz (+15 XP)' : 'Kuis Kosakata (+15 XP)'}
+                    </button>
+                  </div>
+
+                  {vocabMode === 'quiz' ? (
+                    <div className="bg-white rounded-[2rem] p-6 md:p-8 shadow-sm border border-slate-200">
+                      {vocabQuizQuestions.length === 0 ? (
+                        <p className="text-center text-sm font-bold text-slate-500 py-8">
+                          {isEn ? 'Save at least 1 word first to run a quiz!' : 'Simpan minimal 1 kata untuk memulai kuis!'}
+                        </p>
+                      ) : vocabQuizDone ? (
+                        <div className="text-center py-4">
+                          <div className="text-4xl mb-3">🎯</div>
+                          <h3 className="text-2xl font-extrabold text-[#003B40] mb-2">
+                            {isEn ? 'Deck Quiz Finished!' : 'Kuis Kosakata Selesai!'}
+                          </h3>
+                          <p className="text-sm font-bold text-slate-500 mb-6">
+                            {isEn ? 'Score:' : 'Skor:'} {vocabQuizScore} / {vocabQuizQuestions.length}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setVocabQuizIdx(0);
+                              setVocabQuizPick(null);
+                              setVocabQuizScore(0);
+                              setVocabQuizDone(false);
+                            }}
+                            className="px-6 py-3 rounded-xl bg-[#007074] hover:bg-[#005C60] text-white font-extrabold text-xs"
+                          >
+                            {isEn ? 'Play Quiz Again' : 'Ulangi Kuis'}
+                          </button>
+                        </div>
+                      ) : (
+                        (() => {
+                          const q = vocabQuizQuestions[vocabQuizIdx];
+                          return (
+                            <div>
+                              <div className="flex justify-between items-center text-xs font-extrabold text-slate-400 mb-4">
+                                <span>
+                                  {isEn ? 'Question' : 'Soal'} {vocabQuizIdx + 1} / {vocabQuizQuestions.length}
+                                </span>
+                                <span className="text-[#007074]">
+                                  {isEn ? 'Score:' : 'Skor:'} {vocabQuizScore}
+                                </span>
+                              </div>
+                              <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">
+                                {isEn ? 'Select the matching meaning for:' : 'Pilih arti kata yang tepat untuk:'}
+                              </p>
+                              <div className="flex items-center justify-between gap-2 mb-5">
+                                <div>
+                                  <h3 className="text-2xl font-extrabold text-[#003B40]">{q.word}</h3>
+                                  <span className="text-xs font-bold text-slate-400">{q.phonetic}</span>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => speakText(q.word, 'en', 0.9)}
+                                  className="p-2.5 rounded-xl bg-cyan-50 text-[#007074] hover:bg-cyan-100"
+                                >
+                                  <VolumeIcon />
+                                </button>
+                              </div>
+                              <div className="space-y-2.5">
+                                {q.options.map((opt) => {
+                                  const picked = vocabQuizPick === opt;
+                                  const isRight = opt === q.correctAnswer;
+                                  return (
+                                    <button
+                                      key={opt}
+                                      type="button"
+                                      disabled={vocabQuizPick !== null}
+                                      onClick={() => {
+                                        setVocabQuizPick(opt);
+                                        if (isRight) {
+                                          playSuccessChime(soundEnabled);
+                                          setVocabQuizScore((s) => s + 1);
+                                        } else {
+                                          playErrorTone(soundEnabled);
+                                        }
+                                      }}
+                                      className={`w-full text-left px-4 py-3 rounded-xl border-2 text-sm font-bold transition-all ${
+                                        vocabQuizPick !== null
+                                          ? isRight
+                                            ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
+                                            : picked
+                                              ? 'border-rose-400 bg-rose-50 text-rose-700'
+                                              : 'border-slate-100 text-slate-400'
+                                          : 'border-slate-100 hover:border-[#007074] text-slate-700'
+                                      }`}
+                                    >
+                                      {opt}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                              {vocabQuizPick !== null && (
+                                <div className="mt-5 flex justify-end">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (vocabQuizIdx + 1 >= vocabQuizQuestions.length) {
+                                        setVocabQuizDone(true);
+                                        awardXp(15, 'Kuis Kartu Kata Selesai', 'vocabulary');
+                                      } else {
+                                        setVocabQuizIdx((i) => i + 1);
+                                        setVocabQuizPick(null);
+                                      }
+                                    }}
+                                    className="px-5 py-2.5 rounded-xl bg-[#007074] text-white font-extrabold text-xs"
+                                  >
+                                    {vocabQuizIdx + 1 >= vocabQuizQuestions.length
+                                      ? isEn
+                                        ? 'Finish & Claim +15 XP'
+                                        : 'Selesai & Klaim +15 XP'
+                                      : isEn
+                                        ? 'Next Word →'
+                                        : 'Kata Berikutnya →'}
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })()
+                      )}
+                    </div>
+                  ) : (
+                    <>
                   {/* Filter Bar & Add Custom Word Button */}
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
                     <div className="flex gap-1.5 bg-white border border-slate-200 p-1 rounded-xl">
@@ -1796,6 +2104,8 @@ const LearningPage: React.FC = () => {
                         {isEn ? 'Add a custom word above or switch filter tabs.' : 'Tambah kata baru di atas atau ganti filter.'}
                       </p>
                     </div>
+                  )}
+                    </>
                   )}
                 </div>
               </div>

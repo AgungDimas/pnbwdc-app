@@ -54,6 +54,8 @@ const Navbar = () => {
     toggleSound,
     logout,
     updateProfile,
+    exportProgressJson,
+    resetProgress,
   } = useHLE();
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -64,6 +66,7 @@ const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isSpotlightOpen, setIsSpotlightOpen] = useState(false);
   const [certCourseModal, setCertCourseModal] = useState<CourseItem | null>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
 
   const [editName, setEditName] = useState(user.name);
   const [editDailyGoal, setEditDailyGoal] = useState(user.dailyGoalXp);
@@ -751,6 +754,42 @@ const Navbar = () => {
                   >
                     {isEn ? 'Save Changes' : 'Simpan Pengaturan'}
                   </button>
+                </div>
+
+                {/* Export & Reset Study Data */}
+                <div className="pt-5 mt-4 border-t border-slate-100 space-y-2.5">
+                  <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+                    {isEn ? 'Study Data & Backup' : 'Data & Cadangan Belajar'}
+                  </p>
+                  <div className="flex flex-col sm:flex-row gap-2.5">
+                    <button
+                      type="button"
+                      onClick={exportProgressJson}
+                      className="flex-1 py-2.5 px-4 rounded-xl bg-cyan-50 hover:bg-cyan-100 text-[#007074] border border-cyan-200 font-extrabold text-xs transition-colors"
+                    >
+                      📥 {isEn ? 'Export Report (JSON)' : 'Unduh Laporan (JSON)'}
+                    </button>
+                    {!confirmReset ? (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmReset(true)}
+                        className="py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-extrabold text-xs transition-colors"
+                      >
+                        🔄 {isEn ? 'Reset Demo Data' : 'Reset Data Demo'}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          resetProgress();
+                          setConfirmReset(false);
+                        }}
+                        className="py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs transition-colors"
+                      >
+                        ⚠️ {isEn ? 'Confirm Reset?' : 'Yakin Reset? Klik Lagi'}
+                      </button>
+                    )}
+                  </div>
                 </div>
               </form>
             )}

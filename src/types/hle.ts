@@ -158,6 +158,14 @@ export interface PlacementResult {
   completedAt: string;
 }
 
+export interface CourseReview {
+  id: string;
+  author: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+}
+
 export interface ToastNotification {
   id: string;
   message: string;

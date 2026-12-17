@@ -3,6 +3,7 @@ import type {
   AchievementId,
   CEFRLevel,
   CourseRequest,
+  CourseReview,
   DailyQuestCounters,
   ForumPost,
   LeagueName,
@@ -34,11 +35,15 @@ export interface HLEContextValue {
   enrolledCourseIds: number[];
   bookmarkedCourseIds: number[];
   completedCourseLessons: Record<number, string[]>;
+  courseReviews: Record<number, CourseReview[]>;
   courseRequests: CourseRequest[];
   placementResult: PlacementResult | null;
   posts: ForumPost[];
   upvotedPostIds: number[];
+  helpfulReplyIds: string[];
   remindedEventIds: string[];
+  pollVoteOption: string | null;
+  pollCounts: Record<string, number>;
   soundEnabled: boolean;
   aiTurnsCount: number;
   dailyQuests: DailyQuestCounters;
@@ -64,11 +69,17 @@ export interface HLEContextValue {
   toggleCourseBookmark: (courseId: number) => void;
   enrollCourse: (courseId: number, courseTitle: string) => void;
   submitCourseRequest: (language: string, topic: string, level: string) => void;
+  submitCourseReview: (courseId: number, rating: number, comment: string, courseTitle: string) => void;
   savePlacementResult: (level: CEFRLevel, score: number, total: number, recommendedCategory: string) => void;
   createForumPost: (title: string, categoryIndex: number, content: string) => void;
   addForumReply: (postId: number, content: string) => void;
   toggleUpvotePost: (postId: number) => void;
+  toggleReplyHelpful: (replyId: string) => void;
+  incrementPostView: (postId: number) => void;
+  voteCommunityPoll: (optionId: string) => void;
   toggleEventReminder: (eventId: string) => void;
+  exportProgressJson: () => void;
+  resetProgress: () => void;
   showToast: (message: string, type?: ToastNotification['type']) => void;
   dismissToast: (id: string) => void;
 }

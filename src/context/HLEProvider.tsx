@@ -7,6 +7,7 @@ import type {
   AchievementId,
   CEFRLevel,
   CourseRequest,
+  CourseReview,
   DailyQuestCounters,
   ForumPost,
   LeagueName,
@@ -37,11 +38,15 @@ interface PersistedState {
   enrolledCourseIds: number[];
   bookmarkedCourseIds: number[];
   completedCourseLessons: Record<number, string[]>;
+  courseReviews: Record<number, CourseReview[]>;
   courseRequests: CourseRequest[];
   placementResult: PlacementResult | null;
   posts: ForumPost[];
   upvotedPostIds: number[];
+  helpfulReplyIds: string[];
   remindedEventIds: string[];
+  pollVoteOption: string | null;
+  pollCounts: Record<string, number>;
   soundEnabled: boolean;
   aiTurnsCount: number;
   dailyQuests: DailyQuestCounters;
@@ -243,11 +248,30 @@ function buildDefaultState(loggedIn: boolean): PersistedState {
     enrolledCourseIds: [3],
     bookmarkedCourseIds: [],
     completedCourseLessons: {},
+    courseReviews: {
+      1: [
+        {
+          id: 'rev-1',
+          author: 'Elena Putri',
+          rating: 5,
+          comment: 'Materinya langsung bisa dipraktikkan buat ngobrol sehari-hari!',
+          createdAt: '2026-12-10T09:00:00.000Z',
+        },
+      ],
+    },
     courseRequests: [],
     placementResult: null,
     posts: initialForumPosts,
     upvotedPostIds: [],
+    helpfulReplyIds: [],
     remindedEventIds: [],
+    pollVoteOption: null,
+    pollCounts: {
+      ielts: 42,
+      daily: 68,
+      japanese: 31,
+      business: 27,
+    },
     soundEnabled: true,
     aiTurnsCount: 0,
     dailyQuests: {
@@ -296,6 +320,10 @@ function loadInitialState(): PersistedState {
       },
       weeklyXpByDate: parsed.weeklyXpByDate ?? buildDefaultWeeklyActivity(legacyLogin),
       completedCourseLessons: parsed.completedCourseLessons ?? {},
+      courseReviews: parsed.courseReviews ?? buildDefaultState(legacyLogin).courseReviews,
+      helpfulReplyIds: Array.isArray(parsed.helpfulReplyIds) ? parsed.helpfulReplyIds : [],
+      pollVoteOption: parsed.pollVoteOption ?? null,
+      pollCounts: parsed.pollCounts ?? buildDefaultState(legacyLogin).pollCounts,
       posts: Array.isArray(parsed.posts) && parsed.posts.length > 0 ? parsed.posts : initialForumPosts,
       savedVocab:
         Array.isArray(parsed.savedVocab) && parsed.savedVocab.length > 0
@@ -758,6 +786,27 @@ export const HLEProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [showToast]
   );
 
+  const submitCourseReview = useCallback(
+    (courseId: number, rating: number, comment: string, courseTitle: string) => {
+      const newReview: CourseReview = {
+        id: `rev-${Date.now()}`,
+        author: state.user.name,
+        rating,
+        comment,
+        createdAt: new Date().toISOString(),
+      };
+      setState((prev) => ({
+        ...prev,
+        courseReviews: {
+          ...prev.courseReviews,
+          [courseId]: [newReview, ...(prev.courseReviews[courseId] ?? [])],
+        },
+      }));
+      awardXp(15, `Ulasan Kursus: ${courseTitle}`);
+    },
+    [state.user.name, awardXp]
+  );
+
   const savePlacementResult = useCallback(
     (level: CEFRLevel, score: number, total: number, recommendedCategory: string) => {
       setState((prev) => ({
@@ -889,6 +938,76 @@ export const HLEProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [state.remindedEventIds, showToast]
   );
 
+  const toggleReplyHelpful = useCallback((replyId: string) => {
+    setState((prev) => {
+      const exists = prev.helpfulReplyIds.includes(replyId);
+      return {
+        ...prev,
+        helpfulReplyIds: exists
+          ? prev.helpfulReplyIds.filter((id) => id !== replyId)
+          : [...prev.helpfulReplyIds, replyId],
+      };
+    });
+  }, []);
+
+  const incrementPostView = useCallback((postId: number) => {
+    setState((prev) => ({
+      ...prev,
+      posts: prev.posts.map((p) => (p.id === postId ? { ...p, views: p.views + 1 } : p)),
+    }));
+  }, []);
+
+  const voteCommunityPoll = useCallback(
+    (optionId: string) => {
+      if (state.pollVoteOption) {
+        showToast('Anda sudah memberikan suara di polling minggu ini!', 'info');
+        return;
+      }
+      setState((prev) => ({
+        ...prev,
+        pollVoteOption: optionId,
+        pollCounts: {
+          ...prev.pollCounts,
+          [optionId]: (prev.pollCounts[optionId] ?? 0) + 1,
+        },
+      }));
+      awardXp(10, 'Voting Polling Komunitas');
+    },
+    [state.pollVoteOption, awardXp, showToast]
+  );
+
+  const exportProgressJson = useCallback(() => {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      platform: 'Hennesey Learning Education (HLE)',
+      profile: state.user,
+      xp: state.xp,
+      level: Math.floor(state.xp / 1000) + 1,
+      league: getLeagueForXp(state.xp),
+      streak: state.streak,
+      skillXp: state.skillXp,
+      weeklyXpByDate: state.weeklyXpByDate,
+      unlockedAchievements: state.unlockedAchievements,
+      enrolledCourseIds: state.enrolledCourseIds,
+      completedCourseLessons: state.completedCourseLessons,
+      savedVocabCount: state.savedVocab.length,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `hle-report-${state.user.name.toLowerCase().replace(/\s+/g, '-')}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+    showToast('Laporan belajar (JSON) berhasil diunduh!', 'success');
+  }, [state, showToast]);
+
+  const resetProgress = useCallback(() => {
+    const fresh = buildDefaultState(state.isLoggedIn);
+    setState(fresh);
+    showToast('Progres belajar direset ke kondisi awal.', 'info');
+  }, [state.isLoggedIn, showToast]);
+
   const level = Math.floor(state.xp / 1000) + 1;
   const xpIntoCurrentLevel = state.xp % 1000;
   const levelProgressPercent = Math.round((xpIntoCurrentLevel / 1000) * 100);
@@ -916,11 +1035,15 @@ export const HLEProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         enrolledCourseIds: state.enrolledCourseIds,
         bookmarkedCourseIds: state.bookmarkedCourseIds,
         completedCourseLessons: state.completedCourseLessons,
+        courseReviews: state.courseReviews,
         courseRequests: state.courseRequests,
         placementResult: state.placementResult,
         posts: state.posts,
         upvotedPostIds: state.upvotedPostIds,
+        helpfulReplyIds: state.helpfulReplyIds,
         remindedEventIds: state.remindedEventIds,
+        pollVoteOption: state.pollVoteOption,
+        pollCounts: state.pollCounts,
         soundEnabled: state.soundEnabled,
         aiTurnsCount: state.aiTurnsCount,
         dailyQuests: state.dailyQuests,
@@ -946,11 +1069,17 @@ export const HLEProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         toggleCourseBookmark,
         enrollCourse,
         submitCourseRequest,
+        submitCourseReview,
         savePlacementResult,
         createForumPost,
         addForumReply,
         toggleUpvotePost,
+        toggleReplyHelpful,
+        incrementPostView,
+        voteCommunityPoll,
         toggleEventReminder,
+        exportProgressJson,
+        resetProgress,
         showToast,
         dismissToast,
       }}

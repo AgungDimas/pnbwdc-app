@@ -38,6 +38,7 @@ export interface ListeningExercise {
   speakerContextId: string;
   speakerContextEn: string;
   transcript: string;
+  dictationSentence: string;
   question: string;
   options: string[];
   correctAnswerIndex: number;
@@ -367,6 +368,7 @@ export const listeningExercises: ListeningExercise[] = [
     speakerContextEn: 'Railway Station PA Announcement',
     transcript:
       'Attention all passengers. The train arriving at Platform 4 is the 10:15 service to London Kings Cross. Please mind the gap between the train and the platform. Have your tickets ready for inspection.',
+    dictationSentence: 'Have your tickets ready for inspection.',
     question: 'At which platform is the train arriving?',
     options: ['Platform 2', 'Platform 3', 'Platform 4', 'Platform 5'],
     correctAnswerIndex: 2,
@@ -383,6 +385,7 @@ export const listeningExercises: ListeningExercise[] = [
     speakerContextEn: 'Morning Radio Weather Briefing',
     transcript:
       "Good morning! Here is the weather forecast for today. Expect a sunny morning with a high of 25 degrees. However, there is a chance of thunderstorms in the late afternoon, so don't forget to bring an umbrella.",
+    dictationSentence: 'Expect a sunny morning with a high of 25 degrees.',
     question: 'What should people bring for the late afternoon?',
     options: ['A jacket', 'An umbrella', 'Sunglasses', 'A hat'],
     correctAnswerIndex: 1,
@@ -399,6 +402,7 @@ export const listeningExercises: ListeningExercise[] = [
     speakerContextEn: 'Café & Bistro Ordering Dialogue',
     transcript:
       "Hi, are you ready to order? Yes, I'd like the grilled salmon with a side salad, please. And for my drink, I'll have an iced tea. Would you like any dessert with that? Not today, thank you.",
+    dictationSentence: "I'd like the grilled salmon with a side salad please.",
     question: 'What did the customer order to drink?',
     options: ['Water', 'Hot tea', 'Iced tea', 'Coffee'],
     correctAnswerIndex: 2,
@@ -415,6 +419,7 @@ export const listeningExercises: ListeningExercise[] = [
     speakerContextEn: 'Product Engineering Daily Standup',
     transcript:
       'Good morning team. Yesterday we deployed the new authentication update, and error rates dropped by forty percent. Today our main focus is optimizing the mobile checkout screen before Friday release.',
+    dictationSentence: 'Yesterday we deployed the new authentication update.',
     question: 'What is the team focusing on today?',
     options: [
       'Hiring new designers',
@@ -461,5 +466,16 @@ export const starterFlashcards: VocabCard[] = [
     example: 'Winning a league promotion left me feeling energized to study more.',
     language: 'en',
     mastered: true,
+  },
+  {
+    id: 'vc-initiative',
+    word: 'initiative',
+    meaningId: 'inisiatif / langkah proaktif',
+    meaningEn: 'the power or opportunity to act proactively before others',
+    phonetic: '/ɪˈnɪʃ.ə.tɪv/',
+    partOfSpeech: 'noun',
+    example: 'She took the initiative to organize our weekly English study group.',
+    language: 'en',
+    mastered: false,
   },
 ];
